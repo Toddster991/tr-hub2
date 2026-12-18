@@ -150,7 +150,8 @@
       const r = await sb.from('hub_access').select('*').eq('email', email).maybeSingle();
       checking = false;
       if(r.error && /relation|does not exist|schema cache/i.test(r.error.message||'')){ show('aDenied'); $('aDenied').querySelector('p').textContent = 'TR Hub isn’t set up in the database yet. Run hub-setup.sql in Supabase, then refresh.'; return; }
-      if(r.error || !r.data || r.data.active===false){ $('aDeniedEmail').textContent = email; show('aDenied'); return; }
+      if(r.error){ show('aDenied'); $('aDenied').querySelector('p').textContent = 'Signed in as ' + email + ', but the hub couldn’t read its user list. The database said: ' + (r.error.message || 'unknown error') + '. Send this message to Todd.'; return; }
+      if(!r.data || r.data.active===false){ $('aDeniedEmail').textContent = email; show('aDenied'); return; }
       if(viaCode && !(session.user.user_metadata||{}).has_password){ viaCode = false; pending = {email, me:r.data}; $('aSetUser').value = email; show('aSetPw'); $('aNewPass').focus(); return; }
       go(email, r.data);
     }
