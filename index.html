@@ -99,7 +99,8 @@ div.tile{opacity:.78}
       const lv = HUB.levelOf(me, m.k);
       const inner = `<div class="band" style="background:${m.bg}"><span class="ico" style="background:${m.fg}">${HUB.icon(m.k,'#fff')}</span><span class="tag" style="color:${m.fg}">${esc(m.tag)}</span></div>
         <div class="body"><h3>${esc(m.name)}${lvlTag(lv)}</h3><p>${esc(m.desc)}</p><span class="foot" style="color:${m.fg}">${m.live ? esc(m.how||'Open') + ' →' : 'Coming soon'}</span></div>`;
-      return m.live ? `<a class="tile" href="${esc(m.href)}"${m.href.startsWith('http')?' rel="noopener"':''}>${inner}</a>` : `<div class="tile" aria-disabled="true">${inner}</div>`;
+      // modules that aren't part of the hub yet open in a new tab, so the hub stays open in this one
+      return m.live ? `<a class="tile" href="${esc(m.href)}"${m.href.startsWith('http')?' target="_blank" rel="noopener"':''}>${inner}</a>` : `<div class="tile" aria-disabled="true">${inner}</div>`;
     };
 
     // jobs panel: supervisors and anyone set to "assigned only" see just their own jobs
@@ -116,7 +117,7 @@ div.tile{opacity:.78}
       <div class="layout"><section class="mods"><h2>Your modules</h2>
         ${mods.length ? `<div class="grid">${mods.map(tile).join('')}</div>` : `<div class="card"><p style="margin:0">You don't have any modules yet. Ask Todd to set up your access.</p></div>`}</section>
         <aside class="side"><section class="card jobs"><h2>${me.job_scope==='assigned'?'Your jobs':'Active jobs'}</h2>${jobsHtml}</section></aside></div>
-      <p class="note">You see only the modules your access allows. Modules marked Coming soon are still being built. For now, schedule, billing, materials and hours open in the schedule app.</p>`;
+      <p class="note">You see only the modules your access allows. Modules marked Coming soon are still being built. For now, schedule, billing, materials and hours open the schedule app in a new tab. Close that tab to come back here.</p>`;
   });
 })();
 </script>
