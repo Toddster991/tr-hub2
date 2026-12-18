@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TR Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="hub-v1.js"></script>
+<style>
+.hello{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+.hello h1{margin:4px 0 0;font:700 52px/1.02 'Barlow Semi Condensed',sans-serif}
+.stats{display:flex;gap:14px;flex-wrap:wrap}
+.stat{background:#fff;border-radius:12px;padding:14px 18px;min-width:200px}
+.stat .k{font-size:13px;color:var(--muted)} .stat .v{font:700 28px/1.15 'Barlow Semi Condensed',sans-serif} .stat .s{font-size:13px;color:var(--muted)}
+.layout{display:flex;flex-wrap:wrap;gap:22px;margin-top:28px;align-items:flex-start}
+.mods{flex:999 1 620px;min-width:0}
+.mods h2,.side h2{margin:0 0 12px;font:600 22px/1.2 'Barlow Semi Condensed',sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+a.tile,div.tile{display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);min-height:200px;transition:transform .12s, box-shadow .12s}
+a.tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(31,42,51,.12)}
+.tile .band{display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+.tile .ico{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.tile .tag{font-size:12px;font-weight:600;background:rgba(255,255,255,.8);border-radius:999px;padding:2px 10px}
+.tile .body{padding:14px 18px 16px;display:flex;flex-direction:column;flex:1}
+.tile h3{margin:0;font:700 23px/1.15 'Barlow Semi Condensed',sans-serif}
+.tile p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.tile .foot{margin-top:auto;padding-top:10px;font-size:13px;font-weight:600}
+div.tile{opacity:.78}
+.lvl{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.side{flex:1 1 300px;display:flex;flex-direction:column;gap:18px}
+.jobs a,.jobs div.j{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.jobs .sup{margin-left:auto;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.jobs .sup i{width:4px;height:14px;border-radius:2px;display:inline-block}
+.portal{max-width:640px}
+.note{margin-top:26px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="hb-top" id="hbTop"></header>
+<main class="hb" id="app" aria-live="polite"></main>
+<script>
+(function(){
+  const esc = HUB.esc, $ = id => document.getElementById(id);
+  // ---- billing math, the same rules as the Billing tab in the schedule app ----
+  const num = s => { const v = parseFloat(String(s ?? '').replace(/[^0-9.]/g,'')); return isFinite(v) ? v : NaN; };
+  const parseDate = s => { if(!s || typeof s!=='string') return null; const [y,m,d] = s.split('-').map(Number); return (y&&m&&d) ? new Date(y,m-1,d) : null; };
+  const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+  const friday = d => addDays(d, (5 - d.getDay() + 7) % 7);
+  const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5);
+  const monthsToWeeks = m => Math.max(1, Math.round(m*52/12));
+  const money0 = v => Math.round(v).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+  function balanceOf(j){ const r = num(j.revised), inv = num(j.invoiced)||0; return r>0 ? Math.round((r-inv)*100)/100 : num(j.balance); }
+  function schedule(j){
+    let total, n, first;
+    if(j.status==='design'){ total = num(j.price); const start = parseDate(j.start), d = parseFloat(j.duration);
+      if(!(total>0) || !start || !(d>0)) return null; n = j.durUnit==='months' ? monthsToWeeks(d) : Math.max(1, Math.round(d)); first = friday(start); }
+    else { total = balanceOf(j); const m = parseFloat(j.months), asof = parseDate(j.asof);
+      if(!(total>0) || !(m>0) || !asof) return null; n = monthsToWeeks(m); first = friday(addDays(asof,1)); }
+    const per = total/n; return {total, n, per, first};
+  }
+  function billing(jobs){
+    const now = dayNum(friday(new Date())); let next13 = 0, left = 0, count = 0;
+    jobs.forEach(j=>{ if(j.status==='design' && j.included===false) return; const s = schedule(j); if(!s) return; count++; left += s.total;
+      for(let i=0;i<s.n;i++){ const k = dayNum(addDays(s.first,7*i)); if(k>=now && k<now+13*7) next13 += s.per; } });
+    return {next13, left, count};
+  }
+  const SUP = ['#3aa564','#8a4fc4','#d9a514','#e0458b','#d9443a','#2aa39a','#e8892b','#3a6aa8'];
+
+  HUB.start(async ctx => {
+    HUB.header(ctx, 'home');
+    const me = ctx.me, app = $('app');
+    const first = (me.name || '').split(' ')[0];
+    const hour = new Date().getHours(), greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const today = new Date().toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
+
+    // subcontractors and clients: their portal isn't built yet
+    if(me.grp!=='internal'){
+      const who = me.grp==='sub' ? 'subcontractor' : 'client';
+      app.innerHTML = `<p class="muted" style="margin:0">${esc(today)}</p><h1 class="cond" style="margin:4px 0 16px;font-size:44px">${greet}${first?', '+esc(first):''}</h1>
+        <div class="card portal"><h2 class="cond" style="margin:0 0 6px;font-size:24px">Your ${who} portal is on its way</h2>
+        <p class="muted" style="margin:0">You're set up to sign in. TR Design Build is finishing the pages you'll use here. We'll let you know when they're ready.</p></div>`;
+      return;
+    }
+
+    const mods = HUB.MODULES.filter(m => HUB.levelOf(me, m.k)!=='none');
+    // one module that's ready to open: go straight into it
+    if(mods.length===1 && mods[0].live && !me.is_admin){ location.replace(mods[0].href); return; }
+
+    let jobs = [];
+    const jr = await ctx.sb.from('fc_jobs').select('id,data');
+    if(!jr.error) jobs = jr.data.map(r=>({id:r.id, ...(r.data||{})}));
+    const showMoney = ['cfo','pm'].some(k => HUB.levelOf(me,k)!=='none') && jobs.length;
+    const b = showMoney ? billing(jobs) : null;
+
+    const lvlTag = l => l==='view' ? `<span class="lvl" style="background:#eef1f0;color:#5b6670">View only</span>` : '';
+    const tile = m => {
+      const lv = HUB.levelOf(me, m.k);
+      const inner = `<div class="band" style="background:${m.bg}"><span class="ico" style="background:${m.fg}">${HUB.icon(m.k,'#fff')}</span><span class="tag" style="color:${m.fg}">${esc(m.tag)}</span></div>
+        <div class="body"><h3>${esc(m.name)}${lvlTag(lv)}</h3><p>${esc(m.desc)}</p><span class="foot" style="color:${m.fg}">${m.live ? esc(m.how||'Open') + ' →' : 'Coming soon'}</span></div>`;
+      return m.live ? `<a class="tile" href="${esc(m.href)}"${m.href.startsWith('http')?' rel="noopener"':''}>${inner}</a>` : `<div class="tile" aria-disabled="true">${inner}</div>`;
+    };
+
+    // jobs panel: supervisors and anyone set to "assigned only" see just their own jobs
+    let list = jobs.filter(j => j.status!=='design').sort((a,c)=>String(a.name||'').localeCompare(String(c.name||'')));
+    if(me.job_scope==='assigned'){ const n = (me.name||'').trim().toLowerCase(); list = n ? list.filter(j => String(j.supervisor||'').trim().toLowerCase()===n) : []; }
+    const supNames = [...new Set(jobs.map(j=>String(j.supervisor||'').trim()).filter(Boolean))].sort();
+    const supColor = s => { const i = supNames.indexOf(String(s||'').trim()); return i<0 ? '#9aa5ab' : SUP[i % SUP.length]; };
+    const jobsHtml = list.length ? list.map(j=>`<div class="j"><span>${esc(j.name||'Untitled job')}</span><span class="sup"><i style="background:${supColor(j.supervisor)}"></i>${esc(j.supervisor||'No supervisor')}</span></div>`).join('')
+      : `<p class="muted" style="margin:0;font-size:14px">${me.job_scope==='assigned' ? 'No active jobs list you as supervisor yet.' : 'No active jobs yet.'}</p>`;
+
+    app.innerHTML = `<div class="hello"><div><p class="muted" style="margin:0">${esc(today)}</p><h1>${greet}${first?', '+esc(first):''}</h1></div>
+        ${b ? `<div class="stats"><div class="stat"><div class="k">To bill, next 13 weeks</div><div class="v">${money0(b.next13)}</div><div class="s">about ${money0(b.next13/13)} a week</div></div>
+        <div class="stat"><div class="k">Left to bill, all jobs</div><div class="v">${money0(b.left)}</div><div class="s">${b.count} job${b.count===1?'':'s'}</div></div></div>` : ''}</div>
+      <div class="layout"><section class="mods"><h2>Your modules</h2>
+        ${mods.length ? `<div class="grid">${mods.map(tile).join('')}</div>` : `<div class="card"><p style="margin:0">You don't have any modules yet. Ask Todd to set up your access.</p></div>`}</section>
+        <aside class="side"><section class="card jobs"><h2>${me.job_scope==='assigned'?'Your jobs':'Active jobs'}</h2>${jobsHtml}</section></aside></div>
+      <p class="note">You see only the modules your access allows. Modules marked Coming soon are still being built. For now, schedule, billing, materials and hours open in the schedule app.</p>`;
+  });
+})();
+</script>
+</body>
+</html>

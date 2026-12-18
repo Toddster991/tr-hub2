@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TR Hub · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="hub-v1.js"></script>
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.head h1{margin:4px 0 0;font:700 44px/1.05 'Barlow Semi Condensed',sans-serif}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:24px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px 12px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;background:none;font-size:16px;font-weight:500;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{font-weight:600;color:var(--ink)}
+.tabs .dot{width:10px;height:10px;border-radius:3px}
+.tabs .n{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:#e3e6e4;color:var(--muted)}
+.tabs button[aria-selected="true"] .n{background:#1f2a33;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:20px 0 10px;font-size:13px;color:var(--muted)}
+.tw{background:#fff;border-radius:14px;overflow-x:auto;margin-top:16px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:980px}
+table.t th{padding:14px 10px 10px;font-size:12px;font-weight:600;color:var(--muted);text-align:left}
+table.t td{padding:10px;border-top:1px solid var(--rule);vertical-align:middle}
+table.t th:first-child,table.t td:first-child{padding-left:18px}
+table.t tbody tr{cursor:pointer}
+table.t tbody tr:hover td{background:#f7f9f8}
+table.t tbody tr.on td{background:#f4f8ef}
+table.t .c{text-align:center;padding-left:4px;padding-right:4px}
+.nm{font-weight:600;font-size:15px}.sm{font-size:12px;color:var(--muted)}
+.lv{display:inline-block;min-width:46px;font-size:12px;font-weight:600;border-radius:6px;padding:3px 6px;text-align:center}
+.lv.admin{background:#1f2a33;color:#fff}.lv.edit{background:#3a6aa8;color:#fff}.lv.view{background:#fff;color:#3a6aa8;border:1px solid #9db8dc}.lv.none{color:#8a949c}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#eef1f0;color:#4d5861}
+.pill.ok{background:#dff1e6;color:#1d6b3a}.pill.warn{background:#fbecc4;color:#7a5200}.pill.gray{background:#e3e6e4;color:#4d5861}
+.cols{display:flex;flex-wrap:wrap;gap:20px;margin-top:24px;align-items:flex-start}
+.ed{flex:999 1 560px;min-width:0}.aside{flex:1 1 300px;display:flex;flex-direction:column;gap:20px}
+.ed h2,.aside h2{margin:0;font:700 24px/1.2 'Barlow Semi Condensed',sans-serif}
+.row3{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}.row3>.field{flex:1 1 200px}
+.mrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.mrow .sq{width:10px;height:10px;border-radius:3px;flex:none}.mrow .mn{flex:1 1 140px;font-weight:500;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:#f3f5f4}
+.seg button{border:0;border-radius:6px;padding:0 12px;min-height:34px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#1f2a33;color:#fff}
+.h3{margin:20px 0 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.fixed{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:#f3f5f4;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:#4d5861;text-transform:none;letter-spacing:0;margin-left:8px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.chk i{flex:none;width:22px;height:22px;border-radius:50%;background:#dff1e6;color:#1d6b3a;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
+.prow{display:flex;gap:10px;align-items:flex-end;padding:8px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.prow .field{flex:1 1 180px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;background:#f3f5f4;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
+.chip button{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+.add{border:1px dashed #b7c0bc;background:none;border-radius:999px;padding:4px 14px;min-height:34px;font-weight:600;font-size:14px;cursor:pointer}
+.foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}.foot .grow{flex:1}
+.aside ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.aside li{padding:8px 0;border-top:1px solid var(--rule)}
+.rp{padding:10px 0;border-top:1px solid var(--rule);cursor:pointer}.rp:hover .pill{filter:brightness(.96)}
+.rp .ms{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.4}
+.empty{padding:22px 18px;color:var(--muted);font-size:15px}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
+.toggle input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<header class="hb-top" id="hbTop"></header>
+<main class="hb" id="app"><p class="muted">Loading…</p></main>
+<script>
+(function(){
+  const esc = HUB.esc, $ = id => document.getElementById(id);
+  const M = HUB.MODULES, LV = HUB.LEVELS, LN = HUB.LEVEL_NAME;
+  const ROLE_COLORS = {'Owner':['#1f2a33','#fff'],'Production Manager':['#f6dcc0','#7a3f14'],'Client Coordinator':['#dde8c6','#45601e'],'Estimator':['#c3e5dc','#1f5a4d'],'Interior Designer':['#ece6b3','#5c5410'],'Supervisor':['#cbdcf1','#2c4f7c'],'Bookkeeper':['#d3dae1','#2c3e50']};
+  const rolePill = r => { const c = ROLE_COLORS[r] || ['#eef1f0','#4d5861']; return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(r||'No role')}</span>`; };
+  const A = {tab:'internal', rows:[], roles:[], jobs:[], ed:null, msg:''};
+  let ctx;
+
+  HUB.start(async c => {
+    ctx = c; HUB.header(ctx, 'admin');
+    if(!ctx.me.is_admin){ $('app').innerHTML = `<div class="card"><h1 class="cond" style="margin:0 0 6px">Admin</h1><p style="margin:0">Only hub admins can manage users. <a href="./">Back to TR Hub</a></p></div>`; return; }
+    await load(); render();
+  });
+
+  async function load(){
+    const [a, r, j] = await Promise.all([
+      ctx.sb.from('hub_access').select('*').order('name'),
+      ctx.sb.from('hub_roles').select('*').order('sort'),
+      ctx.sb.from('fc_jobs').select('id,data')
+    ]);
+    if(a.error){ $('app').innerHTML = `<p class="err">Couldn’t load the user list. Refresh to try again.</p>`; throw a.error; }
+    A.rows = a.data || []; A.roles = r.error ? [] : (r.data || []);
+    A.jobs = j.error ? [] : (j.data || []).map(x=>({id:x.id, name:(x.data&&x.data.name)||'Untitled job', status:(x.data&&x.data.status)||'active', supervisor:(x.data&&x.data.supervisor)||''}))
+      .sort((p,q)=>p.name.localeCompare(q.name));
+  }
+  const jobName = id => (A.jobs.find(j=>j.id===id)||{}).name || 'Removed job';
+  const internal = () => A.rows.filter(r=>r.grp==='internal');
+  const subs = () => A.rows.filter(r=>r.grp==='sub');
+  const clients = () => A.rows.filter(r=>r.grp==='client');
+  function companies(){
+    const g = new Map();
+    subs().forEach(r=>{ const k = (r.company||'(no company)').trim().toLowerCase(); if(!g.has(k)) g.set(k,{key:k, company:r.company||'', trade:r.trade||'', job_ids:new Set(), people:[]});
+      const c = g.get(k); c.people.push(r); (r.job_ids||[]).forEach(x=>c.job_ids.add(x)); if(!c.trade && r.trade) c.trade = r.trade; });
+    return [...g.values()].map(c=>({...c, job_ids:[...c.job_ids]})).sort((p,q)=>p.company.localeCompare(q.company));
+  }
+  const clientJobs = () => A.jobs.filter(j=>j.status==='active' || j.status==='design');
+  const peopleOn = id => clients().filter(r=>(r.job_ids||[]).includes(id));
+  const lastSeen = list => { const t = list.map(r=>r.last_seen).filter(Boolean).sort().pop(); return t ? HUB.when(t) : ''; };
+  function portalStatus(list){
+    if(!list.length) return '<span class="pill gray">Not invited</span>';
+    return list.some(r=>r.last_seen) ? '<span class="pill ok">Active</span>' : '<span class="pill warn">Invited · not signed in yet</span>';
+  }
+
+  // ---------- page ----------
+  function render(){
+    const t = A.tab, counts = {internal:internal().length, sub:companies().length, client:clientJobs().filter(j=>peopleOn(j.id).length).length};
+    const sub = {internal:'Everyone who signs in falls into one of three groups. Your team gets modules by role and can be adjusted per person. Subcontractors and clients get a fixed portal, limited to their jobs.',
+      sub:'Subcontractors sign in by company. Every subcontractor gets the same fixed access. Here you only choose who signs in and which jobs they’re on.',
+      client:'Clients are set up by job. Every client gets the same fixed portal. Here you only choose who signs in, like both people in a couple.'}[t];
+    const btn = {internal:'+ Add team member', sub:'+ Add subcontractor', client:''}[t];
+    const tabs = [['internal','Internal team','#1f2a33'],['sub','Subcontractors','#6b4a99'],['client','Clients','#a8346b']];
+    let h = `<div class="head"><div><p class="muted" style="margin:0">Admin</p><h1>Users and access</h1><p class="muted" style="margin:8px 0 0;max-width:680px">${sub}</p></div>
+      ${btn?`<button type="button" class="btn dark" id="newBtn">${btn}</button>`:''}</div>
+      <div class="tabs" role="tablist">${tabs.map(([k,n,col])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${t===k}" style="${t===k?`border-bottom-color:${col}`:''}"><span class="dot" style="background:${col}"></span>${n}<span class="n">${counts[k]}</span></button>`).join('')}</div>`;
+    h += t==='internal' ? internalHtml() : t==='sub' ? subsHtml() : clientsHtml();
+    $('app').innerHTML = h;
+    wire();
+  }
+
+  // ---------- internal team ----------
+  function internalHtml(){
+    const rows = internal();
+    let h = `<div class="legend"><b style="color:var(--ink)">Access levels</b><span><span class="lv admin">Admin</span> runs the module</span><span><span class="lv edit">Edit</span> adds and changes</span><span><span class="lv view">View</span> reads only</span><span><span class="lv none">—</span> no access, tile hidden</span></div>
+      <div class="tw" style="margin-top:0"><table class="t"><thead><tr><th>Person</th><th>Role</th>${M.map(m=>`<th class="c"><span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:${m.fg}"></span>${esc(m.col)}</span></th>`).join('')}<th>Jobs</th></tr></thead><tbody>`;
+    rows.forEach(r=>{
+      const on = A.ed && A.ed.kind==='person' && A.ed.orig===r.email;
+      h += `<tr data-person="${esc(r.email)}"${on?' class="on"':''} tabindex="0"><td><div class="nm">${esc(r.name||'(no name)')}${r.is_admin?' <span class="sm">· Admin page</span>':''}</div><div class="sm">${esc(r.email)}</div></td><td>${rolePill(r.role)}</td>
+        ${M.map(m=>{ const l = (r.modules||{})[m.k] || 'none'; return `<td class="c"><span class="lv ${l}">${l==='none'?'—':LN[l]}</span></td>`; }).join('')}
+        <td class="sm" style="white-space:nowrap">${r.job_scope==='assigned'?'Assigned only':'All jobs'}</td></tr>`;
+    });
+    h += `</tbody></table></div><p class="sm" style="margin:8px 0 0">${rows.length} ${rows.length===1?'person':'people'}. Click a person to change their access. The schedule app still has its own Admin / Ordering list in its People panel until it moves onto this one.</p>`;
+    h += `<div class="cols">${A.ed && (A.ed.kind==='person' || A.ed.kind==='role') ? (A.ed.kind==='person' ? personEd() : roleEd()) : `<section class="card ed"><h2>Pick a person</h2><p class="muted" style="margin:6px 0 0">Click someone in the table to change their role and access, or add a team member.</p></section>`}${rolesAside()}</div>`;
+    return h;
+  }
+  const presetOf = name => A.roles.find(r=>r.name===name);
+  function segFor(k, cur, attr){ return `<div class="seg" role="group" aria-label="${esc(k)} access">${LV.map(l=>`<button type="button" ${attr}="${k}" data-l="${l}" aria-pressed="${cur===l}">${LN[l]}</button>`).join('')}</div>`; }
+  function diffNote(d){
+    const p = presetOf(d.role); if(!p) return '';
+    const ch = M.filter(m=>((p.modules||{})[m.k]||'none') !== (d.modules[m.k]||'none')).map(m=>`${m.name} set to ${LN[d.modules[m.k]||'none']}`);
+    return ch.length ? `Changed from the preset: ${ch.join(', ')}` : 'Matches the preset';
+  }
+  function personEd(){
+    const d = A.ed.d, isMe = A.ed.orig===ctx.email;
+    const roleOpts = [...A.roles.map(r=>r.name)]; if(d.role && !roleOpts.includes(d.role)) roleOpts.unshift(d.role);
+    return `<section class="card ed"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>${A.ed.orig?esc(d.name||d.email):'New team member'}</h2>${d.role?rolePill(d.role):''}<span class="sm" style="margin-left:auto">${esc(diffNote(d))}</span></div>
+      <div class="row3"><div class="field"><label for="pName">Name</label><input id="pName" value="${esc(d.name)}" autocomplete="off"></div>
+        <div class="field"><label for="pEmail">Work email</label><input id="pEmail" type="email" value="${esc(d.email)}" ${A.ed.orig?'readonly title="To change an email, remove this person and add them again"':''} autocomplete="off"></div>
+        <div class="field"><label for="pRole">Role preset</label><select id="pRole"><option value="">Pick a role</option>${roleOpts.map(n=>`<option${n===d.role?' selected':''}>${esc(n)}</option>`).join('')}</select></div></div>
+      <div style="margin-top:16px;border-top:1px solid var(--rule)">${M.map(m=>`<div class="mrow"><span class="sq" style="background:${m.fg}"></span><span class="mn">${esc(m.name)}${m.live?'':' <span class="sm">(coming soon)</span>'}</span>${segFor(m.k, d.modules[m.k]||'none','data-pm')}</div>`).join('')}</div>
+      <div class="mrow" style="border-bottom:0"><span class="mn" style="font-weight:600">Jobs</span><div class="seg" role="group" aria-label="Which jobs"><button type="button" data-scope="all" aria-pressed="${d.job_scope!=='assigned'}">All jobs</button><button type="button" data-scope="assigned" aria-pressed="${d.job_scope==='assigned'}">Only jobs they supervise</button></div></div>
+      <label class="toggle"><input type="checkbox" id="pAdmin"${d.is_admin?' checked':''}${isMe?' disabled':''}> Can open this Admin page and manage users${isMe?' <span class="sm">(you can’t turn this off for yourself)</span>':''}</label>
+      ${A.msg?`<p class="${A.msgOk?'ok':'err'}">${esc(A.msg)}</p>`:''}
+      <div class="foot">${A.ed.orig && !isMe ? `<button type="button" class="btn danger" id="pRemove">${A.ed.confirm?'Click again to remove':'Remove access'}</button>`:''}<span class="grow"></span><button type="button" class="btn" id="edCancel">Cancel</button><button type="button" class="btn dark" id="pSave">Save</button></div></section>`;
+  }
+  function roleEd(){
+    const d = A.ed.d, used = internal().filter(r=>r.role===A.ed.orig).length;
+    return `<section class="card ed"><h2>${A.ed.orig?esc(A.ed.orig):'New role'}</h2><p class="muted" style="margin:4px 0 0;font-size:14px">A preset fills in a person’s access when you pick it. Changing a preset doesn’t change people already set up${used?` (${used} ${used===1?'person has':'people have'} this role)`:''}.</p>
+      ${A.ed.orig?'':`<div class="row3"><div class="field"><label for="rName">Role name</label><input id="rName" value="${esc(d.name)}" autocomplete="off"></div></div>`}
+      <div style="margin-top:16px;border-top:1px solid var(--rule)">${M.map(m=>`<div class="mrow"><span class="sq" style="background:${m.fg}"></span><span class="mn">${esc(m.name)}</span>${segFor(m.k, d.modules[m.k]||'none','data-rm')}</div>`).join('')}</div>
+      <div class="mrow" style="border-bottom:0"><span class="mn" style="font-weight:600">Jobs</span><div class="seg" role="group" aria-label="Which jobs"><button type="button" data-scope="all" aria-pressed="${d.job_scope!=='assigned'}">All jobs</button><button type="button" data-scope="assigned" aria-pressed="${d.job_scope==='assigned'}">Only jobs they supervise</button></div></div>
+      ${A.msg?`<p class="${A.msgOk?'ok':'err'}">${esc(A.msg)}</p>`:''}
+      <div class="foot">${A.ed.orig && A.ed.orig!=='Owner' ? `<button type="button" class="btn danger" id="rDelete">${A.ed.confirm?'Click again to delete':'Delete role'}</button>`:''}<span class="grow"></span><button type="button" class="btn" id="edCancel">Cancel</button><button type="button" class="btn dark" id="rSave">Save role</button></div></section>`;
+  }
+  function modsSummary(mods){
+    const by = l => M.filter(m=>(mods||{})[m.k]===l).map(m=>m.name);
+    const parts = []; if(by('admin').length===M.length) return 'Admin on every module';
+    ['admin','edit','view'].forEach(l=>{ const x = by(l); if(x.length) parts.push(`${x.join(', ')} (${LN[l].toLowerCase()})`); });
+    return parts.join(' · ') || 'No modules';
+  }
+  function rolesAside(){
+    return `<aside class="aside"><section class="card"><h2 style="font-size:22px">Role presets</h2><p class="muted" style="margin:4px 0 8px;font-size:13px">Picking a role fills in its access. You can still change any module for one person. Click a role to edit it.</p>
+      ${A.roles.map(r=>{ const n = internal().filter(p=>p.role===r.name).length; return `<div class="rp" data-role="${esc(r.name)}" tabindex="0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">${rolePill(r.name)}<span class="sm">${n} ${n===1?'person':'people'}</span></div><div class="ms">${esc(modsSummary(r.modules))}${r.job_scope==='assigned'?' · own jobs only':''}</div></div>`; }).join('')}
+      <button type="button" class="add" id="newRole" style="width:100%;border-radius:8px;margin-top:8px;min-height:40px">+ New role</button></section></aside>`;
+  }
+
+  // ---------- subcontractors ----------
+  function subsHtml(){
+    const list = companies();
+    let h = list.length ? `<div class="tw"><table class="t"><thead><tr><th>Company</th><th>Trade</th><th>Jobs</th><th>Last signed in</th></tr></thead><tbody>` + list.map(c=>{
+        const on = A.ed && A.ed.kind==='sub' && A.ed.orig===c.key;
+        return `<tr data-co="${esc(c.key)}"${on?' class="on"':''} tabindex="0"><td><div class="nm">${esc(c.company||'(no company)')}</div><div class="sm">${c.people.length} login${c.people.length===1?'':'s'}</div></td><td>${esc(c.trade)}</td><td>${esc(c.job_ids.map(jobName).join(', ')||'No jobs yet')}</td><td>${lastSeen(c.people) || '<span class="sm">Not signed in yet</span>'}</td></tr>`; }).join('') + `</tbody></table></div>`
+      : `<div class="tw"><p class="empty">No subcontractors yet. Click “+ Add subcontractor” to set up the first company.</p></div>`;
+    h += `<div class="cols">${A.ed && A.ed.kind==='sub' ? groupEd('sub') : `<section class="card ed"><h2>Pick a company</h2><p class="muted" style="margin:6px 0 0">Click a company to change who signs in and which jobs they’re on.</p>${fixedList('sub')}</section>`}${neverAside('sub')}</div>`;
+    return h;
+  }
+  // ---------- clients ----------
+  function clientsHtml(){
+    const list = clientJobs();
+    let h = list.length ? `<div class="tw"><table class="t" style="min-width:760px"><thead><tr><th>Client (job)</th><th>Phase</th><th>Portal</th><th>Last signed in</th></tr></thead><tbody>` + list.map(j=>{
+        const ppl = peopleOn(j.id), on = A.ed && A.ed.kind==='client' && A.ed.orig===j.id;
+        return `<tr data-job="${esc(j.id)}"${on?' class="on"':''} tabindex="0"><td><div class="nm">${esc(j.name)}</div><div class="sm">${ppl.length} ${ppl.length===1?'person':'people'}</div></td><td>${j.status==='design'?'Design':'Construction'}</td><td>${portalStatus(ppl)}</td><td>${lastSeen(ppl) || '<span class="sm">—</span>'}</td></tr>`; }).join('') + `</tbody></table></div>`
+      : `<div class="tw"><p class="empty">No jobs found. Jobs come from the schedule app.</p></div>`;
+    h += `<p class="sm" style="margin:8px 0 0">Jobs come from the schedule app. Click a job to set up who signs in for that client.</p>`;
+    h += `<div class="cols">${A.ed && A.ed.kind==='client' ? groupEd('client') : `<section class="card ed"><h2>Pick a job</h2><p class="muted" style="margin:6px 0 0">Click a job to add the client’s people.</p>${fixedList('client')}</section>`}${neverAside('client')}</div>`;
+    return h;
+  }
+  const LOCK = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
+  function fixedList(kind){
+    const items = kind==='sub' ? HUB.SUB_CAN : HUB.CLIENT_CAN;
+    return `<div class="h3">What they can do<span class="fixed">${LOCK}Fixed · same for every ${kind==='sub'?'subcontractor':'client'}</span></div>${items.map(x=>`<div class="chk"><i aria-hidden="true">✓</i><span>${esc(x)}</span></div>`).join('')}`;
+  }
+  function neverAside(kind){
+    return `<aside class="aside"><section class="card"><h2 style="font-size:22px">${kind==='sub'?'Subcontractors':'Clients'} never see</h2><ul>${HUB.NEVER[kind].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+      <section class="card"><h2 style="font-size:22px">How they sign in</h2><ol style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5"><li>Add their email here and save.</li><li>Click “Email sign-in steps” to send them the link.</li><li>They choose “Email me a code” and get a 6-digit code. They can set a password after.</li></ol>
+      <p class="sm" style="margin:10px 0 0">Their portal pages are still being built, so for now they’ll see a short “on its way” message after signing in.</p></section></aside>`;
+  }
+  function groupEd(kind){
+    const d = A.ed.d, isSub = kind==='sub';
+    const title = isSub ? (A.ed.orig ? esc(d.company||'(no company)') : 'New subcontractor') : esc(jobName(d.job));
+    const avail = A.jobs.filter(j=>!d.job_ids.includes(j.id));
+    return `<section class="card ed"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>${title}</h2><span class="pill" style="background:${isSub?'#e2d6f0;color:#4e3474':'#f4d2e1;color:#7d2550'}">${isSub?'Subcontractor':'Client'}</span></div>
+      ${isSub?`<div class="row3"><div class="field"><label for="gCo">Company name</label><input id="gCo" value="${esc(d.company)}" autocomplete="off"></div><div class="field" style="flex:1 1 160px"><label for="gTrade">Trade</label><input id="gTrade" value="${esc(d.trade)}" placeholder="Electrical, Plumbing…" autocomplete="off"></div></div>`:''}
+      <div class="h3">People who sign in</div>
+      ${d.people.map((p,i)=>`<div class="prow" data-pi="${i}"><div class="field"><label for="gn${i}">Name</label><input id="gn${i}" data-pf="name" value="${esc(p.name)}" autocomplete="off"></div><div class="field"><label for="ge${i}">Email</label><input id="ge${i}" data-pf="email" type="email" value="${esc(p.email)}" autocomplete="off"></div>
+        <span class="sm" style="min-width:110px;padding-bottom:12px">${p.last_seen?'Signed in '+esc(HUB.when(p.last_seen)):p.saved?'Not signed in yet':''}</span><button type="button" class="btn danger" data-prm="${i}" style="min-height:40px">Remove</button></div>`).join('') || '<p class="muted" style="margin:4px 0">No one yet.</p>'}
+      <button type="button" class="add" id="gAddP" style="margin-top:10px">+ Add a person</button>
+      ${isSub?`<div class="h3">Jobs they can see</div><div class="chips">${d.job_ids.map(id=>`<span class="chip">${esc(jobName(id))}<button type="button" data-jrm="${esc(id)}" aria-label="Remove ${esc(jobName(id))}">×</button></span>`).join('')}
+        <select id="gAddJ" class="fill" style="width:auto;min-height:36px"><option value="">+ Add job</option>${avail.map(j=>`<option value="${esc(j.id)}">${esc(j.name)}</option>`).join('')}</select></div>`:`<p class="sm" style="margin:8px 0 0">Clients only ever see their own job.</p>`}
+      ${fixedList(kind)}
+      ${A.msg?`<p class="${A.msgOk?'ok':'err'}">${esc(A.msg)}</p>`:''}
+      <div class="foot">${A.ed.orig && isSub ? `<button type="button" class="btn danger" id="gRemoveAll">${A.ed.confirm?'Click again to remove the company':'Remove company'}</button>`:''}${d.people.some(p=>p.saved)?`<button type="button" class="btn" id="gMail">Email sign-in steps</button>`:''}<span class="grow"></span><button type="button" class="btn" id="edCancel">Cancel</button><button type="button" class="btn dark" id="gSave">Save</button></div></section>`;
+  }
+
+  // ---------- events ----------
+  function wire(){
+    document.querySelectorAll('[data-tab]').forEach(b=>b.onclick = ()=>{ A.tab = b.dataset.tab; A.ed = null; A.msg = ''; render(); });
+    const nb = $('newBtn'); if(nb) nb.onclick = ()=>{ A.msg = '';
+      if(A.tab==='internal') A.ed = {kind:'person', orig:null, d:{name:'', email:'', role:'', modules:{}, job_scope:'all', is_admin:false}};
+      else A.ed = {kind:'sub', orig:null, d:{company:'', trade:'', job_ids:[], people:[{name:'', email:''}]}};
+      render(); focusFirst(); };
+    const openRow = tr => { A.msg = '';
+      if(tr.dataset.person){ const r = A.rows.find(x=>x.email===tr.dataset.person); A.ed = {kind:'person', orig:r.email, d:{name:r.name||'', email:r.email, role:r.role||'', modules:{...(r.modules||{})}, job_scope:r.job_scope||'all', is_admin:!!r.is_admin}}; }
+      else if(tr.dataset.co){ const c = companies().find(x=>x.key===tr.dataset.co); A.ed = {kind:'sub', orig:c.key, d:{company:c.company, trade:c.trade, job_ids:[...c.job_ids], people:c.people.map(p=>({name:p.name||'', email:p.email, last_seen:p.last_seen, saved:true}))}}; }
+      else if(tr.dataset.job){ const ppl = peopleOn(tr.dataset.job); A.ed = {kind:'client', orig:tr.dataset.job, d:{job:tr.dataset.job, job_ids:[tr.dataset.job], people:ppl.length ? ppl.map(p=>({name:p.name||'', email:p.email, last_seen:p.last_seen, saved:true})) : [{name:'', email:''}]}}; }
+      render(); const ed = document.querySelector('.ed'); if(ed) ed.scrollIntoView({behavior:'smooth', block:'nearest'}); };
+    document.querySelectorAll('table.t tbody tr').forEach(tr=>{ tr.onclick = ()=>openRow(tr); tr.onkeydown = e=>{ if(e.key==='Enter') openRow(tr); }; });
+    document.querySelectorAll('.rp').forEach(el=>{ const open = ()=>{ const r = presetOf(el.dataset.role); A.msg=''; A.ed = {kind:'role', orig:r.name, d:{name:r.name, modules:{...(r.modules||{})}, job_scope:r.job_scope||'all'}}; render(); };
+      el.onclick = open; el.onkeydown = e=>{ if(e.key==='Enter') open(); }; });
+    const nr = $('newRole'); if(nr) nr.onclick = ()=>{ A.msg=''; A.ed = {kind:'role', orig:null, d:{name:'', modules:{}, job_scope:'all'}}; render(); focusFirst(); };
+    const cancel = $('edCancel'); if(cancel) cancel.onclick = ()=>{ A.ed = null; A.msg = ''; render(); };
+    if(!A.ed) return;
+    const d = A.ed.d;
+    // keep typed text in the draft before any re-render
+    const keep = () => {
+      if($('pName')) d.name = $('pName').value; if($('pEmail') && !A.ed.orig) d.email = $('pEmail').value;
+      if($('rName')) d.name = $('rName').value; if($('gCo')) d.company = $('gCo').value; if($('gTrade')) d.trade = $('gTrade').value;
+      document.querySelectorAll('.prow').forEach(row=>{ const p = d.people[+row.dataset.pi]; row.querySelectorAll('[data-pf]').forEach(inp=>{ if(!(inp.dataset.pf==='email' && p.saved)) p[inp.dataset.pf] = inp.value; }); });
+    };
+    const rer = () => { keep(); A.msg = ''; render(); };
+    document.querySelectorAll('[data-pm],[data-rm]').forEach(b=>b.onclick = ()=>{ keep(); const k = b.dataset.pm || b.dataset.rm; if(b.dataset.l==='none') delete d.modules[k]; else d.modules[k] = b.dataset.l; A.msg=''; render(); });
+    document.querySelectorAll('[data-scope]').forEach(b=>b.onclick = ()=>{ keep(); d.job_scope = b.dataset.scope; A.msg=''; render(); });
+    if($('pRole')) $('pRole').onchange = e=>{ keep(); d.role = e.target.value; const p = presetOf(d.role); if(p){ d.modules = {...(p.modules||{})}; d.job_scope = p.job_scope||'all'; } A.msg=''; render(); };
+    if($('pAdmin')) $('pAdmin').onchange = e=>{ d.is_admin = e.target.checked; };
+    if($('pSave')) $('pSave').onclick = ()=>{ keep(); savePerson(); };
+    if($('pRemove')) $('pRemove').onclick = ()=>{ keep(); if(!A.ed.confirm){ A.ed.confirm = true; render(); return; } removePerson(); };
+    if($('rSave')) $('rSave').onclick = ()=>{ keep(); saveRole(); };
+    if($('rDelete')) $('rDelete').onclick = ()=>{ if(!A.ed.confirm){ A.ed.confirm = true; render(); return; } deleteRole(); };
+    if($('gAddP')) $('gAddP').onclick = ()=>{ keep(); d.people.push({name:'', email:''}); A.msg=''; render(); const ins = document.querySelectorAll('[data-pf="name"]'); if(ins.length) ins[ins.length-1].focus(); };
+    document.querySelectorAll('[data-prm]').forEach(b=>b.onclick = ()=>{ keep(); d.people.splice(+b.dataset.prm,1); A.msg=''; render(); });
+    document.querySelectorAll('.prow [data-pf="email"]').forEach(inp=>{ const p = d.people[+inp.closest('.prow').dataset.pi]; if(p.saved){ inp.readOnly = true; inp.title = 'To change an email, remove this person and add them again'; } });
+    if($('gAddJ')) $('gAddJ').onchange = e=>{ keep(); if(e.target.value) d.job_ids.push(e.target.value); A.msg=''; render(); };
+    document.querySelectorAll('[data-jrm]').forEach(b=>b.onclick = ()=>{ keep(); d.job_ids = d.job_ids.filter(x=>x!==b.dataset.jrm); A.msg=''; render(); });
+    if($('gSave')) $('gSave').onclick = ()=>{ keep(); saveGroup(); };
+    if($('gRemoveAll')) $('gRemoveAll').onclick = ()=>{ keep(); if(!A.ed.confirm){ A.ed.confirm = true; render(); return; } removeGroup(); };
+    if($('gMail')) $('gMail').onclick = ()=>{ keep(); mailSteps(); };
+  }
+  function focusFirst(){ const el = document.querySelector('.ed input:not([readonly])'); if(el) el.focus(); }
+  const fail = (m) => { A.msg = m; A.msgOk = false; render(); };
+  const done = async (m, keepEd) => { await load(); A.msg = m; A.msgOk = true; if(!keepEd) A.ed = null; render(); };
+  const dbErr = e => /row-level security|permission/i.test((e&&e.message)||'') ? 'You don’t have permission to change users.' : /duplicate|unique/i.test((e&&e.message)||'') ? 'That email is already on the list.' : 'Couldn’t save. Check your connection and try again.';
+
+  async function savePerson(){
+    const d = A.ed.d, email = String(d.email||'').trim().toLowerCase();
+    if(!d.name.trim()) return fail('Give the person a name.');
+    if(!HUB.validEmail(email)) return fail('Enter a valid work email.');
+    if(!A.ed.orig && A.rows.some(r=>r.email===email)) return fail('That email is already on the list.');
+    if(A.ed.orig===ctx.email && !d.is_admin) return fail('You can’t remove your own Admin page access.');
+    const modules = {}; Object.entries(d.modules).forEach(([k,v])=>{ if(['view','edit','admin'].includes(v)) modules[k] = v; });
+    const row = {email, name:d.name.trim().replace(/\s+/g,' '), grp:'internal', role:d.role||'', modules, job_scope:d.job_scope==='assigned'?'assigned':'all', is_admin:!!d.is_admin, active:true, company:null, trade:null, job_ids:[], updated_at:new Date().toISOString()};
+    $('pSave').disabled = true;
+    const r = A.ed.orig ? await ctx.sb.from('hub_access').update(row).eq('email', A.ed.orig).select('email') : await ctx.sb.from('hub_access').insert(row).select('email');
+    if(r.error || !r.data || !r.data.length) return fail(dbErr(r.error));
+    done(`Saved ${row.name}.${A.ed.orig?'':' They can sign in at the TR Hub page with “Email me a code”.'}`, false);
+  }
+  async function removePerson(){
+    const r = await ctx.sb.from('hub_access').delete().eq('email', A.ed.orig).select('email');
+    if(r.error || !r.data || !r.data.length) return fail(dbErr(r.error));
+    done('Removed. They can no longer sign in to TR Hub.');
+  }
+  async function saveRole(){
+    const d = A.ed.d, name = (A.ed.orig || d.name || '').trim();
+    if(!name) return fail('Give the role a name.');
+    if(!A.ed.orig && A.roles.some(r=>r.name.toLowerCase()===name.toLowerCase())) return fail('There’s already a role with that name.');
+    const modules = {}; Object.entries(d.modules).forEach(([k,v])=>{ if(['view','edit','admin'].includes(v)) modules[k] = v; });
+    const row = {name, modules, job_scope:d.job_scope==='assigned'?'assigned':'all'};
+    if(!A.ed.orig) row.sort = 100 + A.roles.length;
+    const r = A.ed.orig ? await ctx.sb.from('hub_roles').update(row).eq('name', name).select('name') : await ctx.sb.from('hub_roles').insert(row).select('name');
+    if(r.error || !r.data || !r.data.length) return fail(dbErr(r.error));
+    done(`Saved the ${name} role.`);
+  }
+  async function deleteRole(){
+    const r = await ctx.sb.from('hub_roles').delete().eq('name', A.ed.orig).select('name');
+    if(r.error || !r.data || !r.data.length) return fail(dbErr(r.error));
+    done('Role deleted. People who had it keep their access until you change it.');
+  }
+  async function saveGroup(){
+    const kind = A.ed.kind, d = A.ed.d, isSub = kind==='sub';
+    if(isSub && !d.company.trim()) return fail('Enter the company name.');
+    const people = d.people.map(p=>({...p, email:String(p.email||'').trim().toLowerCase(), name:String(p.name||'').trim()})).filter(p=>p.email || p.name);
+    if(!people.length) return fail('Add at least one person.');
+    const bad = people.find(p=>!HUB.validEmail(p.email)); if(bad) return fail(`Enter a valid email for ${bad.name||'each person'}.`);
+    if(new Set(people.map(p=>p.email)).size !== people.length) return fail('The same email is listed twice.');
+    // emails already used elsewhere
+    const before = isSub ? (A.ed.orig ? (companies().find(c=>c.key===A.ed.orig)||{people:[]}).people.map(p=>p.email) : []) : peopleOn(d.job).map(p=>p.email);
+    for(const p of people){ const other = A.rows.find(r=>r.email===p.email && !before.includes(r.email));
+      if(other) return fail(`${p.email} is already set up as ${other.grp==='internal'?'a team member':other.grp==='sub'?'a subcontractor ('+(other.company||'')+')':'a client on '+jobName((other.job_ids||[])[0])}.`); }
+    const now = new Date().toISOString();
+    const rows = people.map(p=>({email:p.email, name:p.name, grp:kind, role:isSub?'Subcontractor':'Client', modules:{}, is_admin:false, job_scope:'assigned',
+      company:isSub?d.company.trim():null, trade:isSub?(d.trade||'').trim():null, job_ids:isSub?d.job_ids:[d.job], active:true, updated_at:now}));
+    $('gSave').disabled = true;
+    const up = await ctx.sb.from('hub_access').upsert(rows, {onConflict:'email'}).select('email');
+    if(up.error) return fail(dbErr(up.error));
+    const gone = before.filter(e=>!people.some(p=>p.email===e));
+    if(gone.length){ const del = await ctx.sb.from('hub_access').delete().in('email', gone); if(del.error) return fail(dbErr(del.error)); }
+    const added = people.filter(p=>!before.includes(p.email)).length;
+    const key = isSub ? d.company.trim().toLowerCase() : d.job;
+    await done(`Saved.${added?` Use “Email sign-in steps” to send ${added===1?'the new person':'the new people'} the link.`:''}`, true);
+    // reopen the saved group so its buttons reflect what's stored
+    if(isSub){ const c = companies().find(x=>x.key===key); if(c) A.ed = {kind:'sub', orig:c.key, d:{company:c.company, trade:c.trade, job_ids:[...c.job_ids], people:c.people.map(p=>({name:p.name||'', email:p.email, last_seen:p.last_seen, saved:true}))}}; }
+    else { const ppl = peopleOn(key); A.ed = {kind:'client', orig:key, d:{job:key, job_ids:[key], people:ppl.map(p=>({name:p.name||'', email:p.email, last_seen:p.last_seen, saved:true}))}}; }
+    render();
+  }
+  async function removeGroup(){
+    const c = companies().find(x=>x.key===A.ed.orig); if(!c) return;
+    const r = await ctx.sb.from('hub_access').delete().in('email', c.people.map(p=>p.email));
+    if(r.error) return fail(dbErr(r.error));
+    done(`Removed ${c.company}. Their logins no longer work.`);
+  }
+  function mailSteps(){
+    const d = A.ed.d, to = d.people.filter(p=>p.saved && HUB.validEmail(p.email)).map(p=>p.email);
+    if(!to.length) return fail('Save the people first.');
+    const url = location.href.split('#')[0].replace(/admin\.html.*$/,'');
+    const forWhat = A.ed.kind==='sub' ? `as ${d.company}` : `for the ${jobName(d.job)} project`;
+    const body = `Hello,\n\nYou now have access to TR Hub ${forWhat}.\n\nTo sign in:\n1. Go to ${url}\n2. Choose "First time, or forgot your password? Email me a code"\n3. Enter this email address and type in the 6-digit code we send you.\n\nAfter that you can set a password so you can sign in without a code.\n\nTR Design Build`;
+    location.href = `mailto:${to.join(',')}?subject=${encodeURIComponent('Your TR Hub sign-in')}&body=${encodeURIComponent(body)}`;
+  }
+})();
+</script>
+</body>
+</html>
