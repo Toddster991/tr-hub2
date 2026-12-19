@@ -798,6 +798,7 @@ const cos=new Map(),costs=new Map(),budgets=new Map(),reports=new Map();let cost
 const qboLinks=new Map();
 const qboOn=()=>!inClaude&&!!(sb&&sb.functions);
 const canQbo=()=>qboOn()&&(myRole==='admin'||myRole==='bookkeeper');
+const canQboRead=()=>qboOn()&&['admin','bookkeeper','estimator'].includes(myRole);
 const qboLink=(kind,id)=>qboLinks.get(kind+'|'+id)||null;
 async function loadQbo(){if(!qboOn())return;try{const r=await sb.from('qbo_links').select('kind,local_id,qbo_id,env,info,synced_at,synced_by');if(r.error)return;qboLinks.clear();
   (r.data||[]).sort((a,b)=>a.env===b.env?0:a.env==='production'?1:-1).forEach(x=>qboLinks.set(x.kind+'|'+x.local_id,x))}catch{}}
@@ -807,6 +808,11 @@ async function qboSend(route,body,btn){btn.disabled=true;const out=$('#qbOut');o
   if(/Failed to send a request|FunctionsFetchError|Failed to fetch/i.test(msg))msg='Couldn’t reach QuickBooks. Check that the qbo function is deployed in Supabase.';
   if(msg||!data){out.innerHTML=`<p class="note warn" role="alert">${esc(msg||'Something went wrong.')}</p>`;btn.disabled=false;return null}
   await loadQbo();return `<p class="note qbok" role="status">${data.env==='sandbox'?'<b>QuickBooks test company:</b><br>':''}${(data.done||[]).map(esc).join('<br>')}</p>`}
+const qboBill=jid=>{const l=qboLink('billing',jid);return l&&l.info?l.info:null};
+const recOf=jid=>{const q=qboBill(jid);return q?+q.paid||0:+billOf(jid).rec||0};
+const qboPulled=new Set();
+async function qboPull(route,body){const r=await sb.functions.invoke('qbo/'+route,{method:'POST',body});
+  if(r.error){let m=r.error.message;try{const b=await r.error.context.json();if(b&&b.error)m=b.error}catch{}throw new Error(m)}await loadQbo();return r.data}
 function qboJobCard(j){
   if(!qboOn())return '';
   const jl=qboLink('job',j.id),kl=qboLink('contract',j.id),test=jl&&jl.env==='sandbox';
@@ -1222,9 +1228,11 @@ async function renderWip(){
   cur=null;jobView=null;coView=null;grid=null;
   if(!canWip()){location.replace('#');return}
   view.innerHTML=`<section class="band">${homeTabs('wip')}<div class="lhead"><div><h1>WIP</h1><p class="sub">Work in progress and working capital across every active project with a signed contract. Blue fields are entered by the bookkeeper. Only people ticked for WIP on the Team page see this tab.</p></div><div class="topbtns"><button class="btn sm" id="wipcsv">Copy as CSV</button></div></div>
-   <div class="tools"><label class="chk"><input type="checkbox" class="ck" id="wipall" ${ui.wipall?'checked':''}> Include sleeping clients</label><span class="sub" id="wipmsg"></span></div>
+   <div class="tools"><label class="chk"><input type="checkbox" class="ck" id="wipall" ${ui.wipall?'checked':''}> Include sleeping clients</label>${canQboRead()&&[...qboLinks.values()].some(l=>l.kind==='job')?'<button type="button" class="btn sm" id="wipqb">Refresh invoiced from QuickBooks</button>':''}<span class="sub" id="wipmsg"></span></div>
    <div id="wipbox"><p class="sub">Loading every job's numbers…</p></div></section>`;
   $('#wipall').addEventListener('change',e=>{ui.wipall=e.target.checked;renderWip()});
+  $('#wipqb')&&$('#wipqb').addEventListener('click',async e=>{e.target.disabled=true;$('#wipmsg').textContent='Reading every job’s invoices from QuickBooks…';
+    try{const r=await qboPull('pull-all',{});renderWip();status(`Invoiced and paid updated from QuickBooks for ${r.jobs} job${r.jobs===1?'':'s'}`)}catch(x){e.target.disabled=false;$('#wipmsg').textContent=x.message||'Could not read QuickBooks'}});
   if(!wipData){const r=await sb.from('est_wip').select('data').eq('id','main').maybeSingle();
     if(r.error){if(location.hash==='#wip')$('#wipbox').innerHTML='<p class="note warn">The WIP figures aren\'t set up in the database yet. Run the updated setup SQL in Supabase, then reload.</p>';return}
     wipData={...clone(WIP_DEF),...((r.data&&r.data.data)||{})}}
@@ -1277,7 +1285,7 @@ const issued=jid=>jobInvs(jid).filter(i=>i.data.status==='Issued');
 const invLabel=i=>'#'+(i.data.num||'');
 /* Invoiced To Date: issued invoices when the job has any; otherwise the number typed in by hand */
 const hasInvoices=jid=>invReady&&jobInvs(jid).length>0;
-const invoicedOf=jid=>hasInvoices(jid)?r2(issued(jid).reduce((s,i)=>s+(+i.data.total||0),0)):(+billOf(jid).inv||0);
+const invoicedOf=jid=>qboBill(jid)?r2(+qboBill(jid).invoiced||0):hasInvoices(jid)?r2(issued(jid).reduce((s,i)=>s+(+i.data.total||0),0)):(+billOf(jid).inv||0);
 function coBilled(jid,coId,skip){return r2(issued(jid).filter(i=>i.id!==skip).reduce((s,i)=>s+((i.data.cos||[]).filter(x=>x.id===coId).reduce((a,x)=>a+(+x.amt||0),0)),0))}
 const clientCOs=jid=>jobCOs(jid).filter(c=>!isInt(c)&&c.data.status==='Approved');
 const coPrice=(c,jid)=>r2(coAlloc(c,contractOf(jid).rules).total);
@@ -2399,12 +2407,15 @@ async function renderEva(box,jid){
   const bx=box;if(!bx.isConnected||!b)return;bx.dataset.ready='1';
   const m=evaModel(jid,b),T=m.T,tl=r2(T.rev-T.act),list=jobCosts(jid).sort((x,y)=>(y.data.date||'').localeCompare(x.data.date||'')),ed=canEva(j),dis=ed?'':'disabled';
   const pc=(a,r,alw)=>{const p=r>0?a/r:(a>0?1:0),o=a>r+0.004;return `<div class="cbar${o?(alw?' alw':' over'):''}"><i style="width:${Math.min(100,p*100).toFixed(1)}%"></i></div><small>${r>0?Math.round(a/r*100)+'%':a?'No budget':''}</small>`};
-  const bl=billOf(jid),kk=contractOf(jid),inv=invoicedOf(jid),rec=+bl.rec||0,hinv=hasInvoices(jid);
+  const bl=billOf(jid),kk=contractOf(jid),inv=invoicedOf(jid),rec=recOf(jid),hinv=hasInvoices(jid),qb=qboBill(jid),qjl=qboLink('job',jid);
+  if(qjl&&!qboPulled.has(jid)&&canQboRead()&&(!qb||Date.now()-new Date(qb.at).getTime()>15*60e3)){qboPulled.add(jid);   // fresh numbers from QuickBooks, at most every 15 minutes
+    qboPull('pull-job',{job_id:jid}).then(()=>{if(box.isConnected)renderEva(box,jid)}).catch(()=>{})}
   bx.innerHTML=`<div class="tools">${canCostJob(j)?'<button class="btn pri" data-ct="add">Add a cost</button>':''}<button class="btn sm" data-ct="pdf">Estimated vs actual PDF</button><a class="linkb" href="#costs" data-ct="all">Enter costs</a><span class="sub" id="ctmsg"></span></div>
   <div class="evbill"><div><span>Contract price</span><b>${money(kk.revised)}</b><small>signed contract + approved change orders</small></div>
-   <div><label for="evinv">Invoiced to date${hinv?' (from Billing)':''}</label>${hinv?`<b>${money(inv)}</b>`:`<input id="evinv" class="cell r evin" data-bill="inv" inputmode="decimal" value="${esc(fin(bl.inv))}" ${dis} placeholder="0.00">`}<small data-o="evleft">${money(r2(kk.revised-inv))} left to invoice</small></div>
-   <div><label for="evrec">Payments received</label><input id="evrec" class="cell r evin" data-bill="rec" inputmode="decimal" value="${esc(fin(bl.rec))}" ${dis} placeholder="0.00"><small>&nbsp;</small></div>
+   <div><label for="evinv">Invoiced to date${qb?' (QuickBooks)':hinv?' (from Billing)':''}</label>${qb||hinv?`<b>${money(inv)}</b>`:`<input id="evinv" class="cell r evin" data-bill="inv" inputmode="decimal" value="${esc(fin(bl.inv))}" ${dis} placeholder="0.00">`}<small data-o="evleft">${money(r2(kk.revised-inv))} left to invoice</small></div>
+   <div><label for="evrec">Payments received${qb?' (QuickBooks)':''}</label>${qb?`<b>${money(rec)}</b>`:`<input id="evrec" class="cell r evin" data-bill="rec" inputmode="decimal" value="${esc(fin(bl.rec))}" ${dis} placeholder="0.00">`}<small>&nbsp;</small></div>
    <div><span>Client owes</span><b data-o="evowe">${money(r2(inv-rec))}</b><small>invoiced minus received</small></div></div>
+  ${qjl?`<p class="sub qbsync">${qb?`From QuickBooks: ${qb.count} invoice${qb.count===1?'':'s'}, as of ${esc(new Date(qb.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${qjl.env==='sandbox'?' (test company)':''}.`:'Not read from QuickBooks yet.'} ${canQboRead()?'<button type="button" class="linkb" id="qbPull">Refresh from QuickBooks</button>':''}</p>`:''}
   <p class="sub">Budget is cost before markups: this signed contract plus approved change orders. Draft change orders don't count until they're approved. Est. to complete is the revised budget minus actual for each code ($0 when the code is closed or already over). Closed codes and overruns aren't counted in est. to complete${T.over?` (${money(T.over)} in overruns on this job so far)`:''}.</p>
   <div class="scroll"><table class="evatbl"><thead><tr><th>Code</th><th>Item</th><th class="r">Contract</th><th class="r">Approved COs</th><th class="r">Revised budget</th><th class="r">Actual</th><th class="r">Remaining</th><th class="r" title="Revised budget minus actual, never below $0; $0 when closed">Est. to complete</th><th class="r" title="Actual + estimated to complete">Projected final</th><th style="width:100px">Used</th><th class="c" style="width:64px" title="No more money expected on this cost code">Closed</th></tr></thead><tbody>
   ${m.groups.map(g=>`<tr class="pg"><td class="num">${esc(g.code)}</td><td colspan="10">${esc(g.name)}</td></tr>${g.rows.map(r=>`<tr class="${r.closed?'evcl':''}"><td class="num sub">${esc(r.code)}</td><td>${esc(r.name)}${r.closed&&r.cl?`<small>Closed ${esc(r.cl.on||'')}${r.cl.by?' by '+esc(who(r.cl.by)):''}</small>`:''}</td><td class="r num">${money(r.base)}</td><td class="r num">${r.co?money(r.co):''}</td><td class="r num">${money(r.rev)}</td><td class="r num">${r.act?money(r.act):''}</td><td class="r num${r.left<-0.004?(isAlwCode(r.code)?' cst-alw':' cst-over'):''}">${r.closed?`<span class="evfin">${r.left>=0?'Saved ':'Over '}${money(Math.abs(r.left))}</span>`:money(r.left)}</td><td class="r num">${money(r.etc)}</td><td class="r num${r.proj>r.rev+0.004?(isAlwCode(r.code)?' cst-alw':' cst-over'):''}" data-evp="${esc(r.code)}">${money(r.proj)}</td><td>${pc(r.act,r.rev,isAlwCode(r.code))}${isAlwCode(r.code)&&r.act>r.rev+0.004?'<small class="cst-alw">Billable to client</small>':''}</td><td class="c"><input type="checkbox" class="ck" data-close="${esc(r.code)}" ${r.closed?'checked':''} ${canEditJob(j)?'':'disabled'} aria-label="Closed: no more money expected on ${esc(r.code)}"></td></tr>`).join('')}${g.rows.length>1||g.over?`<tr class="evsub"><td></td><td>${esc(g.name)} subtotal${g.over?`<small>${money(g.over)} over budget, not counted in est. to complete</small>`:''}</td><td class="r num">${money(g.base)}</td><td class="r num">${g.co?money(g.co):''}</td><td class="r num">${money(g.rev)}</td><td class="r num">${money(g.act)}</td><td class="r num"></td><td class="r num${g.etc<-0.004?' cst-over':''}">${money(g.etc)}</td><td class="r num">${money(g.proj)}</td><td></td><td></td></tr>`:''}`).join('')||'<tr><td colspan="11" class="empty">No budget lines or costs yet.</td></tr>'}
@@ -2412,6 +2423,8 @@ async function renderEva(box,jid){
   <p class="sub">${T.proj?`Projected final job cost: <b>${money(T.proj)}</b>, ${T.proj<=T.rev?`${money(T.rev-T.proj)} under`:`${money(T.proj-T.rev)} over`} the revised budget. `:''}Check <b>Closed</b> when no more money is expected on a cost code.</p>
   <h2 class="h2">Costs on this job <span class="sub">${list.length}</span></h2>
   <div class="scroll"><table class="list costtbl"><thead><tr><th>Date</th><th>Type</th><th>Vendor / sub</th><th>Cost code</th><th class="r">Amount</th><th>Report</th><th>Entered by</th></tr></thead><tbody>${list.map(c=>costRowHtml(c,false,false)).join('')||'<tr><td colspan="7" class="empty">No costs entered yet.</td></tr>'}</tbody></table></div>`;
+  $('#qbPull')&&$('#qbPull').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b.textContent='Reading QuickBooks…';
+    try{await qboPull('pull-job',{job_id:jid});if(box.isConnected)renderEva(box,jid)}catch(x){b.disabled=false;b.textContent='Refresh from QuickBooks';status(x.message||'Could not read QuickBooks')}});
   if(!bx.dataset.bound){bx.dataset.bound='1';
     bx.addEventListener('click',e=>{const a=e.target.closest('[data-ct]');if(a){const k=a.dataset.ct;if(k==='add')costDialog(null,jid);else if(k==='pdf')evaPdf(jid);else if(k==='all')ui.cjob=jid;return}const tr=e.target.closest('tr[data-cost]');if(tr)costDialog(tr.dataset.cost)});
     bx.addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-cost]');if(tr&&e.key==='Enter')costDialog(tr.dataset.cost)});
@@ -2429,7 +2442,7 @@ async function evaPdf(jid){
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Estimated vs actual',W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
   [['Job',j.data.name||'—'],['Client',clientOf(j)],['Budget',`${b.sv.head.label||''} signed contract + approved COs, cost before markups`]].forEach(([a,v],i)=>{const x=M+i*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105)});
-  {const bl=billOf(jid),kk=contractOf(jid),inv=invoicedOf(jid),rec=+bl.rec||0;doc.setFontSize(9);doc.setTextColor(60);doc.text(`Contract price ${money(kk.revised)}   ·   Invoiced to date ${money(inv)}   ·   Payments received ${money(rec)}   ·   Client owes ${money(r2(inv-rec))}`,M,124)}
+  {const bl=billOf(jid),kk=contractOf(jid),inv=invoicedOf(jid),rec=recOf(jid);doc.setFontSize(9);doc.setTextColor(60);doc.text(`Contract price ${money(kk.revised)}   ·   Invoiced to date ${money(inv)}   ·   Payments received ${money(rec)}   ·   Client owes ${money(r2(inv-rec))}`,M,124)}
   const pct=(a,r)=>r>0?Math.round(a/r*100)+'%':a?'No budget':'',red=[193,18,31],fill={fillColor:[238,241,245],fontStyle:'bold'},body=[];
   for(const g of m.groups){body.push([{content:g.code,styles:fill},{content:g.name,colSpan:10,styles:fill}]);
     for(const r of g.rows)body.push([r.code,r.name,money(r.base),r.co?money(r.co):'',money(r.rev),r.act?money(r.act):'',{content:r.closed?(r.left>=0?'Saved ':'Over ')+money(Math.abs(r.left)):money(r.left),styles:r.left<-0.004?{textColor:isAlwCode(r.code)?[29,107,58]:red,fontStyle:'bold'}:{}},money(r.etc),money(r.proj),pct(r.act,r.rev),r.closed?'Closed':'']);
