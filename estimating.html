@@ -296,6 +296,7 @@ table.tkt{min-width:1080px}
 @media print{#nav,.bar{display:none!important}.shell{display:block}}
 #mbox.nudge{animation:mnudge .3s}@keyframes mnudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){#mbox.nudge{animation:none;outline:3px solid var(--acc)}}
+.qbcard{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line,#dfe3e1);border-radius:12px;background:#fff;max-width:640px}.qbcard h3{margin:0 0 6px;font:700 18px/1.2 'Barlow Semi Condensed',sans-serif}.qbcard p{margin:4px 0}.qbcard .btn{margin-top:8px}.note.qbok{background:var(--accb);color:var(--accd);margin-top:10px}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -793,6 +794,35 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#modal').classL
 
 /* ---------- helpers: versions, contract, change orders ---------- */
 const cos=new Map(),costs=new Map(),budgets=new Map(),reports=new Map();let costsReady=false,myRole='';
+/* ---------- QuickBooks links (TR Hub only; the server function does the sending) ---------- */
+const qboLinks=new Map();
+const qboOn=()=>!inClaude&&!!(sb&&sb.functions);
+const canQbo=()=>qboOn()&&(myRole==='admin'||myRole==='bookkeeper');
+const qboLink=(kind,id)=>qboLinks.get(kind+'|'+id)||null;
+async function loadQbo(){if(!qboOn())return;try{const r=await sb.from('qbo_links').select('kind,local_id,qbo_id,env,info,synced_at,synced_by');if(r.error)return;qboLinks.clear();
+  (r.data||[]).sort((a,b)=>a.env===b.env?0:a.env==='production'?1:-1).forEach(x=>qboLinks.set(x.kind+'|'+x.local_id,x))}catch{}}
+async function qboSend(route,body,btn){btn.disabled=true;const out=$('#qbOut');out.innerHTML='<p class="note" role="status">Sending to QuickBooks…</p>';
+  let data=null,msg='';try{const r=await sb.functions.invoke('qbo/'+route,{method:'POST',body});data=r.data;
+    if(r.error){msg=r.error.message;try{const b=await r.error.context.json();if(b&&b.error)msg=b.error}catch{}}}catch(e){msg=e.message||String(e)}
+  if(/Failed to send a request|FunctionsFetchError|Failed to fetch/i.test(msg))msg='Couldn’t reach QuickBooks. Check that the qbo function is deployed in Supabase.';
+  if(msg||!data){out.innerHTML=`<p class="note warn" role="alert">${esc(msg||'Something went wrong.')}</p>`;btn.disabled=false;return null}
+  await loadQbo();return `<p class="note qbok" role="status">${data.env==='sandbox'?'<b>QuickBooks test company:</b><br>':''}${(data.done||[]).map(esc).join('<br>')}</p>`}
+function qboJobCard(j){
+  if(!qboOn())return '';
+  const jl=qboLink('job',j.id),kl=qboLink('contract',j.id),test=jl&&jl.env==='sandbox';
+  const when=l=>l&&l.synced_at?new Date(l.synced_at).toLocaleDateString():'';
+  return `<div class="qbcard"><h3>QuickBooks${test?' <span class="pill">Test company</span>':''}</h3>
+   ${jl?`<p>In QuickBooks as <b>${esc(jl.info&&jl.info.name||j.data.name)}</b> (sent ${esc(when(jl))}).</p>`:'<p class="sub">Not in QuickBooks yet. Sending adds the client as a customer and this job under it.</p>'}
+   ${kl?`<p>Contract sent: <b>${esc(kl.info&&kl.info.label||'')}</b>, ${money(kl.info&&kl.info.amount||0)}${kl.info&&kl.info.test?' <span class="sub">(test: not signed when sent)</span>':''}.</p>`:jl?'<p class="sub">The contract goes over once a version is the Signed contract.</p>':''}
+   ${canQbo()&&!(jl&&kl)?`<button type="button" class="btn pri" id="qbJob">Send to QuickBooks</button>`:''}
+   ${!canQbo()&&!jl?'<p class="sub">An admin or the bookkeeper sends it.</p>':''}
+   <div id="qbOut" aria-live="polite"></div></div>`}
+function qboCoBlock(c,price){
+  if(!qboOn()||isInt(c)||c.data.status!=='Approved')return '';
+  const l=qboLink('co',c.id);
+  return `<div class="qbcard"><h3>QuickBooks</h3>${l?`<p>Sent ${esc(new Date(l.synced_at).toLocaleDateString())} as an accepted estimate on the job: ${money(l.info&&l.info.amount||0)}.</p>`:
+    canQbo()?`<p class="sub">Sends ${money(price)} to QuickBooks as an accepted estimate on this job. If the job isn't there yet, it goes first.</p><button type="button" class="btn pri" id="qbCo">Send to QuickBooks</button>`:'<p class="sub">Not in QuickBooks yet. An admin or the bookkeeper sends it.</p>'}
+   <div id="qbOut" aria-live="polite"></div></div>`}
 const latestVer=jid=>{let best=null;for(const v of vers.values())if(v.job_id===jid&&(!best||(v.head.num||0)>(best.head.num||0)))best=v;return best};
 const jobVers=jid=>[...vers.values()].filter(v=>v.job_id===jid).sort((a,b)=>(b.head.num||0)-(a.head.num||0));
 const signedVer=jid=>jobVers(jid).find(v=>stOf(v.head)===SIGNED)||null;
@@ -1140,7 +1170,9 @@ function renderJob(jid){
   ${vs.map(v=>{const st=stOf(v.head),sg=st===SIGNED&&k.sv&&k.sv.id===v.id;return `<tr data-v="${esc(v.id)}" tabindex="0"><td><a class="vlink" href="#v-${esc(v.id)}">${esc(v.head.label||'v'+(v.head.num||''))}</a>${v.head.locked&&st!==SIGNED?' <span class="pill">Locked</span>':''}${v.head.from?` <span class="sub">from ${esc(v.head.from)}</span>`:''}</td><td><span class="pill ${pillCls(st)}">${esc(st)}</span></td><td class="r num"><b>${money(sg?k.revised:+v.head.cost||0)}</b>${sg&&k.approved?`<small>base ${money(+v.head.cost||0)} + changes ${money(k.approved)}</small>`:''}</td><td class="num">${esc(when(Date.parse(v.updated_at)))}</td><td>${esc(who(v.head.updatedBy))}</td>
    <td class="r vacts">${ed?`<button class="btn sm" data-vact="newfrom" data-v="${esc(v.id)}">Copy as new version</button>${st===SIGNED?'':` <button class="btn sm" data-vact="lock" data-v="${esc(v.id)}">${v.head.locked?'Unlock':'Lock'}</button>`} <button class="btn sm danger" data-vact="del" data-v="${esc(v.id)}">Delete</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No versions yet.</td></tr>'}
   </tbody></table></div>
-  <p class="sub">Open a version for its client details, forecast link and line items. Once a version is the <b>Signed contract</b>, its change orders are on that version.</p></section>`;
+  <p class="sub">Open a version for its client details, TR Hub job and line items. Once a version is the <b>Signed contract</b>, its change orders are on that version.</p>
+  ${qboJobCard(j)}</section>`;
+  $('#qbJob')&&$('#qbJob').addEventListener('click',async e=>{const m=await qboSend('push-job',{job_id:jid},e.target);if(m&&jobView===jid){renderJob(jid);$('#qbOut').innerHTML=m}});
   view.querySelectorAll('[data-j]').forEach(el=>el.addEventListener('input',()=>{j.data[el.dataset.j]=el.value;queueJobSave(j)}));
   $('#jo')&&$('#jo').addEventListener('change',async e=>{const r=await sb.from('est_jobs').update({owner:e.target.value,updated_at:nowIso()}).eq('id',jid).select('*');if(r.error||!r.data.length)return status('Could not change the estimator');jobs.set(jid,r.data[0]);renderJob(jid);status('Estimator changed')});
   $('#firstV')&&$('#firstV').addEventListener('click',()=>createVersion(jid,{label:'v1',num:1,status:'Budget',cost:0},{lines:{},auto:clone(companyAuto||DEF_AUTO)}));
@@ -1467,7 +1499,7 @@ function renderCO(id){
    :`<div class="sum"><div class="big"><span>This change order</span><b data-o="cotot"></b></div><div><span>Cost</span><b data-o="cocost"></b></div><div><span>General markups</span><b data-o="cogc"></b></div><div><span>Overhead + profit</span><b data-o="coohp"></b></div><div><span>Contract after this CO</span><b data-o="conew"></b></div></div>`}
   </div>
   ${INT?`<p class="note">Internal: the client never sees this and the client contract doesn't change. Put a minus amount on the code the money comes out of (usually 12010 Misc) and a plus amount on the code that needs it. The lines have to add up to $0. Once approved, the job's budget moves for job costs and estimated vs actual.</p>`:''}
-  ${approved?`<div class="note">Approved${d.approvedOn?' on '+esc(d.approvedOn):''}${d.approvedBy?' by '+esc(who(d.approvedBy)):''}. ${INT?'The budget has been moved and it':'It\'s part of the revised contract and'} can't be edited${canJ?'. Set it back to Draft to make changes.':'.'}</div>`:''}
+  ${approved?`<div class="note">Approved${d.approvedOn?' on '+esc(d.approvedOn):''}${d.approvedBy?' by '+esc(who(d.approvedBy)):''}. ${INT?'The budget has been moved and it':'It\'s part of the revised contract and'} can't be edited${canJ?'. Set it back to Draft to make changes.':'.'}</div>${qboCoBlock(c,coPrice(c,c.job_id))}`:''}
   ${d.markup!==false&&!INT?(()=>{const df=coDefaults(k.rules),mk=d.mk||{};return `<div class="comk"><div class="mkr"><label for="mkgc">General markups</label><input id="mkgc" class="cell r ${mk.gc!=null?'ovr':''}" data-mk="gc" inputmode="decimal" value="${esc(mk.gc!=null?fin(mk.gc):'')}" placeholder="${esc(fin(df.gc))}" ${dis}><span>%</span><b data-o="comkgc"></b>${mk.gc!=null&&ed?'<button class="linkb" data-cact="mkreset" data-k="gc">Use job rate</button>':`<span class="sub">job rate ${esc(fin(df.gc))}%</span>`}</div>
    <div class="mkr"><label for="mkohp">Overhead + profit</label><input id="mkohp" class="cell r ${mk.ohp!=null?'ovr':''}" data-mk="ohp" inputmode="decimal" value="${esc(mk.ohp!=null?fin(mk.ohp):'')}" placeholder="${esc(fin(df.ohp))}" ${dis}><span>%</span><b data-o="comkohp"></b>${mk.ohp!=null&&ed?'<button class="linkb" data-cact="mkreset" data-k="ohp">Use job rate</button>':`<span class="sub">job rate ${esc(fin(df.ohp))}% markup</span>`}</div></div>`})():''}
   <h2 class="h2">Line items <span class="sub">${INT?'(− on the code it comes out of, + on the code that needs it)':'(enter cost; markups are added on top)'}</span></h2>
@@ -1484,6 +1516,7 @@ function renderCO(id){
   tot();
   const itot=()=>{if(!INT)return;const m=coAmts(c),o=(k2,v)=>{const el=view.querySelector(`[data-o="${k2}"]`);if(el)el.textContent=v};o('cotot',money(m.pos));o('copos',money(m.pos));o('coneg',money(m.neg));o('conet',money(m.net));const el=view.querySelector('[data-o="conet"]');if(el)el.classList.toggle('ovn',Math.abs(m.net)>=0.005)};itot();
   const save=()=>{status('Unsaved changes…');clearTimeout(coSaveT);coSaveT=setTimeout(async()=>{c.data.updatedBy=me;const r=await sb.from('est_change_orders').update({data:clone(c.data),updated_at:nowIso()}).eq('id',id).select('id,updated_at');if(r.error||!r.data.length)return status('Could not save the change order');c.updated_at=r.data[0].updated_at;status('All changes saved')},600)};
+  $('#qbCo')&&$('#qbCo').addEventListener('click',async e=>{const m=await qboSend('push-co',{co_id:id,price:coPrice(c,c.job_id)},e.target);if(m&&coView===id){renderCO(id);$('#qbOut').innerHTML=m}});
   view.querySelectorAll('[data-c]').forEach(el=>el.addEventListener('input',()=>{if(!ed)return;d[el.dataset.c]=el.value;save()}));
   $('#cmk')&&$('#cmk').addEventListener('change',e=>{if(!ed)return;d.markup=e.target.checked;save();renderCO(id)});
   view.querySelectorAll('[data-mk]').forEach(el=>el.addEventListener('input',()=>{if(!ed)return;d.mk=d.mk||{};const v=num(el.value);if(v==null)delete d.mk[el.dataset.mk];else d.mk[el.dataset.mk]=v;el.classList.toggle('ovr',v!=null);tot();save()}));
@@ -1577,6 +1610,7 @@ function renderEst(){
     <div class="sum">${cur.k?`<div class="big"><span>Revised contract</span><b data-o="srev"></b></div><div><span>Base contract</span><b data-o="sprice"></b></div><div><span>Approved changes</span><b data-o="sco"></b></div><div><span>Draft changes (not included)</span><b class="mut" data-o="spend"></b></div>`:`<div class="big"><span>Estimate total</span><b data-o="sprice"></b></div>`}<div><span>Trade costs</span><b data-o="sbase"></b></div><div><span>General markups</span><b data-o="sgen"></b></div><div><span>Overhead + profit</span><b data-o="sohp"></b></div><div><span>Overrides</span><b data-o="sovr"></b></div></div>
   </div>
   <div class="bigbtns" id="bigb"></div>
+  ${j.id?qboJobCard(j):''}
   <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="est" aria-selected="${!['auto','rep','alw','co','cost'].includes(ui.tab)}">Estimate</button><button class="tab" role="tab" data-tab="auto" aria-selected="${ui.tab==='auto'}">Auto markups</button><button class="tab" role="tab" data-tab="rep" aria-selected="${ui.tab==='rep'}">Reports</button>${cur.k?`<button class="tab" role="tab" data-tab="co" aria-selected="${ui.tab==='co'}">Change orders <i class="cnt">${jobCOs(cur.jobId).length}</i></button><button class="tab" role="tab" data-tab="cost" aria-selected="${ui.tab==='cost'}">Job costs <i class="cnt">${jobCosts(cur.jobId).length}</i></button><button class="tab soon" disabled title="Coming soon">Purchase orders <i>soon</i></button>`:''}</div>
   <div id="tAlw" ${ui.tab==='alw'?'':'hidden'}></div>
   <div id="tAuto" ${ui.tab==='auto'?'':'hidden'}></div>
@@ -1591,7 +1625,8 @@ function renderEst(){
     ${canJ?'<button class="btn sm" id="dup">Save as new version</button>':''}${canWrite?'<button class="btn sm" id="jdup2">Duplicate as new estimate</button>':''}${canJ?'<button class="btn sm danger" id="vdel">Delete</button>':''}</div>
   ${lock}${cur.loaded?'':'<p class="note">Loading estimate…</p>'}
   <div class="scroll"><table class="grid" id="grid"></table></div></div></section>`;
-  grid=$('#grid');renderNav();bindEst();renderBig();$('#bigb').addEventListener('click',e=>{const t=e.target.closest('[data-win]');if(!t||!cur)return;const w=t.dataset.win;openWin(w==='tk'?`tk/${cur.id}/${t.dataset.sid}`:`${w}/${cur.id}`)});renderGrid();renderAuto();if(ui.tab==='alw')renderAlw();if(ui.tab==='rep')renderRep();if(ui.tab==='co')renderCOTab();if(ui.tab==='cost')renderCostTab();
+  grid=$('#grid');renderNav();bindEst();renderBig();
+  $('#qbJob')&&$('#qbJob').addEventListener('click',async e=>{const vid=cur.id,m=await qboSend('push-job',{job_id:j.id},e.target);if(m&&cur&&cur.id===vid){const o=$('.qbcard');if(o)o.outerHTML=qboJobCard(j);$('#qbOut').innerHTML=m}});$('#bigb').addEventListener('click',e=>{const t=e.target.closest('[data-win]');if(!t||!cur)return;const w=t.dataset.win;openWin(w==='tk'?`tk/${cur.id}/${t.dataset.sid}`:`${w}/${cur.id}`)});renderGrid();renderAuto();if(ui.tab==='alw')renderAlw();if(ui.tab==='rep')renderRep();if(ui.tab==='co')renderCOTab();if(ui.tab==='cost')renderCostTab();
 }
 function bindEst(){
   view.querySelectorAll('.crumb input.ci').forEach(i=>i.addEventListener('input',()=>{i.size=Math.max(3,i.value.length+1)}));
@@ -2654,6 +2689,7 @@ async function loadAll(){
   hubJobs=(e.data||[]).map(r=>({id:r.id,name:r.data&&r.data.name||'',supervisor:(r.data&&r.data.supervisor||'').trim(),status:r.data&&r.data.status||''})).sort((x,y)=>x.name.localeCompare(y.name));
   try{const pp=await sb.from('fc_settings').select('id,data').eq('id','people');hubPeople=pp.data&&pp.data[0]&&Array.isArray(pp.data[0].data&&pp.data[0].data.people)?pp.data[0].data.people:[]}catch{hubPeople=[]}
   (c.data||[]).forEach(r=>applySetting(r.id,r.data));
+  await loadQbo();
   {const g=await sb.from('est_costs').select('*');costsReady=!g.error;costs.clear();(g.data||[]).forEach(r=>costs.set(r.id,r))}
   {const g=await sb.from('est_cost_reports').select('*');reports.clear();(g.data||[]).forEach(r=>reports.set(r.id,r))}
   {const g=await sb.from('est_invoices').select('*');invReady=!g.error;invs.clear();(g.data||[]).forEach(r=>invs.set(r.id,r))}
