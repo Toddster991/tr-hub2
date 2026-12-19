@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TR Hub · QuickBooks connection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="hub-v1.js"></script>
+<style>
+h1{margin:4px 0 18px;font:700 40px/1.05 'Barlow Semi Condensed',sans-serif}
+.card{max-width:720px}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:14px 0;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.acts .btn{width:auto}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:#e3e6e4;color:#4d5861}
+.pill.ok{background:#dff1e6;color:#1d6b3a}.pill.warn{background:#fbecc4;color:#7a5200}
+.note{margin-top:14px;padding:12px 14px;border-radius:10px;background:#f3f5f4;font-size:15px}
+.note.ok{background:#dff1e6;color:#1d6b3a}.note.bad{background:#fbe4e6;color:#8a1f2b}
+</style>
+</head>
+<body>
+<header class="hb-top" id="hbTop"></header>
+<main class="hb" id="app"><p class="muted">Loading…</p></main>
+<script>
+HUB.start(async ctx => {
+  HUB.header(ctx, 'admin');
+  const app = document.getElementById('app'), esc = HUB.esc;
+  if (!ctx.me.is_admin) { app.innerHTML = '<div class="card"><h1>QuickBooks connection</h1><p>Only hub admins can open this page.</p></div>'; return; }
+
+  // message from Intuit's round trip (?qbo=connected or ?qbo=error&why=...)
+  const q = new URLSearchParams(location.search); let flash = null;
+  if (q.get('qbo') === 'connected') flash = {ok:true, t:'Connected to QuickBooks.'};
+  if (q.get('qbo') === 'error') flash = {ok:false, t:q.get('why') || 'The connection didn’t finish.'};
+  if (q.has('qbo')) history.replaceState(null, '', location.pathname);
+
+  async function call(route) {
+    const { data, error } = await ctx.sb.functions.invoke('qbo/' + route, { method: 'POST', body: {} });
+    if (error) {
+      let msg = error.message;
+      try { const b = await error.context.json(); if (b && b.error) msg = b.error; } catch (_) {}
+      if (/Failed to send a request|FunctionsFetchError/i.test(msg)) msg = 'Couldn’t reach the QuickBooks server function. Check that the "qbo" function is deployed in Supabase.';
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  async function draw() {
+    let s, err = null;
+    try { s = await call('status'); } catch (e) { err = e.message; }
+    const fl = flash ? `<div class="note ${flash.ok?'ok':'bad'}" role="status">${esc(flash.t)}</div>` : '';
+    if (err) { app.innerHTML = `<div class="card"><h1>QuickBooks connection</h1>${fl}<div class="note bad" role="alert">${esc(err)}</div></div>`; return; }
+    const envPill = `<span class="pill ${s.serverEnv==='sandbox'?'warn':'ok'}">${s.serverEnv==='sandbox'?'Sandbox (test company)':'Live company'}</span>`;
+    app.innerHTML = `<div class="card">
+      <p class="muted" style="margin:0;font-weight:600">Accounting · Admin</p><h1>QuickBooks connection</h1>${fl}
+      <dl class="kv">
+        <dt>Status</dt><dd>${s.connected?'<span class="pill ok">Connected</span>':'<span class="pill">Not connected</span>'} ${envPill}</dd>
+        ${s.connected?`<dt>Company</dt><dd>${esc(s.company_name||'—')}</dd>
+        <dt>Company id</dt><dd>${esc(s.realm_id)}</dd>
+        <dt>Connected by</dt><dd>${esc(s.connected_by||'')}</dd>
+        <dt>Keys last renewed</dt><dd>${esc(new Date(s.updated_at).toLocaleString())}</dd>
+        ${s.refresh_expires_at?`<dt>Reconnect by</dt><dd>${esc(new Date(s.refresh_expires_at).toLocaleDateString())} <span class="muted">(pushed later each time the keys renew)</span></dd>`:''}`:''}
+      </dl>
+      <div class="acts">
+        <button type="button" class="btn dark" id="qCon">${s.connected?'Reconnect':'Connect to QuickBooks'}</button>
+        ${s.connected?'<button type="button" class="btn" id="qTest">Test the connection</button><button type="button" class="btn danger" id="qOff">Disconnect</button>':''}
+      </div>
+      <div id="qOut" aria-live="polite"></div>
+      <p class="muted" style="margin-top:18px;font-size:14px">Connect opens Intuit’s sign-in. Pick the sandbox company, approve, and you come back here. The keys stay on the server; this page never sees them.</p>
+    </div>`;
+    const out = document.getElementById('qOut');
+    const busy = (b, on) => { b.disabled = on; };
+    document.getElementById('qCon').onclick = async e => {
+      busy(e.target, true);
+      try { const r = await call('start'); location.href = r.url; }
+      catch (x) { out.innerHTML = `<div class="note bad" role="alert">${esc(x.message)}</div>`; busy(e.target, false); }
+    };
+    const t = document.getElementById('qTest');
+    if (t) t.onclick = async () => {
+      busy(t, true); out.innerHTML = '<div class="note">Asking QuickBooks…</div>';
+      try { const r = await call('test'); out.innerHTML = `<div class="note ok" role="status">It works. QuickBooks says this company is <b>${esc(r.companyName||'(no name)')}</b>${r.country?` (${esc(r.country)})`:''}.</div>`; }
+      catch (x) { out.innerHTML = `<div class="note bad" role="alert">${esc(x.message)}</div>`; }
+      busy(t, false);
+    };
+    const o = document.getElementById('qOff');
+    if (o) o.onclick = async () => {
+      if (!confirm('Disconnect QuickBooks? The hub will stop sending to it until someone connects again.')) return;
+      busy(o, true);
+      try { await call('disconnect'); flash = {ok:true, t:'Disconnected.'}; draw(); }
+      catch (x) { out.innerHTML = `<div class="note bad" role="alert">${esc(x.message)}</div>`; busy(o, false); }
+    };
+  }
+  draw();
+});
+</script>
+</body>
+</html>
