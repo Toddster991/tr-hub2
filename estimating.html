@@ -294,6 +294,8 @@ table.tkt td{padding:4px 6px;vertical-align:middle}table.tkt th{font-size:12px}
 .tkaddr{display:flex;gap:18px}.tkt .mutd{color:var(--mut)}.tkt .tkrt{font-weight:600}.tkt .tkact{white-space:nowrap}.tkt .rm.add{color:var(--acc);font-weight:700}
 table.tkt{min-width:1080px}
 @media print{#nav,.bar{display:none!important}.shell{display:block}}
+#mbox.nudge{animation:mnudge .3s}@keyframes mnudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#mbox.nudge{animation:none;outline:3px solid var(--acc)}}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -772,10 +774,22 @@ async function getSetting(id){const r=await sb.from('est_settings').select('data
 async function setSetting(id,data){const r=await sb.from('est_settings').upsert({id,data,updated_at:nowIso()});if(r.error)throw r.error}
 
 /* ---------- modal ---------- */
-function modal(html){$('#mbox').className='box';$('#mbox').innerHTML=html;$('#modal').classList.add('on');const f=$('#mbox').querySelector('input,button.pri');f&&f.focus()}
+// A popup with boxes to fill in only closes from its own Cancel / Close buttons: a click outside it does nothing,
+// and Escape asks first if anything was typed. Popups with nothing to fill in still close on an outside click.
+let modalSnap='';
+const modalFields=()=>[...$('#mbox').querySelectorAll('input,select,textarea')].filter(x=>x.type!=='hidden');
+const modalState=()=>modalFields().map(x=>x.type==='checkbox'||x.type==='radio'?x.checked:x.value).join('\u0001');
+function modal(html){$('#mbox').className='box';$('#mbox').innerHTML=html;$('#modal').classList.add('on');modalSnap=modalState();const f=$('#mbox').querySelector('input,button.pri');f&&f.focus()}
 const closeModal=()=>$('#modal').classList.remove('on');
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.act==='close')closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const modalTyped=()=>modalFields().length&&modalState()!==modalSnap;
+$('#modal').addEventListener('click',e=>{
+  if(e.target.dataset.act==='close')return closeModal();
+  if(e.target.id!=='modal')return;
+  if(!modalFields().length)return closeModal();
+  const b=$('#mbox');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');   // a small shake: use Cancel to close
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#modal').classList.contains('on'))return;
+  if(modalTyped()&&!confirm('Close this and lose what you typed?'))return;closeModal()});
 
 /* ---------- helpers: versions, contract, change orders ---------- */
 const cos=new Map(),costs=new Map(),budgets=new Map(),reports=new Map();let costsReady=false,myRole='';
@@ -1072,7 +1086,7 @@ function newJobDialog(client){
   modal(`<h2>New estimate</h2><form id="nf"><div class="fld"><label for="nc">Client</label><input id="nc" list="clientsDl" required value="${esc(client||'')}" placeholder="Pick a client or type a new one" autocomplete="off">${clientList()}</div>
   <div class="fld"><label for="nn">Estimate name</label><input id="nn" required placeholder="e.g. Kitchen and mudroom"></div>
   <div class="fld"><label for="na">Address</label><input id="na"></div>
-  ${hubJobs.length?`<div class="fld"><label for="nh">Forecast job (optional)</label><select id="nh">${hubJobOptions('')}</select></div>`:''}
+  ${hubJobs.length?`<div class="fld"><label for="nh">TR Hub job (optional)</label><select id="nh" aria-describedby="nhh">${hubJobOptions('')}</select><p class="sub" id="nhh" style="margin:4px 0 0">The same job in the schedule and billing forecast. Picking one fills in its supervisor.</p></div>`:''}
   <p class="sub">Starts as v1 at Budget status. Save more versions from the estimate as it develops.</p>
   <div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Create</button></div></form>`);
   if(client)$('#nn').focus();
@@ -1558,7 +1572,7 @@ function renderEst(){
       <div class="fld"><label for="hs">Status</label><select id="hs" data-st ${dis&&!(stOf(h)===SIGNED&&canJ)?'disabled':''}>${STATUSES.map(s=>`<option ${stOf(h)===s?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="fld"><label for="vjo">Estimator</label>${isAdmin?`<select id="vjo">${Object.keys(members).sort().map(e=>`<option value="${esc(e)}" ${e===j.owner?'selected':''}>${esc(who(e))}</option>`).join('')}${members[j.owner]?'':`<option selected value="${esc(j.owner)}">${esc(who(j.owner))}</option>`}</select>`:`<div class="ro">${esc(who(j.owner))}</div>`}</div>
       <div class="fld"><label for="vjs">Supervisor</label>${canJ?`<input id="vjs" data-j="supervisor" list="superDl" value="${esc(j.data.supervisor||'')}" placeholder="${esc(superOf(j)||'Pick or type a name')}" autocomplete="off"><datalist id="superDl">${superNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`:`<div class="ro">${esc(superOf(j)||'—')}</div>`}</div>
-      ${hubJobs.length?`<div class="fld"><label for="vjh">Forecast job</label>${canJ&&hubJobs.length?`<select id="vjh" data-j="hubJob">${hubJobOptions(j.data.hubJob||'')}</select>`:`<div class="ro">${esc((hubJobs.find(x=>x.id===j.data.hubJob)||{}).name||(hubJobs.length?'Not linked':'Available on the TR Hub'))}</div>`}</div>`:''}
+      ${hubJobs.length?`<div class="fld"><label for="vjh">TR Hub job</label>${canJ&&hubJobs.length?`<select id="vjh" data-j="hubJob">${hubJobOptions(j.data.hubJob||'')}</select>`:`<div class="ro">${esc((hubJobs.find(x=>x.id===j.data.hubJob)||{}).name||(hubJobs.length?'Not linked':'Available on the TR Hub'))}</div>`}</div>`:''}
     </div></div>
     <div class="sum">${cur.k?`<div class="big"><span>Revised contract</span><b data-o="srev"></b></div><div><span>Base contract</span><b data-o="sprice"></b></div><div><span>Approved changes</span><b data-o="sco"></b></div><div><span>Draft changes (not included)</span><b class="mut" data-o="spend"></b></div>`:`<div class="big"><span>Estimate total</span><b data-o="sprice"></b></div>`}<div><span>Trade costs</span><b data-o="sbase"></b></div><div><span>General markups</span><b data-o="sgen"></b></div><div><span>Overhead + profit</span><b data-o="sohp"></b></div><div><span>Overrides</span><b data-o="sovr"></b></div></div>
   </div>
