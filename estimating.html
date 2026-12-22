@@ -297,6 +297,9 @@ table.tkt{min-width:1080px}
 #mbox.nudge{animation:mnudge .3s}@keyframes mnudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){#mbox.nudge{animation:none;outline:3px solid var(--acc)}}
 .qbcard{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line,#dfe3e1);border-radius:12px;background:#fff;max-width:640px}.qbcard h3{margin:0 0 6px;font:700 18px/1.2 'Barlow Semi Condensed',sans-serif}.qbcard p{margin:4px 0}.qbcard .btn{margin-top:8px}.note.qbok{background:var(--accb);color:var(--accd);margin-top:10px}
+th.muh{white-space:nowrap}.lockb{margin-left:6px;border:1px solid var(--line,#d6dbd8);background:#fff;border-radius:6px;padding:1px 5px;font-size:13px;cursor:pointer;vertical-align:middle}.lockb[aria-pressed=true]{background:var(--accb);border-color:var(--acc)}
+td.muc{width:84px}td.muc .cell{width:72px}td.muc .cell[readonly]{background:transparent;border-color:transparent;color:var(--muted,#6b7780)}td.muc .cell.ovr{font-weight:700;color:var(--accd)}td.muc .cell.ovr[readonly]{color:var(--accd)}td.muc.na{text-align:right;color:#b5bdc2}
+.ohp+.ohp{margin-top:14px}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -523,7 +526,7 @@ const liveVers=jid=>jobVers(jid).filter(v=>stOf(v.head)!==OBS);
 const SIGNED='Signed contract';
 const stOf=h=>STATUSES.includes(h&&h.status)?h.status:'Budget';   // older statuses (Draft, Sent…) read as Budget
 const pillCls=t=>'st-'+String(t).replace(/\s+/g,'');
-const DEF_AUTO=[{code:'12010',pct:3,on:true},{code:'12007',pct:1,on:true},{code:'12008',pct:0.5,on:true},{code:'12024',pct:1,on:true},{code:'12025',pct:0.3,on:true},{code:'OHP',pct:22.5,on:true}];
+const DEF_AUTO=[{code:'12010',pct:4,on:true},{code:'12007',pct:1,on:true},{code:'12008',pct:0.5,on:true},{code:'12024',pct:1,on:true},{code:'12025',pct:0.3,on:true},{code:'OHP',pct:25,on:true},{code:'OHP_CO',pct:35,on:true,mode:'markup'}];   // TR standard (Dec 22, 2026): Misc 4% on contract and change orders, Overhead + profit 25% markup on contracts, 35% on change orders
 let companyAuto=null;
 
 const $=s=>document.querySelector(s),view=$('#view');
@@ -540,7 +543,7 @@ const when=t=>{if(!t)return'';const d=new Date(t);return d.toLocaleDateString('e
 let inClaude=false,sb=null,subs=[],me='',isAdmin=false,canWrite=false,listLoaded=false;
 const jobs=new Map(),vers=new Map(),members={};let hubJobs=[],hubPeople=[];
 let cur=null,needRender=false,grid=null,jobView=null;
-const ui={copen:new Set(),cst:'Active',jtab:'ver',ptab:{},rtype:'client',rdetail:'lines',rtk:false,tab:'est',q:'',only:false,collapsed:new Set(),open:new Set(),lq:'',ls:'',mine:false};
+const ui={mulock:true,copen:new Set(),cst:'Active',jtab:'ver',ptab:{},rtype:'client',rdetail:'lines',rtk:false,tab:'est',q:'',only:false,collapsed:new Set(),open:new Set(),lq:'',ls:'',mine:false};
 
 /* ---------- math ---------- */
 const rowExt=r=>(r.qty||0)*(1+(r.waste||0)/100)*(r.price||0);
@@ -564,12 +567,21 @@ function lineInfo(l,code){let tk=tkTotal(l);const al=tk==null&&code?alwTotal(cod
 function rawCost(code){return lineInfo(cur.body.lines[code]||{},code).cost}
 function baseCost(){let s=0;for(const c in LINE){if(LINE[c].g.nomu||ruleFor(c))continue;s+=rawCost(c)}return s}
 /* base = trade costs (no auto lines, no OH&P); sub = base + the general auto markups. OH&P rules run on sub. */
+/* Overhead + profit per cost code: each trade line can carry its own markup % (body.lines[code].op); blank = the contract rate.
+   The general markups are spread over the trade lines in proportion to cost, so with no per-line rates the total is unchanged. */
+const isTrade=c=>!!LINE[c]&&!LINE[c].g.nomu&&!ruleFor(c);
+const lineOp=c=>{const l=cur.body.lines[c];return l&&l.op!=null&&l.op!==''&&isFinite(+l.op)?+l.op:null};
+const hasLineOp=()=>Object.keys(cur.body.lines||{}).some(c=>isTrade(c)&&lineOp(c)!=null);
+function ohpTotal(B){const r=ohpRule();if(!r||!r.on)return 0;const d=+r.pct||0;
+  if(!hasLineOp()||!(B.base>0))return B.sub*d/100;
+  let w=0;for(const c in LINE){if(!isTrade(c))continue;const o=lineOp(c);w+=rawCost(c)*(o!=null?o:d)}
+  return (B.sub/B.base)*w/100}
 function bases(){const base=baseCost();let sub=base;for(const r of autoRules()){if(!r.on||!LINE[r.code]||LINE[r.code].g.nomu)continue;const l=cur.body.lines[r.code]||{};sub+=l.ov!=null?l.ov:base*(r.pct||0)/100}return{base,sub}}
-function calc(code,B){B=B||bases();const l=cur.body.lines[code]||{},I=lineInfo(l,code),rule=ruleFor(code),auto=rule?(LINE[code].g.nomu?B.sub:B.base)*(rule.pct||0)/100:null;
+function calc(code,B){B=B||bases();const l=cur.body.lines[code]||{},I=lineInfo(l,code),rule=ruleFor(code),auto=rule?(OHP_CODES.includes(code)?(B.ohp??=ohpTotal(B))/2:(LINE[code].g.nomu?B.sub:B.base)*(rule.pct||0)/100):null;
   const cost=rule?(l.ov!=null?l.ov:auto):I.cost;
   return{l,...I,rule,auto,cost,mu:0,price:cost,isOv:rule?l.ov!=null:(!I.hasAdj&&I.ts==null&&l.ov!=null&&I.fb!=null)}}
 const BSRC={manual:'Manual',quote:'Quote',takeoff:'Takeoff',alw:'Allowances',tko:'Takeoff sheet',none:'$0'};
-function srcOf(c){if(c.isOv)return['Override','ov'];if(c.rule)return[`Auto ${fin(c.rule.pct)}%`,'tk'];if(c.hasAdj)return[`${BSRC[c.bsrc]} + adj.`,'adj'];if(c.qs)return['Quote','tk'];if(c.ts!=null)return['Takeoff sheet','tk'];if(c.al!=null)return['Allowances','tk'];if(c.tk!=null)return['Takeoff','tk'];if(c.l.ov!=null)return['Manual','man'];return['','']}
+function srcOf(c){if(c.isOv)return['Override','ov'];if(c.rule)return[OHP_CODES.includes(c.rule.code)&&hasLineOp()?'Auto · per line':`Auto ${fin(c.rule.pct)}%`,'tk'];if(c.hasAdj)return[`${BSRC[c.bsrc]} + adj.`,'adj'];if(c.qs)return['Quote','tk'];if(c.ts!=null)return['Takeoff sheet','tk'];if(c.al!=null)return['Allowances','tk'];if(c.tk!=null)return['Takeoff','tk'];if(c.l.ov!=null)return['Manual','man'];return['','']}
 function totals(){const base=bases();let cost=0,price=0,ovr=0;const g={};for(const G of GROUPS){let gc=0,gp=0;for(const it of G.items){const c=calc(it.code,base);gc+=c.cost;gp+=c.price;if(c.isOv)ovr++}g[G.code]={cost:gc,price:gp};cost+=gc;price+=gp}return{cost,price,markup:price-cost,ovr,g}}
 const L=code=>cur.body.lines[code]||(cur.body.lines[code]={ov:null,mu:null,note:'',tk:[]});
 /* ---------- allowances ----------
@@ -837,8 +849,8 @@ const jobUpdated=j=>Math.max(Date.parse(j.updated_at)||0,...jobVers(j.id).map(v=
 const verRules=v=>norm((v&&v.head&&v.head.rules)||companyAuto||DEF_AUTO);
 /* A change order's cost lines get the signed contract's markups: general markups on the CO cost, then Overhead + Profit on that subtotal (split half/half). */
 const CO_GC_CODES=['12010'];   // change orders carry Misc only; permits, insurance, dumpsters and protection stay with the base contract
-function coDefaults(rules){const gcRules=rules.filter(r=>r.on&&CO_GC_CODES.includes(r.code)&&LINE[r.code]&&+r.pct);const o=rules.find(r=>r.code==='OHP');
-  return{gcRules,gc:gcRules.reduce((a,r)=>a+(+r.pct||0),0),ohp:o&&o.on?+o.pct||0:0}}
+function coDefaults(rules){const gcRules=rules.filter(r=>r.on&&CO_GC_CODES.includes(r.code)&&LINE[r.code]&&+r.pct);const o=rules.find(r=>r.code==='OHP'),oc=rules.find(r=>r.code==='OHP_CO'&&r.pct!=null&&r.pct!==''&&isFinite(+r.pct));
+  return{gcRules,gc:gcRules.reduce((a,r)=>a+(+r.pct||0),0),ohp:oc?+oc.pct:o&&o.on?+o.pct||0:0}}   // change orders use their own Overhead + profit rate when one is set
 /* Internal change orders (INTERNAL-1, 2…; own number sequence) track overages the client doesn't pay for: they move cost budget
    from a "paid from" code (12010 Misc by default) to the codes on their lines, carry no markup and never change the client contract. */
 const isInt=c=>!!(c&&c.data&&c.data.kind==='internal');
@@ -1680,17 +1692,23 @@ function renderAuto(){
   const same=JSON.stringify(rules)===JSON.stringify(norm(companyAuto||DEF_AUTO));
   box.innerHTML=`<p class="note">Each markup fills its cost code as a percent of a base. <b>General markups</b> use the trade costs: every cost line except the auto markups and Overhead &amp; Profit (now <b data-o="abase"></b>). <b>Overhead + Profit</b> uses the job subtotal: trade costs plus the general markups (now <b data-o="asub"></b>). Typing your own number over an auto line on the Estimate tab overrides it.</p>
   <div class="scroll"><table class="atbl"><thead><tr><th style="width:56px">On</th><th>Cost code</th><th class="r" style="width:120px">Percent</th><th class="r" style="width:190px">Amount</th><th style="width:44px"></th></tr></thead><tbody>
-  ${rules.map((r,i)=>r.code==='OHP'?'':`<tr><td><input type="checkbox" class="ck" data-ai="${i}" data-af="on" ${r.on?'checked':''} ${dis} aria-label="Markup on"></td>
+  ${rules.map((r,i)=>r.code==='OHP'||r.code==='OHP_CO'?'':`<tr><td><input type="checkbox" class="ck" data-ai="${i}" data-af="on" ${r.on?'checked':''} ${dis} aria-label="Markup on"></td>
   <td><select class="cell" data-ai="${i}" data-af="code" ${dis} aria-label="Cost code">${Object.values(LINE).filter(it=>!OHP_CODES.includes(it.code)&&(it.code===r.code||!used.has(it.code))).map(it=>`<option value="${it.code}" ${it.code===r.code?'selected':''}>${it.code} · ${esc(it.name)}</option>`).join('')}</select></td>
   <td class="r"><input class="cell r" data-ai="${i}" data-af="pct" inputmode="decimal" value="${esc(fin(r.pct))}" ${dis} aria-label="Percent"></td>
   <td class="r num" data-o="aamt:${i}"></td><td>${dis?'':`<button class="x" data-aact="del" data-ai="${i}" aria-label="Remove markup">×</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No general markups. Add one below.</td></tr>'}
   </tbody></table></div>
-  ${(()=>{const o=ohpRule()||{pct:0,on:false};return `<div class="ohp"><div class="ohph"><label class="chk"><input type="checkbox" class="ck" data-ai="ohp" data-af="on" ${o.on?'checked':''} ${dis}> <b>Overhead + Profit</b></label>
+  ${(()=>{const o=ohpRule()||{pct:0,on:false};return `<div class="ohp"><div class="ohph"><label class="chk"><input type="checkbox" class="ck" data-ai="ohp" data-af="on" ${o.on?'checked':''} ${dis}> <b>Overhead + Profit · Contract</b></label>
    <div class="ohpin"><div class="seg" role="group" aria-label="Enter as">${['markup','margin'].map(m=>`<button type="button" data-aact="ohpmode" data-m="${m}" aria-pressed="${(o.mode||'markup')===m}" ${dis}>${m==='markup'?'Markup':'Margin'}</button>`).join('')}</div>
-   <input class="cell r" data-ai="ohp" data-af="pct" inputmode="decimal" value="${esc(fin(o.mode==='margin'?toMargin(o.pct):o.pct))}" ${dis} aria-label="Overhead plus profit ${o.mode==='margin'?'margin':'markup'} percent"> %</div></div>
+   <input class="cell r" data-ai="ohp" data-af="pct" inputmode="decimal" value="${esc(fin(o.mode==='margin'?toMargin(o.pct):o.pct))}" ${dis} aria-label="Contract overhead plus profit ${o.mode==='margin'?'margin':'markup'} percent"> %</div></div>
    <p class="sub eq" data-o="ohp:eq"></p>
    <div class="ohps"><div><span>20002 Contractor Overhead <em data-o="ohpp:o"></em></span><b data-o="ohp:o"></b></div><div><span>20001 Contractor Profit <em data-o="ohpp:p"></em></span><b data-o="ohp:p"></b></div><div><span>Total</span><b data-o="ohp:t"></b></div></div>
-   <p class="sub">Split half and half. Markup is figured on the job subtotal; margin is the share of the estimate total.</p></div>`})()}
+   <p class="sub">Split half and half. Markup is figured on the job subtotal; margin is the share of the estimate total. This is the rate every cost code uses unless it has its own in the <b>Markup %</b> column on the Estimate tab<span data-o="ohp:lines"></span>.</p></div>
+  <div class="ohp"><div class="ohph"><b>Overhead + Profit · Change orders</b>
+   <div class="ohpin">${(()=>{const c=autoRules().find(r=>r.code==='OHP_CO')||null,m=(c&&c.mode)||'markup',v=c&&c.pct!=null&&c.pct!==''?(m==='margin'?toMargin(+c.pct):+c.pct):null,ph=o.on?(m==='margin'?toMargin(o.pct):o.pct):0;
+     return `<div class="seg" role="group" aria-label="Enter change order rate as">${['markup','margin'].map(x=>`<button type="button" data-aact="ohpmode" data-k="co" data-m="${x}" aria-pressed="${m===x}" ${dis}>${x==='markup'?'Markup':'Margin'}</button>`).join('')}</div>
+     <input class="cell r" data-ai="ohpco" data-af="pct" inputmode="decimal" value="${v!=null?esc(fin(v)):''}" placeholder="${esc(fin(ph))}" ${dis} aria-label="Change order overhead plus profit ${m} percent; blank uses the contract rate"> %`})()}</div></div>
+   <p class="sub eq" data-o="ohpco:eq"></p>
+   <p class="sub">Used for this job's change orders once a version is the signed contract. Leave it blank to use the contract rate. A single change order can still be given its own rate on its page.</p></div>`})()}
   <div class="tools">${ed?'<button class="btn sm" data-aact="add">+ Add markup</button>'+(same?'':'<button class="btn sm" data-aact="reset">Reset to company defaults</button>'):''}${ed&&isAdmin&&!same?'<button class="btn sm" data-aact="savedef">Make these the company defaults</button>':''}</div>
   <p class="sub">${same?'These match the company defaults.':'This estimate differs from the company defaults.'} New estimates start with the company defaults; changing the defaults later doesn't alter estimates already started.</p>`;
   refreshAuto();
@@ -1698,21 +1716,27 @@ function renderAuto(){
 function refreshAuto(){
   const box=$('#tAuto');if(!box||!cur)return;const B=bases(),b=box.querySelector('[data-o=abase]'),s=box.querySelector('[data-o=asub]');if(b)b.textContent=money(B.base);if(s)s.textContent=money(B.sub);
   autoRules().forEach((r,i)=>{const el=box.querySelector(`[data-o="aamt:${i}"]`);if(!el||!LINE[r.code])return;const l=cur.body.lines[r.code]||{},bs=LINE[r.code].g.nomu?B.sub:B.base;el.textContent=!r.on?'Off':l.ov!=null?`Overridden: ${money(l.ov)}`:money(bs*(r.pct||0)/100)});
-  const o=ohpRule(),half=o&&o.on?(o.pct||0)/2:0,amt=c=>{const l=cur.body.lines[c]||{};return l.ov!=null?l.ov:B.sub*half/100},so=(k,v)=>{const e=box.querySelector(`[data-o="${k}"]`);if(e)e.textContent=v};
-  so('ohpp:o',`${fin(half)}%`);so('ohpp:p',`${fin(half)}%`);so('ohp:o',money(amt('20002'))+((cur.body.lines['20002']||{}).ov!=null?' (overridden)':''));so('ohp:p',money(amt('20001'))+((cur.body.lines['20001']||{}).ov!=null?' (overridden)':''));so('ohp:t',money(amt('20001')+amt('20002')));
+  const o=ohpRule(),half=o&&o.on?(o.pct||0)/2:0,oT=ohpTotal(B),amt=c=>{const l=cur.body.lines[c]||{};return l.ov!=null?l.ov:oT/2},so=(k,v)=>{const e=box.querySelector(`[data-o="${k}"]`);if(e)e.textContent=v};
+  {const mx=hasLineOp()&&B.sub>0?` (${fin(oT/2/B.sub*100)}% with per-line rates)`:'';so('ohpp:o',`${fin(half)}%${mx}`);so('ohpp:p',`${fin(half)}%${mx}`)}so('ohp:o',money(amt('20002'))+((cur.body.lines['20002']||{}).ov!=null?' (overridden)':''));so('ohp:p',money(amt('20001'))+((cur.body.lines['20001']||{}).ov!=null?' (overridden)':''));so('ohp:t',money(amt('20001')+amt('20002')));
+  {const n=Object.keys(cur.body.lines||{}).filter(c=>isTrade(c)&&lineOp(c)!=null).length;so('ohp:lines',n?` (${n} cost code${n===1?' has':'s have'} their own right now)`:'')}
+  {const c=autoRules().find(r=>r.code==='OHP_CO'),has=c&&c.pct!=null&&c.pct!=='';so('ohpco:eq',!has?'Same as the contract rate.':(c.mode==='margin'?`Same as a ${fin(+c.pct)}% markup.`:`Same as a ${fin(toMargin(+c.pct))}% margin.`))}
   if(o)so('ohp:eq',o.mode==='margin'?`Same as a ${fin(o.pct)}% markup on the subtotal.`:`Same as a ${fin(toMargin(o.pct))}% margin on the estimate total.`);
 }
 const ownAuto=()=>{const n=autoRules();if(cur.body.auto!==n)cur.body.auto=clone(n);return cur.body.auto};
 function bindAuto(){
   const box=$('#tAuto');
   box.addEventListener('input',e=>{const t=e.target,f=t.dataset.af;if(!f||!editable())return;const rs=ownAuto();let r;
+    if(t.dataset.ai==='ohpco'){let c=rs.find(x=>x.code==='OHP_CO');const v=num(t.value);
+      if(v==null){if(c)rs.splice(rs.indexOf(c),1)}else{if(!c)rs.push(c={code:'OHP_CO',pct:0,on:true,mode:'markup'});c.pct=c.mode==='margin'?toMarkup(v):v}
+      refreshAuto();queueSave('b');return}
     if(t.dataset.ai==='ohp'){r=rs.find(x=>x.code==='OHP');if(!r)rs.push(r={code:'OHP',pct:0,on:true})}else r=rs[+t.dataset.ai];if(!r)return;
     if(f==='on')r.on=t.checked;else if(f==='pct'){const v=num(t.value)??0;r.pct=r.code==='OHP'&&r.mode==='margin'?toMarkup(v):v}else r.code=t.value;
-    if(f==='pct')refreshAuto();else renderAuto();refreshTotals();queueSave('b')});
+    if(f==='pct')refreshAuto();else renderAuto();refreshTotals();queueSave('b');if(r.code==='OHP'){clearTimeout(ui.gridT);ui.gridT=setTimeout(renderGrid,400)}});
   box.addEventListener('focusout',()=>setTimeout(()=>{if(!box.contains(document.activeElement))renderAuto()},0));
   box.addEventListener('click',async e=>{const b=e.target.closest('[data-aact]');if(!b||!editable())return;const a=b.dataset.aact;
     if(a==='add'){const rs=ownAuto(),used=new Set(rs.map(r=>r.code)),it=Object.values(LINE).find(x=>!used.has(x.code)&&!OHP_CODES.includes(x.code));if(it)rs.push({code:it.code,pct:0,on:true})}
     else if(a==='del')ownAuto().splice(+b.dataset.ai,1);
+    else if(a==='ohpmode'&&b.dataset.k==='co'){const rs=ownAuto();let r=rs.find(x=>x.code==='OHP_CO');if(!r){const o=rs.find(x=>x.code==='OHP');rs.push(r={code:'OHP_CO',pct:o&&o.on?+o.pct||0:0,on:true})}r.mode=b.dataset.m}
     else if(a==='ohpmode'){const rs=ownAuto();let r=rs.find(x=>x.code==='OHP');if(!r)rs.push(r={code:'OHP',pct:0,on:true});r.mode=b.dataset.m}
     else if(a==='reset')cur.body.auto=clone(companyAuto||DEF_AUTO);
     else if(a==='savedef'){const rules=clone(autoRules());companyAuto=rules;try{await setSetting('automarkups',{rules,updatedBy:me});status('Company defaults saved')}catch(err){status('Could not save the company defaults')}renderAuto();return}
@@ -1891,21 +1915,22 @@ function newSubDialog(code,row,pre){
 function renderGrid(){
   if(!grid)return;const ed=editable(),dis=ed?'':'disabled',q=ui.q.trim().toLowerCase();
   const K=cur.k,X=K?2:0;   // signed contract: Base / Approved changes / Revised columns
-  let h=`<thead><tr><th></th><th>Code</th><th>Item</th><th>Subcontractor</th><th>Note</th><th>Source</th><th class="r">${K?'Base contract':'Amount'}</th>${K?'<th class="r cocol">Approved changes</th><th class="r cocol">Revised</th>':''}</tr></thead>`;let shown=0;
+  const MU=ohpRule()&&ohpRule().on?1:0,muDef=MU?fin(+ohpRule().pct||0):'',muRO=dis||ui.mulock;
+  let h=`<thead><tr><th></th><th>Code</th><th>Item</th><th>Subcontractor</th><th>Note</th><th>Source</th><th class="r">${K?'Base contract':'Amount'}</th>${MU?`<th class="r muh" title="Overhead + profit markup on this cost code. Blank uses the contract rate (${muDef}%).">Markup %${ed?`<button type="button" class="lockb" data-act="mulock" aria-pressed="${!ui.mulock}" aria-label="${ui.mulock?'Unlock the markup column to edit':'Lock the markup column'}" title="${ui.mulock?'Unlock to edit markups':'Lock the markups'}">${ui.mulock?'🔒':'🔓'}</button>`:''}</th>`:''}${K?'<th class="r cocol">Approved changes</th><th class="r cocol">Revised</th>':''}</tr></thead>`;let shown=0;
   for(const G of GROUPS){
     const items=G.items.filter(it=>{if(q&&!(it.code+' '+it.name+' '+it.desc+' '+G.code+' '+G.name).toLowerCase().includes(q))return false;if(ui.only){const c=calc(it.code);if(!(c.cost||c.tk!=null||c.l.note||(c.l.q||[]).length||(c.l.rfp||[]).length||c.hasAdj||c.l.sub||(K&&K.appr[it.code])))return false}return true});
     if(!items.length&&!(G.custom&&!G.items.length&&!q&&!ui.only))continue;shown++;
     const col=ui.collapsed.has(G.code)&&!q;
-    h+=`<tbody><tr class="gh" data-act="grp" data-g="${G.code}"><td><button class="tw" data-act="grp" data-g="${G.code}" aria-expanded="${!col}" aria-label="Toggle group">${col?'▸':'▾'}</button></td><td class="code">${G.code}</td><td colspan="4" class="gname">${esc(G.name)}${canWrite?`<button class="linkb addi" data-act="additem" data-g="${G.code}" title="Add a cost code to this category">+ Item</button>`:''}</td><td class="r num" data-o="gc:${G.code}"></td>${K?`<td class="r num cocol" data-o="gco:${G.code}"></td><td class="r num" data-o="grv:${G.code}"></td>`:''}</tr></tbody>`;
+    h+=`<tbody><tr class="gh" data-act="grp" data-g="${G.code}"><td><button class="tw" data-act="grp" data-g="${G.code}" aria-expanded="${!col}" aria-label="Toggle group">${col?'▸':'▾'}</button></td><td class="code">${G.code}</td><td colspan="4" class="gname">${esc(G.name)}${canWrite?`<button class="linkb addi" data-act="additem" data-g="${G.code}" title="Add a cost code to this category">+ Item</button>`:''}</td><td class="r num" data-o="gc:${G.code}"></td>${MU?'<td></td>':''}${K?`<td class="r num cocol" data-o="gco:${G.code}"></td><td class="r num" data-o="grv:${G.code}"></td>`:''}</tr></tbody>`;
     if(col)continue;h+='<tbody>';
     for(const it of items){const c=calc(it.code),open=ui.open.has(it.code),n=['tk','rfp','q','adj'].reduce((a,k)=>a+((c.l[k]||[]).length),0);
-      h+=`<tr class="ln" data-c="${it.code}"><td><button class="tw" data-act="tk" data-c="${it.code}" aria-expanded="${open}" title="Takeoff, RFP, quotes and adjustments">${open?'▾':'▸'}${n?`<i>${n}</i>`:''}</button></td><td class="code">${it.code}</td><td class="nm">${esc(it.name)}${it.desc?`<small>${esc(it.desc)}</small>`:''}</td><td class="subc"><input class="cell subin" data-c="${it.code}" data-f="lsub" value="${esc(c.l.sub?(subName(c.l.sub)||'(removed sub)'):'')}" ${dis?'readonly':''} placeholder="${dis?'—':'Type or pick…'}" autocomplete="off" aria-label="Subcontractor" role="combobox" aria-expanded="false"></td><td><input class="cell" data-c="${it.code}" data-f="note" value="${esc(c.l.note||'')}" ${dis} placeholder="—" aria-label="Note"></td><td class="srcc" data-o="src:${it.code}"></td><td class="costc"><input class="cell r" data-c="${it.code}" data-f="ov" inputmode="decimal" ${dis} ${c.ts!=null?'readonly title="Worked out from the takeoff sheet. Change the sheet to change this amount."':''} placeholder="0.00" aria-label="Amount"></td>${K?`<td class="r num cocol" data-o="co:${it.code}"></td><td class="r num rv" data-o="rv:${it.code}"></td>`:''}</tr>`;
+      h+=`<tr class="ln" data-c="${it.code}"><td><button class="tw" data-act="tk" data-c="${it.code}" aria-expanded="${open}" title="Takeoff, RFP, quotes and adjustments">${open?'▾':'▸'}${n?`<i>${n}</i>`:''}</button></td><td class="code">${it.code}</td><td class="nm">${esc(it.name)}${it.desc?`<small>${esc(it.desc)}</small>`:''}</td><td class="subc"><input class="cell subin" data-c="${it.code}" data-f="lsub" value="${esc(c.l.sub?(subName(c.l.sub)||'(removed sub)'):'')}" ${dis?'readonly':''} placeholder="${dis?'—':'Type or pick…'}" autocomplete="off" aria-label="Subcontractor" role="combobox" aria-expanded="false"></td><td><input class="cell" data-c="${it.code}" data-f="note" value="${esc(c.l.note||'')}" ${dis} placeholder="—" aria-label="Note"></td><td class="srcc" data-o="src:${it.code}"></td><td class="costc"><input class="cell r" data-c="${it.code}" data-f="ov" inputmode="decimal" ${dis} ${c.ts!=null?'readonly title="Worked out from the takeoff sheet. Change the sheet to change this amount."':''} placeholder="0.00" aria-label="Amount"></td>${MU?(isTrade(it.code)?`<td class="muc"><input class="cell r mu ${lineOp(it.code)!=null?'ovr':''}" data-c="${it.code}" data-f="op" inputmode="decimal" value="${lineOp(it.code)!=null?esc(fin(lineOp(it.code))):''}" placeholder="${muDef}" ${muRO?'readonly':''} aria-label="Markup percent for ${esc(it.name)}${lineOp(it.code)==null?', using the contract rate':''}"></td>`:'<td class="muc na">—</td>'):''}${K?`<td class="r num cocol" data-o="co:${it.code}"></td><td class="r num rv" data-o="rv:${it.code}"></td>`:''}</tr>`;
       if(open)h+=linePanel(it,c,dis);
     }
     h+='</tbody>';
   }
-  if(!shown)h+=`<tbody><tr><td colspan="${7+X}" class="empty">${ui.only?'No lines have values yet. Untick “Only lines with values” to see every cost code.':'No cost codes match that search.'}</td></tr></tbody>`;
-  if(canWrite)h+=`<tbody><tr><td></td><td colspan="${6+X}" style="border:0;padding-top:14px"><button class="btn sm" data-act="addcat">+ Add category</button> <a class="linkb" href="#codes">Manage cost codes</a></td></tr></tbody>`;
+  if(!shown)h+=`<tbody><tr><td colspan="${7+X+MU}" class="empty">${ui.only?'No lines have values yet. Untick “Only lines with values” to see every cost code.':'No cost codes match that search.'}</td></tr></tbody>`;
+  if(canWrite)h+=`<tbody><tr><td></td><td colspan="${6+X+MU}" style="border:0;padding-top:14px"><button class="btn sm" data-act="addcat">+ Add category</button> <a class="linkb" href="#codes">Manage cost codes</a></td></tr></tbody>`;
   grid.innerHTML=h;refreshTotals();
 }
 const PTABS=[['tk','Takeoff'],['rfp','RFP'],['q','Quotes'],['adj','Adjustments']];
@@ -1961,7 +1986,7 @@ function linePanel(it,c,dis){
   const code=it.code,t=ui.ptab[code]||'tk',l=c.l;
   const tabs=PTABS.map(([k,lab])=>{const n=(l[k]||[]).length;return `<button type="button" class="ptab" data-act="ptab" data-c="${code}" data-t="${k}" aria-pressed="${t===k}">${lab}${n?` <i>${n}</i>`:''}</button>`}).join('');
   const body=t==='rfp'?rfpBody(it,c,dis):t==='q'?qBody(it,c,dis):t==='adj'?adjBody(it,c,dis):tkBody(it,c,dis);
-  return `<tr class="tkrow"><td></td><td colspan="${6+(cur.k?2:0)}"><div class="tk"><div class="ptabs" role="group" aria-label="${esc(code)} detail">${tabs}</div>${body}</div></td></tr>`;
+  return `<tr class="tkrow"><td></td><td colspan="${6+(cur.k?2:0)+(ohpRule()&&ohpRule().on?1:0)}"><div class="tk"><div class="ptabs" role="group" aria-label="${esc(code)} detail">${tabs}</div>${body}</div></td></tr>`;
 }
 const noUp=()=>'';
 function rfpBody(it,c,dis){const code=it.code,rows=c.l.rfp||[];
@@ -2081,6 +2106,7 @@ function onGridInput(e){
     r[f]=f==='amt'?num(t.value):t.value;
     if(k==='adj'&&f==='amt')t.classList.toggle('neg',(r.amt||0)<0);
     refreshTotals();queueSave('b');return}
+  if(f==='op'){if(ui.mulock||t.readOnly)return;const v=num(t.value);l.op=v==null?null:v;t.classList.toggle('ovr',v!=null);refreshTotals();queueSave('b');return}
   if(f==='ov'&&l.adj&&l.adj.length)return;
   if(t.dataset.r){const r=(l.tk||[]).find(x=>x.id===t.dataset.r);if(!r)return;r[f]=['qty','waste','price'].includes(f)?num(t.value):t.value}
   else if(f==='ov')l.ov=num(t.value);else if(f==='mu')l.mu=num(t.value);else l.note=t.value;
@@ -2088,6 +2114,7 @@ function onGridInput(e){
 }
 function onGridClick(e){
   const b=e.target.closest('[data-act]');if(!b||e.target.closest('input,select'))return;const a=b.dataset.act,code=b.dataset.c;
+  if(a==='mulock'){if(!editable())return;ui.mulock=!ui.mulock;renderGrid();if(!ui.mulock){const f=grid.querySelector('input.mu');f&&f.focus()}return}
   if(a==='grp'){const g=b.dataset.g;ui.collapsed.has(g)?ui.collapsed.delete(g):ui.collapsed.add(g);renderGrid();return}
   if(a==='tk'){ui.open.has(code)?ui.open.delete(code):ui.open.add(code);renderGrid();return}
   if(a==='ptab'){ui.ptab[code]=b.dataset.t;renderGrid();return}
