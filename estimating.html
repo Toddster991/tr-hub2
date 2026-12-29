@@ -300,6 +300,7 @@ table.tkt{min-width:1080px}
 th.muh{white-space:nowrap}.lockb{margin-left:6px;border:1px solid var(--line,#d6dbd8);background:#fff;border-radius:6px;padding:1px 5px;font-size:13px;cursor:pointer;vertical-align:middle}.lockb[aria-pressed=true]{background:var(--accb);border-color:var(--acc)}
 td.muc{width:84px}td.muc .cell{width:72px}td.muc .cell[readonly]{background:transparent;border-color:transparent;color:var(--muted,#6b7780)}td.muc .cell.ovr{font-weight:700;color:var(--accd)}td.muc .cell.ovr[readonly]{color:var(--accd)}td.muc.na{text-align:right;color:#b5bdc2}
 .ohp+.ohp{margin-top:14px}
+.qbpaid{color:#1d6b3a;font-weight:600}.qbopen{color:#8a5200;font-weight:600}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -2180,7 +2181,7 @@ function costUse(jid,code,skip){let base=0,tot=0;const co={};for(const c of jobC
 function costLeft(b,jid,code,skip){const x=(b&&b.codes[code])||{base:0,cos:{}},u=costUse(jid,code,skip),cob=Object.values(x.cos).reduce((a,v)=>a+v,0),neg=Object.values(x.cos).reduce((a,v)=>a+Math.min(0,v),0);
   return{budget:r2(x.base+cob),used:u,left:r2(x.base+cob-u.tot),baseLeft:r2(x.base+neg-u.base),coLeft:id=>r2((x.cos[id]||0)-(u.co[id]||0))}}
 function costRowHtml(c,showJob,sel){const d=c.data,j=jobs.get(c.job_id)||{data:{}},it=LINE[d.code],co=d.co&&cos.get(d.co),nf=(d.files||[]).length;
-  return `<tr data-cost="${esc(c.id)}" tabindex="0"><td class="num">${esc(d.date||'')}</td>${showJob?`<td><b>${esc(j.data.name||'')}</b><small>${esc(clientOf(j))}</small></td>`:''}<td>${esc(COST_T[d.type]||'')}${co?`<small>${esc(coLabel(co))}</small>`:''}</td><td>${esc(costWho(c))}${d.ref?`<small>Invoice #${esc(d.ref)}</small>`:''}</td><td><span class="num">${esc(d.code||'')}</span> ${esc(it?it.name:'')}${d.desc?`<small>${esc(d.desc)}</small>`:''}</td><td class="r num"><b class="${d.over?(isAlwCode(d.code)?'cst-alw':'cst-over'):''}">${money(+d.amt||0)}</b>${d.over?(isAlwCode(d.code)?'<small class="cst-alw">Over allowance, billable</small>':'<small class="cst-over">Over budget</small>'):''}</td><td>${d.rep?`<span class="pill st-posted">Report #${esc(d.repNum||'')}</span>`:'<span class="pill st-new">New</span>'}</td><td>${esc(who(c.created_by))}<small>${nf?nf+' file'+(nf===1?'':'s'):'No file'}</small></td></tr>`}
+  return `<tr data-cost="${esc(c.id)}" tabindex="0"><td class="num">${esc(d.date||'')}</td>${showJob?`<td><b>${esc(j.data.name||'')}</b><small>${esc(clientOf(j))}</small></td>`:''}<td>${esc(COST_T[d.type]||'')}${co?`<small>${esc(coLabel(co))}</small>`:''}</td><td>${esc(costWho(c))}${d.ref?`<small>Invoice #${esc(d.ref)}</small>`:''}</td><td><span class="num">${esc(d.code||'')}</span> ${esc(it?it.name:'')}${d.desc?`<small>${esc(d.desc)}</small>`:''}</td><td class="r num"><b class="${d.over?(isAlwCode(d.code)?'cst-alw':'cst-over'):''}">${money(+d.amt||0)}</b>${d.over?(isAlwCode(d.code)?'<small class="cst-alw">Over allowance, billable</small>':'<small class="cst-over">Over budget</small>'):''}</td><td>${d.rep?`<span class="pill st-posted">Report #${esc(d.repNum||'')}</span>`:'<span class="pill st-new">New</span>'}${(()=>{const q=qboOn()&&qboLink('cost',c.id);if(!q)return'';const i=q.info||{};return q.qbo_type==='Bill'?`<small class="${i.paid?'qbpaid':'qbopen'}">${i.paid?'Paid in QuickBooks':'In QuickBooks, unpaid'}</small>`:'<small class="qbpaid">In QuickBooks</small>'})()}</td><td>${esc(who(c.created_by))}<small>${nf?nf+' file'+(nf===1?'':'s'):'No file'}</small></td></tr>`}
 function costRefresh(){if(busy())return;if(location.hash==='#jc'){const bx=$('#jcbox');if(bx&&ui.ajob)renderEva(bx,ui.ajob)}else if(location.hash==='#costs')renderCostRows();else if(cur&&ui.tab==='cost')renderCostTab();const t=view.querySelector('[data-tab="cost"] .cnt');if(t&&cur)t.textContent=jobCosts(cur.jobId).length}
 
 /* add or edit one cost: phone-friendly, photo straight from the camera */
@@ -2360,17 +2361,33 @@ function reportDialog(){
     reports.set(id,r.data[0]);let bad=0;
     for(const c of pick){const u=await sb.from('est_costs').update({data:{...clone(c.data),rep:id,repNum:num},updated_at:nowIso()}).eq('id',c.id).select('*');if(u.error||!u.data||!u.data.length)bad++;else costs.set(c.id,u.data[0])}
     status(`Weekly report #${num} saved`);closeModal();if(location.hash==='#costs'){ui.cstat='rep';renderCosts()}
-    reportView(id,bad)});
+    reportView(id,bad);if(qboOn())qboSendReport(id)});
 }
+/* weekly reports go to QuickBooks: receipts as card purchases, sub invoices as bills, each tagged to its job */
+const qboRepOk=r=>qboOn()&&(r.created_by===me||myRole==='admin'||myRole==='bookkeeper');
+function qboRepHtml(id){const r=reports.get(id);if(!r||!qboOn())return'';const l=qboLink('report',id),i=l&&l.info;
+  return `<div class="qbcard" id="qbRep"><h3>QuickBooks</h3>${i?`<p>${i.sent} of ${i.total} entr${i.total===1?'y':'ies'} in QuickBooks${i.failed?`, <b class="cst-over">${i.failed} not sent</b>`:''} (${esc(new Date(i.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}).</p>`:'<p class="sub">Not sent to QuickBooks yet.</p>'}
+   ${qboRepOk(r)&&(!i||i.failed)?`<button type="button" class="btn sm" id="qbRepSend">${i?'Try the rest again':'Send to QuickBooks'}</button>`:''}<div id="qbRepOut" aria-live="polite"></div></div>`}
+async function qboSendReport(id){const box=$('#qbRepOut'),btn=$('#qbRepSend');if(btn)btn.disabled=true;if(box)box.innerHTML='<p class="note" role="status">Sending to QuickBooks…</p>';
+  let data=null,msg='';try{const r=await sb.functions.invoke('qbo/push-report',{method:'POST',body:{report_id:id}});data=r.data;if(r.error){msg=r.error.message;try{const b=await r.error.context.json();if(b&&b.error)msg=b.error}catch{}}}catch(e){msg=e.message||String(e)}
+  if(/Failed to send a request|FunctionsFetchError|Failed to fetch/i.test(msg))msg='Couldn’t reach QuickBooks. The report is saved; try again later.';
+  await loadQbo();const card=$('#qbRep');if(card)card.outerHTML=qboRepHtml(id);bindQbRep(id);
+  const out=$('#qbRepOut');if(!out)return;
+  if(msg||!data){out.innerHTML=`<p class="note warn" role="alert">${esc(msg||'Something went wrong.')}</p>`;return}
+  const bad=(data.results||[]).filter(x=>!x.ok),it=new Map(((reports.get(id)||{}).data||{items:[]}).items.map(x=>[x.id,x]));
+  out.innerHTML=`<p class="note ${bad.length?'warn':'qbok'}" role="status">${data.env==='sandbox'?'<b>QuickBooks test company:</b> ':''}${data.sent} sent${bad.length?`, ${bad.length} not sent:<br>${bad.map(x=>{const y=it.get(x.id)||{};return esc(`${y.who||''} ${money(+y.amt||0)}: ${x.error}`)}).join('<br>')}`:'.'}</p>`;
+  costRefresh()}
+function bindQbRep(id){const b=$('#qbRepSend');b&&b.addEventListener('click',()=>qboSendReport(id))}
 function reportView(id,bad){
   const r=reports.get(id);if(!r)return;const d=r.data,items=d.items||[];
   modal(`<h2>Weekly report #${esc(d.num)}</h2><p class="sub">${esc(d.byName||who(r.created_by))} · ${esc(d.date||'')} · ${items.length} entr${items.length===1?'y':'ies'} · <b>${money(+d.total||0)}</b></p>
    ${bad?`<p class="note warn">${bad} entr${bad===1?'y':'ies'} couldn't be marked as reported and still show as New. They're on this report; leave them off next week's.</p>`:''}
    <div class="scroll"><table class="list costtbl" style="min-width:560px"><thead><tr><th>Date</th><th>Job</th><th>Vendor / sub</th><th>Code</th><th class="r">Amount</th></tr></thead><tbody>${items.map(x=>`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.job)}<small>${esc(x.client)}</small></td><td>${esc(x.who)}${x.ref?`<small>Invoice #${esc(x.ref)}</small>`:''}</td><td><span class="num">${esc(x.code)}</span> ${esc(x.codeName)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</td><td class="r num ${x.over?(isAlwCode(x.code)?'cst-alw':'cst-over'):''}">${money(x.amt)}</td></tr>`).join('')}</tbody></table></div>
+   ${qboRepHtml(id)}
    <p class="sub">Download the PDF to print it or attach it to the email. Copies of every receipt and invoice stay saved on each entry.</p><span class="sub" id="rvmsg"></span>
    <div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" id="rvpdf">Download PDF</button><button class="btn pri" id="rvmail">Email</button></div>`);
   $('#mbox').classList.add('wide');
-  $('#rvpdf').addEventListener('click',()=>reportPdf(id));$('#rvmail').addEventListener('click',()=>reportMail(id));
+  $('#rvpdf').addEventListener('click',()=>reportPdf(id));$('#rvmail').addEventListener('click',()=>reportMail(id));bindQbRep(id);
 }
 async function reportPdf(id){
   const r=reports.get(id);if(!r)return;const say=t=>{const m=$('#rvmsg')||$('#cxmsg');if(m)m.textContent=t;else status(t)};say('Building PDF…');
