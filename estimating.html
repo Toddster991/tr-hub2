@@ -2181,18 +2181,22 @@ function costUse(jid,code,skip){let base=0,tot=0;const co={};for(const c of jobC
 function costLeft(b,jid,code,skip){const x=(b&&b.codes[code])||{base:0,cos:{}},u=costUse(jid,code,skip),cob=Object.values(x.cos).reduce((a,v)=>a+v,0),neg=Object.values(x.cos).reduce((a,v)=>a+Math.min(0,v),0);
   return{budget:r2(x.base+cob),used:u,left:r2(x.base+cob-u.tot),baseLeft:r2(x.base+neg-u.base),coLeft:id=>r2((x.cos[id]||0)-(u.co[id]||0))}}
 function costRowHtml(c,showJob,sel){const d=c.data,j=jobs.get(c.job_id)||{data:{}},it=LINE[d.code],co=d.co&&cos.get(d.co),nf=(d.files||[]).length;
-  return `<tr data-cost="${esc(c.id)}" tabindex="0"><td class="num">${esc(d.date||'')}</td>${showJob?`<td><b>${esc(j.data.name||'')}</b><small>${esc(clientOf(j))}</small></td>`:''}<td>${esc(COST_T[d.type]||'')}${co?`<small>${esc(coLabel(co))}</small>`:''}</td><td>${esc(costWho(c))}${d.ref?`<small>Invoice #${esc(d.ref)}</small>`:''}</td><td><span class="num">${esc(d.code||'')}</span> ${esc(it?it.name:'')}${d.desc?`<small>${esc(d.desc)}</small>`:''}</td><td class="r num"><b class="${d.over?(isAlwCode(d.code)?'cst-alw':'cst-over'):''}">${money(+d.amt||0)}</b>${d.over?(isAlwCode(d.code)?'<small class="cst-alw">Over allowance, billable</small>':'<small class="cst-over">Over budget</small>'):''}</td><td>${d.rep?`<span class="pill st-posted">Report #${esc(d.repNum||'')}</span>`:'<span class="pill st-new">New</span>'}${(()=>{const q=qboOn()&&qboLink('cost',c.id);if(!q)return'';const i=q.info||{};return q.qbo_type==='Bill'?`<small class="${i.paid?'qbpaid':'qbopen'}">${i.paid?'Paid in QuickBooks':'In QuickBooks, unpaid'}</small>`:'<small class="qbpaid">In QuickBooks</small>'})()}</td><td>${esc(who(c.created_by))}<small>${nf?nf+' file'+(nf===1?'':'s'):'No file'}</small></td></tr>`}
+  return `<tr data-cost="${esc(c.id)}" tabindex="0"><td class="num">${esc(d.date||'')}</td>${showJob?`<td><b>${esc(j.data.name||'')}</b><small>${esc(clientOf(j))}</small></td>`:''}<td>${esc(COST_T[d.type]||'')}${co?`<small>${esc(coLabel(co))}</small>`:''}</td><td>${esc(costWho(c))}${d.ref?`<small>Invoice #${esc(d.ref)}</small>`:''}</td><td><span class="num">${esc(d.code||'')}</span> ${esc(it?it.name:'')}${d.desc?`<small>${esc(d.desc)}</small>`:''}</td><td class="r num"><b class="${d.over?(isAlwCode(d.code)?'cst-alw':'cst-over'):''}">${money(+d.amt||0)}</b>${d.over?(isAlwCode(d.code)?'<small class="cst-alw">Over allowance, billable</small>':'<small class="cst-over">Over budget</small>'):''}</td><td>${d.rep?`<span class="pill st-posted">${qboOn()?'Batch':'Report'} #${esc(d.repNum||'')}</span>`:'<span class="pill st-new">New</span>'}${(()=>{const q=qboOn()&&qboLink('cost',c.id);if(!q)return'';const i=q.info||{};return q.qbo_type==='Bill'?`<small class="${i.paid?'qbpaid':'qbopen'}">${i.paid?'Paid in QuickBooks':'In QuickBooks, unpaid'}</small>`:`<small class="qbpaid">In QuickBooks${i.card?' · '+esc(i.card):''}</small>`})()}</td><td>${esc(who(c.created_by))}<small>${nf?nf+' file'+(nf===1?'':'s'):'No file'}</small></td></tr>`}
 function costRefresh(){if(busy())return;if(location.hash==='#jc'){const bx=$('#jcbox');if(bx&&ui.ajob)renderEva(bx,ui.ajob)}else if(location.hash==='#costs')renderCostRows();else if(cur&&ui.tab==='cost')renderCostTab();const t=view.querySelector('[data-tab="cost"] .cnt');if(t&&cur)t.textContent=jobCosts(cur.jobId).length}
 
 /* add or edit one cost: phone-friendly, photo straight from the camera */
 /* WIP report: only people ticked on the Team page see it (est_settings 'wipaccess' = {list:[emails]}); until set, admins only */
 let wipList=null;
+let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card account name}}; blank = "TR Card - <name>"
+const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
 const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=ui.ajob&&jobs.get(ui.ajob);return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Job costs</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}</div>`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
+  if(!d.card)d.card=(c?c.created_by:me||'').toLowerCase();
+  const holders=[...new Set([d.card,...Object.keys(members).filter(e=>['supervisor','admin'].includes(members[e].role)||e===me)])].filter(Boolean).sort((a,b2)=>byName(who(a),who(b2)));
   const ed=!c||costEditable(c),dis=ed?'':'disabled',list=costJobs().sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||'')));
   let jid=c?c.job_id:(list.some(x=>x.id===preJob)?preJob:(list.length===1?list[0].id:''));
   if(!c&&!list.length){modal(`<h2>No jobs to charge yet</h2><p>${myRole==='supervisor'?'No signed jobs list you as the supervisor. Ask the estimator to put your name in the Supervisor field on the job; it has to match your name on the Team page.':'Costs can be charged once a job has a version marked Signed contract.'}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
@@ -2205,6 +2209,7 @@ async function costDialog(id,preJob,preType){
    <div class="fld" data-only="invoice"><label for="cx3">Subcontractor</label><select id="cx3" ${dis}></select></div>
    <div class="fld" data-only="invoice"><label for="cx4">Bills against</label><select id="cx4" ${dis}></select></div>
    <div class="fld" data-only="receipt"><label for="cx5">Vendor</label><input id="cx5" list="vendDl" value="${esc(d.vendor)}" ${dis} placeholder="e.g. Ridgefield Supply" autocomplete="off"><datalist id="vendDl">${vend.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></div>
+   <div class="fld" data-only="receipt"><label for="cx5c">Paid with</label><select id="cx5c" ${dis}>${holders.map(e=>`<option value="${esc(e)}" ${e===d.card?'selected':''}>${esc(who(e))}'s TR card</option>`).join('')}</select></div>
    <div class="frow2"><div class="fld"><label for="cx6">Amount</label><input id="cx6" inputmode="decimal" value="${esc(fin(d.amt))}" ${dis} placeholder="0.00"></div><div class="fld"><label for="cx7">Date</label><input id="cx7" type="date" value="${esc(d.date||'')}" ${dis}></div></div>
    <div class="fld" data-only="invoice"><label for="cx8">Invoice #</label><input id="cx8" value="${esc(d.ref||'')}" ${dis}></div>
    <div class="budgetbox" id="cxb"></div>
@@ -2256,7 +2261,7 @@ async function costDialog(id,preJob,preType){
     d.amt=num($('#cx6').value);d.date=$('#cx7').value;d.vendor=$('#cx5').value.trim();d.ref=$('#cx8').value.trim();d.desc=$('#cx9').value.trim();
     if(!jid)return err('Pick the job.');if(!b)return err('The budget is still loading. Try again in a moment.');if(!d.code)return err('Pick the cost code.');if(!d.amt)return err('Enter the amount.');if(!d.date)return err('Enter the date.');
     if(d.type==='invoice'){if(!d.sub)return err('Pick the subcontractor.');if(d.amt<0)return err('Enter a sub invoice as a positive amount.');if(!check())return err('This is over the remaining budget, so it can\'t be saved.');d.vendor=subName(d.sub)}
-    else{if(!d.vendor)return err('Enter the vendor.');d.sub='';d.co='';d.ref=''}
+    else{if(!d.vendor)return err('Enter the vendor.');d.sub='';d.co='';d.ref='';d.card=$('#cx5c').value}
     if(!(d.files||[]).length&&!adds.length)return err(`Attach a photo or file of the ${d.type==='invoice'?'invoice':'receipt'}.`);
     const L2=costLeft(b,jid,d.code,id);d.over=d.amt>L2.left+0.004;
     if(d.type==='receipt'&&d.over&&!isAlwCode(d.code)&&okOver!==d.code+'|'+d.amt){okOver=d.code+'|'+d.amt;$('#cxsave').textContent='Save anyway';return err(`Over budget: this receipt puts ${d.code} ${LINE[d.code]?LINE[d.code].name:''} ${money(r2(d.amt-L2.left))} over its budget. Tap Save anyway to keep it; it will be flagged red for the office.`)}
@@ -2288,9 +2293,9 @@ function renderCosts(){
   if(!costsReady){view.innerHTML=`<section class="band">${homeTabs('cost')}<h1>Enter costs</h1>${costSetupNote()}</section>`;return}
   const js=costJobs().filter(j=>j.id===ui.ajob);if(ui.cjob&&!jobs.has(ui.cjob))ui.cjob='';if(!['new','rep','all'].includes(ui.cstat))ui.cstat='new';
   const jobOpts=[...new Set([...js.map(j=>j.id),...[...costs.values()].map(c=>c.job_id)])].map(id=>jobs.get(id)).filter(j=>j&&(canCostJob(j)||jobCosts(j.id).some(c=>c.created_by===me))).sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||'')));
-  view.innerHTML=`<section class="band">${homeTabs('cost')}<div class="lhead"><div><h1>Enter costs</h1><p class="sub">Receipts and subcontractor invoices, charged to a job's cost code. At the end of the week, put your new entries on a weekly report for the bookkeeper.</p></div><div class="topbtns">${js.length?'<button class="btn pri" data-cxadd="receipt">+ Receipt</button><button class="btn pri" data-cxadd="invoice">+ Sub invoice</button>':''}<button class="btn" id="cxrepbtn">Weekly report</button></div></div>
+  view.innerHTML=`<section class="band">${homeTabs('cost')}<div class="lhead"><div><h1>Enter costs</h1><p class="sub">Receipts and subcontractor invoices, charged to a job's cost code. ${qboOn()?'At the end of the week, send your new entries to QuickBooks.':'At the end of the week, put your new entries on a weekly report for the bookkeeper.'}</p></div><div class="topbtns">${js.length?'<button class="btn pri" data-cxadd="receipt">+ Receipt</button><button class="btn pri" data-cxadd="invoice">+ Sub invoice</button>':''}<button class="btn" id="cxrepbtn">${qboOn()?'Send to QuickBooks':'Weekly report'}</button></div></div>
   ${!js.length?`<p class="note">${!signedVer(ui.ajob)?'This job doesn\'t have a signed contract yet, so costs can\'t be charged to it. Mark a version as Signed contract first.':'You can\'t charge costs to this job.'}</p>`:''}
-  <div class="tools"><div class="seg" role="group" aria-label="Show">${[['new','New'],['rep','Previous reports'],['all','All']].map(([v,l])=>`<button type="button" data-cstat="${v}" aria-pressed="${ui.cstat===v}">${l}${v==='new'?' <i class="cnt" id="cxnewn"></i>':''}</button>`).join('')}</div>
+  <div class="tools"><div class="seg" role="group" aria-label="Show">${[['new','New'],['rep',qboOn()?'Sent':'Previous reports'],['all','All']].map(([v,l])=>`<button type="button" data-cstat="${v}" aria-pressed="${ui.cstat===v}">${l}${v==='new'?' <i class="cnt" id="cxnewn"></i>':''}</button>`).join('')}</div>
    <span id="cxfilt" class="tools" style="margin:0"><select id="cxj" aria-label="Job" hidden><option value="">All jobs</option>${jobOpts.map(j=>`<option value="${esc(j.id)}" ${ui.cjob===j.id?'selected':''}>${esc(clientOf(j))} · ${esc(j.data.name||'')}</option>`).join('')}</select>
    <label class="chk">From <input type="date" id="cxf1" value="${esc(ui.cfrom||'')}"></label><label class="chk">To <input type="date" id="cxf2" value="${esc(ui.cto||'')}"></label></span></div>
   <div class="tools" id="cxacts"></div>
@@ -2313,17 +2318,17 @@ function renderCosts(){
 }
 function renderCostRows(){
   const tb=$('#cxrows');if(!tb)return;const st=ui.cstat||'new',n=myNew().length;
-  const nb=$('#cxrepbtn');if(nb){nb.textContent=n?`Weekly report (${n} new)`:'Weekly report';nb.classList.toggle('pri',!!n)}
+  const nb=$('#cxrepbtn');if(nb){const L=qboOn()?'Send to QuickBooks':'Weekly report';nb.textContent=n?`${L} (${n} new)`:L;nb.classList.toggle('pri',!!n)}
   const nn=$('#cxnewn');if(nn){const k=[...costs.values()].filter(c=>isNewCost(c)&&jobs.has(c.job_id)&&(canCostJob(jobs.get(c.job_id))||c.created_by===me)).length;nn.textContent=k?String(k):''}
   $('#cxfilt').hidden=st==='rep';
   if(st==='rep'){const list=[...reports.values()].filter(seeReport).sort((a,b)=>(b.data.date||'').localeCompare(a.data.date||'')||(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
     $('#cxh').innerHTML='<tr><th>Report</th><th>Date</th><th>Supervisor</th><th>Jobs</th><th class="r">Entries</th><th class="r">Total</th><th></th></tr>';
     tb.innerHTML=list.map(r=>{const d=r.data,js=[...new Set((d.items||[]).map(i=>i.job))];return `<tr data-rep="${esc(r.id)}" tabindex="0"><td><b>#${esc(d.num)}</b></td><td class="num">${esc(d.date||'')}</td><td>${esc(d.byName||who(r.created_by))}</td><td>${esc(js.join(', '))}</td><td class="r num">${(d.items||[]).length}</td><td class="r num"><b>${money(+d.total||0)}</b></td><td class="r" style="white-space:nowrap"><button class="btn sm" data-rpdf="${esc(r.id)}">PDF</button> <button class="btn sm" data-rmail="${esc(r.id)}">Email</button></td></tr>`}).join('')
-      ||'<tr><td colspan="7" class="empty">No reports yet. Enter receipts and invoices, then use Weekly report to send them in.</td></tr>';
+      ||`<tr><td colspan="7" class="empty">Nothing ${qboOn()?'sent':'reported'} yet. Enter receipts and invoices, then use ${qboOn()?'Send to QuickBooks':'Weekly report'} to send them in.</td></tr>`;
     $('#cxft').innerHTML='';$('#cxacts').innerHTML='';return}
   const rows=costFiltered();
   $('#cxh').innerHTML='<tr><th>Date</th><th>Job</th><th>Type</th><th>Vendor / sub</th><th>Cost code</th><th class="r">Amount</th><th>Report</th><th>Entered by</th></tr>';
-  tb.innerHTML=rows.map(c=>costRowHtml(c,true)).join('')||`<tr><td colspan="8" class="empty">${st==='new'?'No new entries. Everything entered so far is on a weekly report.':'No costs match these filters.'}</td></tr>`;
+  tb.innerHTML=rows.map(c=>costRowHtml(c,true)).join('')||`<tr><td colspan="8" class="empty">${st==='new'?`No new entries. Everything entered so far ${qboOn()?'has been sent':'is on a weekly report'}.`:'No costs match these filters.'}</td></tr>`;
   const tot=rows.reduce((a,c)=>a+(+c.data.amt||0),0);
   $('#cxft').innerHTML=rows.length?`<tr><td colspan="5"><b>${rows.length} ${st==='new'?'new ':''}entr${rows.length===1?'y':'ies'}</b></td><td class="r num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:'';
   $('#cxacts').innerHTML=canPost()&&rows.length?`<button class="btn sm" id="cxcsv">Export these ${rows.length} as CSV</button><span class="sub" id="cxmsg"></span>`:'';
@@ -2339,14 +2344,15 @@ function costCsv(rows){
 /* ---- weekly cost report ---- */
 function reportDialog(){
   const items=myNew();
-  if(!items.length){modal(`<h2>Nothing new to report</h2><p>All of your entries are already on a weekly report. Add receipts and sub invoices as they come in, then run the report at the end of the week.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
+  const Q=qboOn();
+  if(!items.length){modal(`<h2>Nothing new to ${Q?'send':'report'}</h2><p>All of your entries are already ${Q?'sent':'on a weekly report'}. Add receipts and sub invoices as they come in, then ${Q?'send them':'run the report'} at the end of the week.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
   const sel=new Set(items.map(c=>c.id));
-  modal(`<h2>Weekly cost report</h2><p class="sub">Your new entries since your last report. Untick anything that should wait for next week.</p>
+  modal(`<h2>${Q?'Send to QuickBooks':'Weekly cost report'}</h2><p class="sub">Your new entries since you last ${Q?'sent':'reported'}. Untick anything that should wait for next week.${Q?' Receipts go on the card they were paid with; sub invoices go to the bookkeeper as bills to pay.':''}</p>
    <div class="scroll"><table class="list costtbl" style="min-width:560px"><thead><tr><th style="width:36px"></th><th>Date</th><th>Job</th><th>Vendor / sub</th><th>Code</th><th class="r">Amount</th></tr></thead><tbody>${items.map(c=>{const j=jobs.get(c.job_id)||{data:{}};return `<tr><td><input type="checkbox" class="ck" data-rs="${esc(c.id)}" checked aria-label="Include"></td><td class="num">${esc(c.data.date||'')}</td><td>${esc(j.data.name||'')}<small>${esc(clientOf(j))}</small></td><td>${esc(costWho(c))}</td><td class="num">${esc(c.data.code||'')}</td><td class="r num">${money(+c.data.amt||0)}</td></tr>`}).join('')}</tbody></table></div>
    <p><b id="rptot"></b></p>
-   <div class="fld"><label for="rpem">Bookkeeper's email</label><input id="rpem" type="email" value="${esc(repEmail())}" placeholder="e.g. lesly@trdesignbuild.com"></div>
+   <div class="fld" ${Q?'hidden':''}><label for="rpem">Bookkeeper's email</label><input id="rpem" type="email" value="${esc(repEmail())}" placeholder="e.g. lesly@trdesignbuild.com"></div>
    <p class="sub" id="rperr" style="color:var(--ov)"></p>
-   <div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" id="rpok">Create report</button></div>`);
+   <div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" id="rpok">${Q?'Send to QuickBooks':'Create report'}</button></div>`);
   $('#mbox').classList.add('wide');
   const upd=()=>{const t=items.filter(c=>sel.has(c.id)).reduce((a,c)=>a+(+c.data.amt||0),0);$('#rptot').textContent=`${sel.size} entr${sel.size===1?'y':'ies'} · ${money(t)}`;$('#rpok').disabled=!sel.size};upd();
   $('#mbox').addEventListener('change',e=>{const id=e.target.dataset.rs;if(id){e.target.checked?sel.add(id):sel.delete(id);upd()}});
@@ -2360,7 +2366,7 @@ function reportDialog(){
     if(r.error||!r.data||!r.data.length){$('#rpok').disabled=false;status('');return $('#rperr').textContent='Could not save the report. Check your connection and try again.'}
     reports.set(id,r.data[0]);let bad=0;
     for(const c of pick){const u=await sb.from('est_costs').update({data:{...clone(c.data),rep:id,repNum:num},updated_at:nowIso()}).eq('id',c.id).select('*');if(u.error||!u.data||!u.data.length)bad++;else costs.set(c.id,u.data[0])}
-    status(`Weekly report #${num} saved`);closeModal();if(location.hash==='#costs'){ui.cstat='rep';renderCosts()}
+    status(Q?`Batch #${num} saved, sending to QuickBooks…`:`Weekly report #${num} saved`);closeModal();if(location.hash==='#costs'){ui.cstat='rep';renderCosts()}
     reportView(id,bad);if(qboOn())qboSendReport(id)});
 }
 /* weekly reports go to QuickBooks: receipts as card purchases, sub invoices as bills, each tagged to its job */
@@ -2380,14 +2386,14 @@ async function qboSendReport(id){const box=$('#qbRepOut'),btn=$('#qbRepSend');if
 function bindQbRep(id){const b=$('#qbRepSend');b&&b.addEventListener('click',()=>qboSendReport(id))}
 function reportView(id,bad){
   const r=reports.get(id);if(!r)return;const d=r.data,items=d.items||[];
-  modal(`<h2>Weekly report #${esc(d.num)}</h2><p class="sub">${esc(d.byName||who(r.created_by))} · ${esc(d.date||'')} · ${items.length} entr${items.length===1?'y':'ies'} · <b>${money(+d.total||0)}</b></p>
+  modal(`<h2>${qboOn()?'Sent to QuickBooks':'Weekly report'} #${esc(d.num)}</h2><p class="sub">${esc(d.byName||who(r.created_by))} · ${esc(d.date||'')} · ${items.length} entr${items.length===1?'y':'ies'} · <b>${money(+d.total||0)}</b></p>
    ${bad?`<p class="note warn">${bad} entr${bad===1?'y':'ies'} couldn't be marked as reported and still show as New. They're on this report; leave them off next week's.</p>`:''}
    <div class="scroll"><table class="list costtbl" style="min-width:560px"><thead><tr><th>Date</th><th>Job</th><th>Vendor / sub</th><th>Code</th><th class="r">Amount</th></tr></thead><tbody>${items.map(x=>`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.job)}<small>${esc(x.client)}</small></td><td>${esc(x.who)}${x.ref?`<small>Invoice #${esc(x.ref)}</small>`:''}</td><td><span class="num">${esc(x.code)}</span> ${esc(x.codeName)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</td><td class="r num ${x.over?(isAlwCode(x.code)?'cst-alw':'cst-over'):''}">${money(x.amt)}</td></tr>`).join('')}</tbody></table></div>
    ${qboRepHtml(id)}
-   <p class="sub">Download the PDF to print it or attach it to the email. Copies of every receipt and invoice stay saved on each entry.</p><span class="sub" id="rvmsg"></span>
-   <div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" id="rvpdf">Download PDF</button><button class="btn pri" id="rvmail">Email</button></div>`);
+   <p class="sub">${qboOn()?'Copies of every receipt and invoice stay saved on each entry here. A PDF list is there if anyone wants one.':'Download the PDF to print it or attach it to the email. Copies of every receipt and invoice stay saved on each entry.'}</p><span class="sub" id="rvmsg"></span>
+   <div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" id="rvpdf">Download PDF</button>${qboOn()?'':'<button class="btn pri" id="rvmail">Email</button>'}</div>`);
   $('#mbox').classList.add('wide');
-  $('#rvpdf').addEventListener('click',()=>reportPdf(id));$('#rvmail').addEventListener('click',()=>reportMail(id));bindQbRep(id);
+  $('#rvpdf').addEventListener('click',()=>reportPdf(id));$('#rvmail')&&$('#rvmail').addEventListener('click',()=>reportMail(id));bindQbRep(id);
 }
 async function reportPdf(id){
   const r=reports.get(id);if(!r)return;const say=t=>{const m=$('#rvmsg')||$('#cxmsg');if(m)m.textContent=t;else status(t)};say('Building PDF…');
@@ -2672,14 +2678,17 @@ function renderTeam(){
   const list=Object.entries(members).sort((a,b)=>byName(a[1].name||a[0],b[1].name||b[0]));
   view.innerHTML=`<section class="band"><a href="#" class="back">← All clients</a>
   <div class="lhead" style="margin-top:10px"><div><h1>Team</h1><p class="sub">Only people listed here can sign in. ${ROLES.map(r=>`<b>${r[1]}</b>: ${r[2].toLowerCase()}.`).join(' ')}</p></div><div class="topbtns"><button class="btn pri" id="tAdd">Add person</button></div></div>
-  <div class="scroll"><table class="list teamtbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th style="text-align:center" title="Can see the WIP report">WIP</th><th></th></tr></thead><tbody>
+  <div class="scroll"><table class="list teamtbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th style="text-align:center" title="Can see the WIP report">WIP</th>${qboOn()?'<th>TR card in QuickBooks</th>':''}<th></th></tr></thead><tbody>
   ${list.map(([e,m])=>`<tr><td><input class="cell" data-tname="${esc(e)}" value="${esc(m.name||'')}" placeholder="Name" aria-label="Name"></td><td>${esc(e)}${e===me?' <span class="pill">You</span>':''}</td>
    <td><select class="cell" data-trole="${esc(e)}" ${e===me?'disabled title="You can\'t change your own role"':''}>${ROLES.map(r=>`<option value="${r[0]}" ${m.role===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></td>
    <td style="text-align:center"><input type="checkbox" class="ck" data-twip="${esc(e)}" ${wipHas(e)?'checked':''} aria-label="${esc(m.name||e)} can see WIP"></td>
-   <td class="r">${e===me?'':`<button class="btn sm danger" data-tdel="${esc(e)}">Remove</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No one yet.</td></tr>'}
+   ${qboOn()?`<td><input class="cell" data-tcard="${esc(e)}" value="${esc(qboCards[e]||'')}" placeholder="${esc(`TR Card - ${m.name||e.split('@')[0]}`)}" aria-label="${esc(m.name||e)}'s card account in QuickBooks"></td>`:''}
+   <td class="r">${e===me?'':`<button class="btn sm danger" data-tdel="${esc(e)}">Remove</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No one yet.</td></tr>'}
   </tbody></table></div>
+  ${qboOn()?'<p class="sub"><b>TR card in QuickBooks</b>: the credit card account each person\'s receipts go to. Leave it blank to use the grey name (the hub makes that account in QuickBooks the first time), or type the exact name of the card account Lesly already has, e.g. <i>Amex 1004 - Marty</i>.</p>':''}
   <p class="sub">Tick <b>WIP</b> for anyone who should see the WIP report. New people sign in with <b>Email me a code</b> the first time, then can set a password. Removing someone stops them signing in; their estimates stay.</p></section>`;
   const tb=view.querySelector('.teamtbl');let nt=null;
+  let ct=null;tb.addEventListener('input',e=>{const t=e.target;if(!t.dataset.tcard)return;clearTimeout(ct);const em=t.dataset.tcard,v=t.value.replace(/[:"]/g,' ').trim();ct=setTimeout(async()=>{const next={...qboCards};if(v)next[em]=v;else delete next[em];try{await setSetting('qbocards',{map:next,updatedBy:me});qboCards=next;status(`Card for ${who(em)} saved`)}catch{status('Could not save the card name')}},700)});
   tb.addEventListener('input',e=>{const t=e.target;if(t.dataset.tname){clearTimeout(nt);const em=t.dataset.tname,v=t.value.trim();nt=setTimeout(async()=>{const r=await sb.from('est_members').update({name:v}).eq('email',em).select('email');if(r.error||!r.data.length)return status('Could not save the name');members[em].name=v;status('Saved')},600)}});
   tb.addEventListener('change',async e=>{const t=e.target;
     if(t.dataset.twip){const cur0=Object.keys(members).filter(wipHas),em=t.dataset.twip,next=t.checked?[...new Set([...cur0,em])]:cur0.filter(x=>x!==em);
@@ -2759,6 +2768,7 @@ function applySetting(id,d){
   else if(id==='automarkups')companyAuto=d&&Array.isArray(d.rules)?clone(d.rules):null;
   else if(id==='allowances')alwMaster=d&&d.s&&typeof d.s==='object'?d.s:null;
   else if(id==='wipaccess')wipList=d&&Array.isArray(d.list)?d.list.map(x=>String(x).toLowerCase()):null;
+  else if(id==='qbocards')qboCards=d&&d.map&&typeof d.map==='object'?d.map:{};
   else if(id==='takeoffs')tkoTpls=d&&Array.isArray(d.templates)?d.templates:null;
   else if(id==='clients')clientInfo=d&&d.list&&typeof d.list==='object'?d.list:{};
 }
