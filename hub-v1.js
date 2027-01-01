@@ -29,7 +29,7 @@
     {k:'prod', name:'Production', col:'Production', tag:'Field', bg:'#cbdcf1', fg:'#3a6aa8', desc:'Enter receipts and sub invoices, estimated vs actual, and change orders. Daily log, photos and schedule next.', href:'production.html', live:true, how:'Opens Production in TR Hub'},
     {k:'sel', name:'Selections', col:'Selections', tag:'Design', bg:'#ece6b3', fg:'#7f7313', desc:'Client picks against allowances, feeding the estimate.', live:false},
     {k:'sub', name:'Subcontractors', col:'Subs', tag:'Shared', bg:'#e2d6f0', fg:'#6b4a99', desc:'Sub directory, licenses and insurance for every trade.', live:false},
-    {k:'cli', name:'Client Portal', col:'Clients', tag:'Clients', bg:'#f4d2e1', fg:'#a8346b', desc:'What clients see: schedule, selections, approvals, invoices.', live:false}
+    {k:'cli', name:'Client Portal', col:'Clients', tag:'Clients', bg:'#f4d2e1', fg:'#a8346b', desc:'Preview what a client sees: financials, change orders to approve, and more coming.', href:'client.html', live:true, how:'Opens the client portal preview'}
   ];
   HUB.icon = (k, color, size=22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]||''}"></path></svg>`;
   HUB.LEVELS = ['none','view','edit','admin'];

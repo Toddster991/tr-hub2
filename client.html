@@ -104,7 +104,7 @@ HUB.start(async ctx => {
       pho: ['Photos', 'Progress photos from your job, by date.', 'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
       sign: ['Sign offs', 'Review and sign off on your orders and selections: cabinets, windows, doors and more.', 'M3 17l3-1 11-11-2-2L4 14l-1 3zM14 5l2 2M3 21h18'] };
     if (tab !== 'home' && !TABS.some(t => t[0] === tab)) tab = 'home';
-    const head = `${preview && !S.me.client ? '<div class="preview"><b>Preview:</b> this is what the client sees for this job. Approving is turned off in preview.</div>' : ''}
+    const head = `${preview && !S.me.client ? '<div class="preview"><b>Preview:</b> this is what the client sees for this job. Approving is turned off in preview. <a href="client.html">Pick another job</a></div>' : ''}
       ${tabs}<p class="kicker">${esc(J.client || 'Your project')}</p><h1>${esc(J.name || 'Your project')}</h1><p class="muted" style="margin:0">${esc(J.address || '')}</p>
       ${tab === 'home' ? '' : `<p style="margin:16px 0 0"><button type="button" class="lk backhome" data-tab="home">← Project home</button></p>`}
       <div class="ctabs" role="tablist" aria-label="Your project" ${tab === 'home' ? 'hidden' : ''}>${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}${k === 'co' && pend.length ? ` <span class="cnt">${pend.length}</span>` : ''}${SOON[k] ? ' <span class="soon">Soon</span>' : ''}</button>`).join('')}</div>`;
@@ -200,7 +200,17 @@ HUB.start(async ctx => {
     else wrap.querySelector('[data-close], #docPrint').focus();
   }
 
-  await load();
+  // office staff opening the portal without a job: pick a signed job to preview
+  async function pickJob() {
+    app.innerHTML = '<p class="muted">Loading jobs…</p>';
+    const [jr, vr] = await Promise.all([ctx.sb.from('est_jobs').select('id, data'), ctx.sb.from('est_versions').select('job_id, head')]);
+    if (jr.error || vr.error) { app.innerHTML = `<div class="card"><h1>Client portal</h1><p>You need access to Estimating to preview a client's portal.</p></div>`; return; }
+    const signed = new Set((vr.data || []).filter(v => (v.head || {}).status === 'Signed contract').map(v => v.job_id));
+    const jobs = (jr.data || []).filter(j => signed.has(j.id)).sort((a, b) => ((a.data.client || '') + (a.data.name || '')).localeCompare((b.data.client || '') + (b.data.name || '')));
+    app.innerHTML = `<p class="kicker">TR Design Build</p><h1>Client portal preview</h1><p class="muted" style="margin:0 0 18px">Pick a signed job to see exactly what its client sees. Clients sign in at toddster991.github.io/tr-hub2 with their own email; give them access from Production → Home → Client portal.</p>
+      <div class="tiles">${jobs.map(j => `<a class="tile2" style="text-decoration:none" href="client.html?job=${encodeURIComponent(j.id)}"><span class="tb"><span class="tico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></span><span class="ttag">Signed</span></span><span class="tbody"><b>${esc(j.data.name || 'Untitled job')}</b><span>${esc(j.data.client || '')}${j.data.address ? ' · ' + esc(j.data.address) : ''}</span><em>Preview →</em></span></a>`).join('') || '<p class="empty">No signed jobs yet.</p>'}</div>`;
+  }
+  if (ctx.me.grp === 'internal' && !preview) await pickJob(); else await load();
 });
 </script>
 </body>
