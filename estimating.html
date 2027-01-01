@@ -339,7 +339,7 @@ body.prod #nav,body.prod .navtog{display:none!important}
 .pfoot{margin-top:22px}
 .daysbox{display:flex;align-items:center;gap:6px}.daysbox input{width:64px}.daysbox span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
 .ajdone{display:flex;flex-direction:column;gap:2px;margin-left:auto;margin-right:14px}.ajdone label{font-size:12px;color:var(--mut)}.ajdone input{min-height:40px}.ajdone small{font-size:12px;color:var(--mut)}
-.colog{max-height:46px;max-width:220px;display:block;margin-bottom:4px}
+.colog{max-height:92px;max-width:440px;display:block;margin-bottom:4px}
 .fld input.ck,.fld input[type=checkbox]{width:20px;height:20px}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
@@ -1465,14 +1465,14 @@ async function invPdf(id){
   const j=jobs.get(i.job_id)||{data:{}},d=i.data,c=d.status==='Issued'?{amt:+d.amt||0,retToDate:+d.retToDate||0,cos:d.cos||[],total:+d.total||0,gross:r2(contractOf(i.job_id).base*(+d.pct||0)/100),st:billState(i.job_id,i.id)}:invCalc(i);
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
   await pdfBrand(doc,M);
-  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`Invoice ${invLabel(i)}`,W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`Date ${d.date||''}${d.due?'   ·   Due '+d.due:''}`,W-M,63,{align:'right'});
-  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
-  [['Bill to',clientOf(j)],['Project',j.data.name||''],['Address',j.data.address||'—']].forEach(([a,v],k)=>{const x=M+k*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105)});
+  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`Invoice ${invLabel(i)}`,W-M,48+PDF_HD,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`Date ${d.date||''}${d.due?'   ·   Due '+d.due:''}`,W-M,63+PDF_HD,{align:'right'});
+  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74+PDF_HD,W-M,74+PDF_HD);
+  [['Bill to',clientOf(j)],['Project',j.data.name||''],['Address',j.data.address||'—']].forEach(([a,v],k)=>{const x=M+k*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92+PDF_HD);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105+PDF_HD)});
   const body=[];
   if(d.kind==='pct'){body.push([`Contract ${money(c.st.C)}, ${fin(+d.pct||0)}% complete to date`,money(c.gross)]);if(c.retToDate)body.push([`Less retainage held (${fin(+c.st.S.ret||0)}%)`,'−'+money(c.retToDate)]);if(c.st.contractBilled)body.push(['Less contract previously billed','−'+money(c.st.contractBilled)]);body.push([{content:'Contract amount this invoice',styles:{fontStyle:'bold'}},{content:money(c.amt),styles:{fontStyle:'bold'}}])}
   else body.push([d.desc||(d.kind==='ret'?'Retainage release':'Draw'),money(c.amt)]);
   for(const x of c.cos||[]){if(!+x.amt)continue;const co=cos.get(x.id);body.push([`${co?coLabel(co)+' '+(co.data.title||''):'Change order'}${x.mode==='pct'?`, ${fin(+x.pct||0)}% complete`:''}`,money(+x.amt)])}
-  doc.autoTable({startY:128,head:[['Description','Amount']],body,margin:{left:M,right:M},theme:'plain',styles:{fontSize:10,cellPadding:6,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:8,lineWidth:{bottom:1},lineColor:[20,23,28]},columnStyles:{1:{halign:'right',cellWidth:110}},didParseCell:x=>{if(x.section==='head'&&x.column.index===1)x.cell.styles.halign='right'}});
+  doc.autoTable({startY:128+PDF_HD,head:[['Description','Amount']],body,margin:{left:M,right:M},theme:'plain',styles:{fontSize:10,cellPadding:6,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:8,lineWidth:{bottom:1},lineColor:[20,23,28]},columnStyles:{1:{halign:'right',cellWidth:110}},didParseCell:x=>{if(x.section==='head'&&x.column.index===1)x.cell.styles.halign='right'}});
   let y=doc.lastAutoTable.finalY+20;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Amount due',W-M-240,y);doc.text(money(c.total),W-M,y,{align:'right'});y+=28;
   const st=c.st,after=r2(st.billed+c.total);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60);
   [['Contract + approved change orders',money(st.total)],['Billed to date, including this invoice',money(after)],['Retainage held',money(d.kind==='ret'?0:(d.kind==='pct'?c.retToDate:st.retHeld||r2(st.C*(+st.S.ret||0)/100)))],['Balance remaining',money(r2(st.total-after))]].forEach(([a,v])=>{doc.text(a,W-M-240,y);doc.text(v,W-M,y,{align:'right'});y+=15});
@@ -1548,6 +1548,13 @@ function delVersionDialog(vid){
 /* ---------- change order editor ---------- */
 let coSaveT=null;
 const codeOptions=sel=>`<option value="">Choose cost code…</option>${GROUPS.filter(g=>!g.nomu).map(g=>`<optgroup label="${esc(g.code)} ${esc(g.name)}">${g.items.map(it=>`<option value="${esc(it.code)}" ${it.code===sel?'selected':''}>${esc(it.code)} · ${esc(it.name)}</option>`).join('')}</optgroup>`).join('')}`;
+/* right after a client change order is approved: offer to send it to QuickBooks at once */
+function coApprovedReminder(id){const c=cos.get(id);if(!c||isInt(c)||!qboOn())return;const j=jobs.get(c.job_id)||{data:{}},q=canQbo(),sent=qboLink('co',id),price=coPrice(c,c.job_id);
+  modal(`<h2>${esc(coLabel(c))} approved</h2><p><b>${esc(c.data.title||'This change order')}</b> (${money(price)}) on ${esc(j.data.name||'this job')} is approved. ${sent?'It\'s already in QuickBooks.':q?'Send it to QuickBooks now so the bookkeeper can bill it.':'Let the bookkeeper know it\'s ready to send to QuickBooks.'}</p><div id="caOut" aria-live="polite"></div>
+   <div class="acts"><button class="btn" data-act="close">${q&&!sent?'Later':'OK'}</button>${q&&!sent?'<button class="btn pri" id="caSend">Send to QuickBooks</button>':''}</div>`);
+  $('#caSend')&&$('#caSend').addEventListener('click',async e=>{const m=await qboSend('push-co',{co_id:id,price},e.target,$('#caOut'));if(!m)return;
+    $('#mbox h2').textContent='Sent to QuickBooks';const p=$('#mbox p');if(p)p.innerHTML=`<b>${esc(coLabel(c))} ${esc(c.data.title||'')}</b> is in QuickBooks. The bookkeeper can bill it.`;
+    $('#caOut').innerHTML=m;e.target.hidden=true;const cl=$('#mbox [data-act="close"]');if(cl){cl.textContent='Done';cl.classList.add('pri')}if(coView===id)renderCO(id)})}
 function renderCO(id){
   cur=null;jobView=null;coView=id;const c=cos.get(id);if(c)setAJob(c.job_id);if(!c){view.innerHTML='<section class="band"><a href="#" class="back">← All clients</a><p class="note">That change order wasn\'t found.</p></section>';return}
   const j=jobs.get(c.job_id)||{data:{}},k=contractOf(c.job_id),d=c.data,approved=d.status==='Approved',canJ=canEditJob(j),ed=canJ&&!approved,dis=ed?'':'disabled',INT=isInt(c);
@@ -1606,7 +1613,7 @@ function renderCO(id){
       if(INT&&!noCode){const m=coAmts(c);if(!m.pos||Math.abs(m.net)>=0.005){modal(`<h2>Can't approve yet</h2><p>${!m.pos?'Add a plus amount on the cost code that needs the money and a minus amount on the code it comes out of (usually 12010 Misc).':`The lines have to add up to $0 so money is only moved, not added. Right now they're ${m.net>0?'+':'−'}${money(Math.abs(m.net))} off: +${money(m.pos)} added and −${money(Math.abs(m.neg))} taken.`}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}}
       else if(noCode||!a.base){modal(`<h2>Can't approve yet</h2><p>${noCode?`${noCode} line${noCode===1?' has':'s have'} an amount but no cost code. Pick the cost code that went over on each line.`:noAmt?'The lines have cost codes but no amounts. Enter how much each one went over.':'Add a line with a cost code and an amount first.'}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
       modal(INT?`<h2>Approve ${esc(coLabel(c))}?</h2><p>${money(coMoved(c))} moves between cost codes: ${(d.lines||[]).filter(l=>l.code&&+l.amt).map(l=>`${esc(l.code)} ${+l.amt>0?'+':'−'}${money(Math.abs(+l.amt))}`).join(', ')}. The client contract stays at ${money(k.revised)}. It locks once approved.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="apok">Approve</button></div>`:`<h2>Approve ${esc(coLabel(c))}?</h2><p>${money(a.total)} will be added to the contract, bringing it to ${money(k.revised+a.total)}. The change order locks once approved.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="apok">Approve</button></div>`);
-      $('#apok').addEventListener('click',async()=>{closeModal();clearTimeout(coSaveT);const ra=coAlloc(c,k.rules);Object.assign(d,{status:'Approved',approvedOn:today(),approvedBy:me,rates:{gc:ra.gcPct,ohp:ra.ohpPct}});const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');if(r.error||!r.data||!r.data.length){Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;renderCO(id);modal(`<h2>Couldn't approve</h2><p>The change order wasn't saved as approved. Check your connection and try again. If it keeps happening, your login may not be allowed to approve change orders on this job.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}status(`${coLabel(c)} approved`);renderCO(id)})}
+      $('#apok').addEventListener('click',async()=>{closeModal();clearTimeout(coSaveT);const ra=coAlloc(c,k.rules);Object.assign(d,{status:'Approved',approvedOn:today(),approvedBy:me,rates:{gc:ra.gcPct,ohp:ra.ohpPct}});const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');if(r.error||!r.data||!r.data.length){Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;renderCO(id);modal(`<h2>Couldn't approve</h2><p>The change order wasn't saved as approved. Check your connection and try again. If it keeps happening, your login may not be allowed to approve change orders on this job.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}status(`${coLabel(c)} approved`);renderCO(id);if(!INT)coApprovedReminder(id)})}
     else{Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;clearTimeout(coSaveT);sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).then(()=>status('Back to draft'));renderCO(id)}}));
   $('#cofile')&&$('#cofile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';for(const f of files){if(f.size>20*1048576){status(`${f.name} is over the 20 MB limit`);continue}
     const path=`${c.job_id}/co/${id}/${uid('f')}-${f.name.replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'_').slice(-80)}`;status(`Uploading ${f.name}…`);
@@ -1625,12 +1632,12 @@ async function coPdf(id,type){const internal=type==='internal';
   const prior=r2(k.revised-(d.status==='Approved'?a.total:0));
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),M=40;
   await pdfBrand(doc,M);
-  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(isInt(c)?`Internal change order ${coLabel(c)}`:`${internal?'Internal · ':''}Change Order ${coLabel(c)}`,W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(d.date||repDate(),W-M,63,{align:'right'});
-  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
+  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(isInt(c)?`Internal change order ${coLabel(c)}`:`${internal?'Internal · ':''}Change Order ${coLabel(c)}`,W-M,48+PDF_HD,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(d.date||repDate(),W-M,63+PDF_HD,{align:'right'});
+  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74+PDF_HD,W-M,74+PDF_HD);
   const info=[['Client',j.data.client||'—'],['Job',j.data.name||'—'],['Address',j.data.address||'—']];
   if(internal)info.push(['Status',d.status||'Draft'],['Signed contract',k.sv?(k.sv.head.label||''):'—'],['Estimator',who((jobs.get(c.job_id)||{}).owner)]);
-  info.forEach(([x,v],i)=>{const xx=M+(i%3)*((W-2*M)/3),yy=92+Math.floor(i/3)*30;doc.setTextColor(110);doc.setFontSize(8);doc.text(x.toUpperCase(),xx,yy);doc.setTextColor(20);doc.setFontSize(10);doc.text(String(v).slice(0,44),xx,yy+13)});
-  let y=128+(info.length>3?30:0);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(d.title||'Change order',M,y);y+=16;doc.setFont('helvetica','normal');doc.setFontSize(10);
+  info.forEach(([x,v],i)=>{const xx=M+(i%3)*((W-2*M)/3),yy=92+PDF_HD+Math.floor(i/3)*30;doc.setTextColor(110);doc.setFontSize(8);doc.text(x.toUpperCase(),xx,yy);doc.setTextColor(20);doc.setFontSize(10);doc.text(String(v).slice(0,44),xx,yy+13)});
+  let y=128+PDF_HD+(info.length>3?30:0);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(d.title||'Change order',M,y);y+=16;doc.setFont('helvetica','normal');doc.setFontSize(10);
   if(d.desc){const t=doc.splitTextToSize(d.desc,W-2*M);doc.text(t,M,y);y+=t.length*13+6}
   // client: the scope of work only, no line prices or markup. internal: cost and marked-up price per line, plus the markup breakdown.
   const head=internal?[['Code','Item','Description','Cost','Price']]:[['Code','Item','Description']];
@@ -1813,9 +1820,10 @@ async function loadLogo(){if(logoImg!==undefined)return logoImg;try{const r=awai
   const url=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(b)});
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});logoImg={url,w:im.naturalWidth,h:im.naturalHeight,fmt:/png/i.test(b.type)?'PNG':'JPEG'}}catch{logoImg=null}return logoImg}
 /* letterhead on every PDF: the logo (up to 190×40 pt) or the name, then the address under it */
+const PDF_HD=34;   // extra header height for the logo (title, rule and page-1 content move down by this)
 async function pdfBrand(doc,M){const L=await loadLogo();doc.setTextColor(20);
-  if(L){const h=Math.min(34,190*L.h/L.w),w=h*L.w/L.h;doc.addImage(L.url,L.fmt,M,18,w,h);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,66);return}
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63)}
+  if(L){const h=Math.min(68,380*L.h/L.w),w=h*L.w/L.h;doc.addImage(L.url,L.fmt,M,18,w,h);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,100);return}
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48+PDF_HD);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63+PDF_HD)}
 /* schedule: change orders add WORKING days (Mon–Fri) to the job's completion date (Todd's rule) */
 const addWorkDays=(iso,n)=>{if(!iso)return '';const d=new Date(iso+'T12:00:00');let k=Math.abs(n|0);const st=n<0?-1:1;while(k>0){d.setDate(d.getDate()+st);const w=d.getDay();if(w!==0&&w!==6)k--}return d.toISOString().slice(0,10)};
 const niceDate=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}):'';
@@ -1923,11 +1931,11 @@ async function makePdf(){
   const t=ui.rtype,client=t==='client',m=reportModel(t),rows=reportRows(m,t),h=rh();
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),M=40;
   await pdfBrand(doc,M);
-  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(m.K&&m.K.approved?(client?'Revised contract':'Internal · revised contract'):(client?'Estimate':'Internal estimate'),W-M,48,{align:'right'});
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63,{align:'right'});
-  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
+  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(m.K&&m.K.approved?(client?'Revised contract':'Internal · revised contract'):(client?'Estimate':'Internal estimate'),W-M,48+PDF_HD,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63+PDF_HD,{align:'right'});
+  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74+PDF_HD,W-M,74+PDF_HD);
   const info=[['Job',h.name||'Untitled'],['Client',h.client||'—'],['Address',h.address||'—']];if(!client)info.push(['Version',h.label||'—'],['Estimator',who(h.ownerId)],['Status',h.status||'Draft']);
-  let y=92;doc.setFontSize(10);info.forEach(([a,b],i)=>{const x=M+(i%3)*((W-2*M)/3),yy=y+Math.floor(i/3)*30;doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,yy);doc.setTextColor(20);doc.setFontSize(10);doc.text(String(b).slice(0,48),x,yy+13)});
+  let y=92+PDF_HD;doc.setFontSize(10);info.forEach(([a,b],i)=>{const x=M+(i%3)*((W-2*M)/3),yy=y+Math.floor(i/3)*30;doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,yy);doc.setTextColor(20);doc.setFontSize(10);doc.text(String(b).slice(0,48),x,yy+13)});
   y+=Math.ceil(info.length/3)*30+6;
   const hd=client?['Code','Item','Description','Amount']:['Code','Item','Sub · note','Source','Amount'],last=hd.length-1;
   const body=rows.map(r=>r.k==='g'?[{content:r.c[0],styles:{fontStyle:'bold',fillColor:[238,241,245]}},{content:r.c[1],colSpan:last,styles:{fontStyle:'bold',fillColor:[238,241,245]}}]
@@ -2506,16 +2514,16 @@ async function reportPdf(id){
   const d=r.data,items=(d.items||[]).slice().sort((a,b)=>byName(a.client+' '+a.job,b.client+' '+b.job)||(a.date||'').localeCompare(b.date||''));
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
   await pdfBrand(doc,M);
-  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(`Weekly cost report #${d.num}`,W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(d.date||'',W-M,63,{align:'right'});
-  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
+  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(`Weekly cost report #${d.num}`,W-M,48+PDF_HD,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(d.date||'',W-M,63+PDF_HD,{align:'right'});
+  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74+PDF_HD,W-M,74+PDF_HD);
   const ds=items.map(x=>x.date).filter(Boolean).sort();
-  [['Supervisor',d.byName||who(r.created_by)],['Entries covered',ds.length?(ds[0]===ds[ds.length-1]?ds[0]:`${ds[0]} to ${ds[ds.length-1]}`):'—'],['Total',money(+d.total||0)]].forEach(([a,v],i)=>{const x=M+i*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92);doc.setTextColor(20);doc.setFontSize(10);doc.text(String(v),x,105)});
+  [['Supervisor',d.byName||who(r.created_by)],['Entries covered',ds.length?(ds[0]===ds[ds.length-1]?ds[0]:`${ds[0]} to ${ds[ds.length-1]}`):'—'],['Total',money(+d.total||0)]].forEach(([a,v],i)=>{const x=M+i*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92+PDF_HD);doc.setTextColor(20);doc.setFontSize(10);doc.text(String(v),x,105+PDF_HD)});
   const red=[193,18,31],fill={fillColor:[238,241,245],fontStyle:'bold'},body=[];let last=null,sub=0;
   const flush=()=>{if(last!==null)body.push([{content:'',colSpan:5},{content:'Job total',styles:{fontStyle:'bold'}},{content:money(r2(sub)),styles:{fontStyle:'bold',halign:'right'}}])};
   for(const x of items){const k=x.client+' · '+x.job;if(k!==last){flush();last=k;sub=0;body.push([{content:k,colSpan:7,styles:fill}])}sub+=x.amt;
     body.push([x.date,x.type==='invoice'?'Sub invoice':'Receipt',x.who+(x.ref?`\nInv #${x.ref}`:''),x.code,x.codeName+(x.desc?`\n${x.desc}`:''),x.co||'',{content:money(x.amt)+(x.over?(isAlwCode(x.code)?'\nOver allowance':'\nOver budget'):''),styles:x.over?{textColor:isAlwCode(x.code)?[29,107,58]:red}:{}}])}
   flush();
-  doc.autoTable({startY:120,head:[['Date','Type','Vendor / sub','Code','Item','CO','Amount']],body,foot:[[{content:'',colSpan:5},'Report total',money(+d.total||0)]],showFoot:'lastPage',margin:{left:M,right:M,bottom:60},theme:'plain',
+  doc.autoTable({startY:120+PDF_HD,head:[['Date','Type','Vendor / sub','Code','Item','CO','Amount']],body,foot:[[{content:'',colSpan:5},'Report total',money(+d.total||0)]],showFoot:'lastPage',margin:{left:M,right:M,bottom:60},theme:'plain',
     styles:{fontSize:9,cellPadding:4,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:8,lineWidth:{bottom:1},lineColor:[20,23,28]},footStyles:{fontStyle:'bold',textColor:[20,23,28],fontSize:11},
     columnStyles:{0:{cellWidth:62},1:{cellWidth:62},3:{cellWidth:44},5:{cellWidth:40},6:{halign:'right',cellWidth:78}},didParseCell:c=>{if((c.section==='head'||c.section==='foot')&&c.column.index===6)c.cell.styles.halign='right'}});
   let y=doc.lastAutoTable.finalY+50;if(y>H-70){doc.addPage();y=80}
@@ -2594,16 +2602,16 @@ async function evaPdf(jid){
   let b;try{await loadPdf();b=await budgetOf(jid)}catch{say('Could not build the PDF. Check your connection and try again.');return}
   const m=evaModel(jid,b),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter',orientation:'landscape'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
   await pdfBrand(doc,M);
-  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Estimated vs actual',W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63,{align:'right'});
-  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
-  [['Job',j.data.name||'—'],['Client',clientOf(j)],['Budget',`${b.sv.head.label||''} signed contract + approved COs, cost before markups`]].forEach(([a,v],i)=>{const x=M+i*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105)});
-  {const bl=billOf(jid),kk=contractOf(jid),inv=invoicedOf(jid),rec=recOf(jid);doc.setFontSize(9);doc.setTextColor(60);doc.text(`Contract price ${money(kk.revised)}   ·   Invoiced to date ${money(inv)}   ·   Payments received ${money(rec)}   ·   Client owes ${money(r2(inv-rec))}`,M,124)}
+  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Estimated vs actual',W-M,48+PDF_HD,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63+PDF_HD,{align:'right'});
+  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74+PDF_HD,W-M,74+PDF_HD);
+  [['Job',j.data.name||'—'],['Client',clientOf(j)],['Budget',`${b.sv.head.label||''} signed + approved COs (cost)`]].forEach(([a,v],i)=>{const x=M+i*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92+PDF_HD);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105+PDF_HD)});
+  {const bl=billOf(jid),kk=contractOf(jid),inv=invoicedOf(jid),rec=recOf(jid);doc.setFontSize(9);doc.setTextColor(60);doc.text(`Contract price ${money(kk.revised)}   ·   Invoiced to date ${money(inv)}   ·   Payments received ${money(rec)}   ·   Client owes ${money(r2(inv-rec))}`,M,124+PDF_HD)}
   const pct=(a,r)=>r>0?Math.round(a/r*100)+'%':a?'No budget':'',red=[193,18,31],fill={fillColor:[238,241,245],fontStyle:'bold'},body=[];
   for(const g of m.groups){body.push([{content:g.code,styles:fill},{content:g.name,colSpan:10,styles:fill}]);
     for(const r of g.rows)body.push([r.code,r.name,money(r.base),r.co?money(r.co):'',money(r.rev),r.act?money(r.act):'',{content:r.closed?(r.left>=0?'Saved ':'Over ')+money(Math.abs(r.left)):money(r.left),styles:r.left<-0.004?{textColor:isAlwCode(r.code)?[29,107,58]:red,fontStyle:'bold'}:{}},money(r.etc),money(r.proj),pct(r.act,r.rev),r.closed?'Closed':'']);
     const gl=r2(g.rev-g.act);body.push(['',{content:g.name+' total',styles:{fontStyle:'bold'}},money(g.base),g.co?money(g.co):'',money(g.rev),money(g.act),{content:money(gl),styles:{fontStyle:'bold',...(gl<-0.004?{textColor:red}:{})}},money(g.etc),money(g.proj),pct(g.act,g.rev),''])}
   const T=m.T,tl=r2(T.rev-T.act);
-  doc.autoTable({startY:136,head:[['Code','Item','Contract','Approved COs','Revised budget','Actual','Remaining','Est. to complete','Projected final','Used','Closed']],body:body.length?body:[[{content:'No budget lines or costs yet.',colSpan:11}]],foot:[['','Job total',money(T.base),money(T.co),money(T.rev),money(T.act),money(tl),money(T.etc),money(T.proj),pct(T.act,T.rev),'']],showFoot:'lastPage',
+  doc.autoTable({startY:136+PDF_HD,head:[['Code','Item','Contract','Approved COs','Revised budget','Actual','Remaining','Est. to complete','Projected final','Used','Closed']],body:body.length?body:[[{content:'No budget lines or costs yet.',colSpan:11}]],foot:[['','Job total',money(T.base),money(T.co),money(T.rev),money(T.act),money(tl),money(T.etc),money(T.proj),pct(T.act,T.rev),'']],showFoot:'lastPage',
     margin:{left:M,right:M,bottom:50},theme:'plain',styles:{fontSize:8,cellPadding:3.5,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:7,lineWidth:{bottom:1},lineColor:[20,23,28]},footStyles:{fontStyle:'bold',textColor:[20,23,28],fontSize:8},
     columnStyles:{0:{cellWidth:38},1:{cellWidth:120},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'},9:{halign:'right',cellWidth:38},10:{cellWidth:40}},
     didParseCell:d=>{if((d.section==='head'||d.section==='foot')&&d.column.index>=2&&d.column.index<=9)d.cell.styles.halign='right';if(d.section==='foot'&&tl<-0.004&&d.column.index===6)d.cell.styles.textColor=red}});
@@ -2709,9 +2717,9 @@ async function licPdf(){
   else body=licRowsByDate().map(row);
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),M=40;
   await pdfBrand(doc,M);
-  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Subcontractor licenses',W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`${byJob?'By job':'By expiration date'} · ${repDate()}`,W-M,63,{align:'right'});
-  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
-  doc.autoTable({startY:88,head:[['Company','Trade','License #','Expires','Status']],body:body.length?body:[[{content:'No subcontractors to show.',colSpan:5}]],margin:{left:M,right:M,bottom:50},theme:'plain',styles:{fontSize:9,cellPadding:4,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:8,lineWidth:{bottom:1},lineColor:[20,23,28]},columnStyles:{0:{cellWidth:160},3:{cellWidth:80},4:{cellWidth:110}}});
+  doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Subcontractor licenses',W-M,48+PDF_HD,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`${byJob?'By job':'By expiration date'} · ${repDate()}`,W-M,63+PDF_HD,{align:'right'});
+  doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74+PDF_HD,W-M,74+PDF_HD);
+  doc.autoTable({startY:88+PDF_HD,head:[['Company','Trade','License #','Expires','Status']],body:body.length?body:[[{content:'No subcontractors to show.',colSpan:5}]],margin:{left:M,right:M,bottom:50},theme:'plain',styles:{fontSize:9,cellPadding:4,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:8,lineWidth:{bottom:1},lineColor:[20,23,28]},columnStyles:{0:{cellWidth:160},3:{cellWidth:80},4:{cellWidth:110}}});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(130);doc.text(`Subcontractor licenses  ·  Page ${i} of ${n}`,W-M,doc.internal.pageSize.getHeight()-24,{align:'right'})}
   say(await saveBlob(doc.output('blob'),`Subcontractor licenses - ${byJob?'by job':'by expiration'} ${isoToday()}.pdf`));
 }
