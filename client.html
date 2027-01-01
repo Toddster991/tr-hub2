@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TR Design Build · Your project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="hub-v1.js"></script>
+<style>
+h1{margin:2px 0 4px;font:700 42px/1.05 'Barlow Semi Condensed',sans-serif}
+h2{margin:0 0 12px;font:600 22px/1.2 'Barlow Semi Condensed',sans-serif}
+.kicker{margin:0;font-weight:600;font-size:14px;color:var(--muted)}
+.preview{background:#fbecc4;color:#6b4b00;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.jobtabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}.jobtabs button{min-height:40px;border-radius:999px;border:1px solid #cfd6d3;background:#fff;padding:0 16px;font:600 15px Barlow,sans-serif;cursor:pointer}.jobtabs button[aria-pressed="true"]{background:#1f2a33;color:#fff;border-color:#1f2a33}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0 22px}
+.stat{background:#fff;border-radius:12px;padding:14px 18px}.stat .k{font-size:13px;color:var(--muted)}.stat .v{font:700 28px/1.15 'Barlow Semi Condensed',sans-serif}.stat .s{font-size:13px;color:var(--muted)}
+.stat.due{background:#1f2a33;color:#fff}.stat.due .k,.stat.due .s{color:#cfd6da}
+.grid2{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}.grid2>.card{flex:1 1 440px;min-width:0}
+.card{margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:1px solid #1f2a33}td{padding:9px 8px;border-bottom:1px solid #e6e9e7;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-bottom:0}.sm{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#e3e6e4;color:#4d5861}.pill.ok{background:#dff1e6;color:#1d6b3a}.pill.open{background:#fbecc4;color:#7a5200}.pill.over{background:#fbe4e6;color:#8a1f2b}
+.lbtn{background:none;border:1px solid #cfd6d3;border-radius:8px;min-height:36px;padding:0 12px;font:600 14px Barlow,sans-serif;cursor:pointer;color:#1f2a33;white-space:nowrap}.lbtn:hover{border-color:#1f2a33}
+.pending{border:2px solid #c77700;background:#fffaf0}
+.pco{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #f0e2c6}.pco:first-of-type{border-top:0}.pco b{font-size:17px}
+.bar{height:8px;border-radius:4px;background:#e6e9e7;overflow:hidden;margin-top:5px;min-width:80px}.bar i{display:block;height:100%;background:#3a6aa8}.bar i.over{background:#b3261e}
+.empty{color:var(--muted);font-size:15px;margin:4px 0}
+.ctabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #d6dcd9;margin:18px 0 20px}.ctabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:46px;font:600 16px Barlow,sans-serif;color:#5b6670;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctabs button[aria-selected="true"]{color:#1f2a33;border-bottom-color:#1f2a33}.ctabs .cnt{background:#c77700;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px}.ctabs .soon{font-size:11px;font-weight:600;color:#8a949c;background:#eef1f0;border-radius:999px;padding:1px 7px}
+.soonbox{text-align:center;padding:46px 20px}.soonbox svg{margin-bottom:10px}.soonbox h2{margin-bottom:6px}
+.feat{display:flex;flex-wrap:wrap;width:100%;padding:0;border:0;text-align:left;background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;font:inherit;color:#1f2a33;margin-bottom:14px;transition:box-shadow .15s}
+.feat:hover,.tile2:hover{box-shadow:0 10px 28px rgba(20,30,40,.12)}.feat:focus-visible,.tile2:focus-visible{outline:3px solid #a8346b;outline-offset:2px}
+.feat .fl{flex:1 1 240px;background:#f4d2e1;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:160px}.feat .fl b{display:block;font:700 30px/1 'Barlow Semi Condensed',sans-serif}.feat .fl small{display:block;font-size:15px;color:#7d2750;margin-top:6px}
+.fico{width:52px;height:52px;border-radius:14px;background:#a8346b;display:flex;align-items:center;justify-content:center}
+.feat .fr{flex:999 1 340px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}.fnum span{display:block;font-size:13px;color:var(--muted)}.fnum b{font:700 26px/1.15 'Barlow Semi Condensed',sans-serif}.fnum.due b{color:#a8346b}.fgo{margin-left:auto;font-weight:600;color:#a8346b}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-bottom:18px}
+.tile2{display:flex;flex-direction:column;padding:0;border:0;text-align:left;background:#fff;border-radius:14px;overflow:hidden;min-height:196px;cursor:pointer;font:inherit;color:#1f2a33;transition:box-shadow .15s}
+.tile2 .tb{height:66px;background:#fbe9f0;display:flex;align-items:center;justify-content:space-between;padding:0 16px}.tico{width:44px;height:44px;border-radius:12px;background:#a8346b;display:flex;align-items:center;justify-content:center}.ttag{font-size:12px;font-weight:600;color:#7d2750;background:#ffffffcc;border-radius:999px;padding:3px 10px}
+.tile2 .tbody{padding:12px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.tile2 .tbody b{font:700 21px/1.1 'Barlow Semi Condensed',sans-serif}.tile2 .tbody span{font-size:14px;color:var(--muted);line-height:1.35}.tile2 .tbody em{margin-top:auto;font-style:normal;font-size:13px;font-weight:600;color:#a8346b}
+.tile2.hot .tb{background:#fdebd3}.tile2.hot .ttag{background:#c77700;color:#fff}.tile2.hot .tbody em{color:#a35f00}
+.tile2.soonT{opacity:.7}.tile2.soonT .tico{background:#8a949c}.tile2.soonT .tbody em{color:#8a949c}
+.backhome{color:#a8346b!important;font-weight:600;font-size:15px}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fffaf0;border:2px solid #c77700;border-radius:12px;padding:12px 16px;margin-bottom:18px}
+/* change order document */
+.docwrap{position:fixed;inset:0;background:rgba(20,26,32,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.doc{background:#fff;width:min(820px,100%);border-radius:12px;padding:34px 40px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #1f2a33;padding-bottom:10px;margin-bottom:16px}.dhead img{max-height:92px;max-width:260px;display:block}.dhead .addr{font-size:12px;color:#5b6670;margin-top:4px}.dhead .rt{text-align:right}.dhead .rt b{font-size:20px}
+.dinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.dinfo span{display:block;font-size:11px;color:#6b7680;text-transform:uppercase}.dinfo b{font-weight:500}
+.dtot{margin:14px 0 0 auto;width:min(360px,100%)}.dtot div{display:flex;justify-content:space-between;padding:5px 0}.dtot .g{font-weight:700;font-size:18px;border-top:1px solid #1f2a33;padding-top:8px}
+.sign{margin-top:18px;border:1px solid #e6e9e7;border-radius:10px;padding:16px;background:#f7f8f7}
+.sign label{display:block}.sign input[type=text]{width:100%;min-height:46px;font:500 18px Barlow,sans-serif;border:1px solid #b9c2bf;border-radius:8px;padding:0 12px;margin-top:6px;box-sizing:border-box}
+.sign .ck{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px}.sign .ck input{width:22px;height:22px;flex:none;margin-top:1px}
+.signed{margin-top:18px;padding:12px 14px;border-radius:10px;background:#dff1e6;color:#1d6b3a}
+.dacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}.dacts .btn{width:auto}
+@media print{body *{visibility:hidden}.doc,.doc *{visibility:visible}.doc{position:absolute;left:0;top:0;width:100%;box-shadow:none;padding:0}.dacts,.sign{display:none!important}.docwrap{background:none;position:static}}
+@media (max-width:620px){.doc{padding:22px 18px}.dinfo{grid-template-columns:1fr 1fr}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header class="hb-top" id="hbTop"></header>
+<main class="hb" id="app"><p class="muted">Loading…</p></main>
+<script>
+/* The client's account summary. Everything here comes from the hub's "qbo" server function, which only ever
+   hands a client their own job: the contract, approved change orders, change orders waiting for them, the
+   allowance tally, and their invoices and payments from QuickBooks. */
+HUB.start(async ctx => {
+  HUB.header(ctx, 'client');
+  const app = document.getElementById('app'), esc = HUB.esc;
+  const money = v => (v < 0 ? '−' : '') + '$' + Math.abs(+v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const d8 = s => s ? new Date(s.length <= 10 ? s + 'T12:00:00' : s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const CO = { name: 'TR Design Build', addr: '134 Old Ridgefield Rd · Wilton, CT 06897-3048 · 203-664-1303' };
+  const preview = new URLSearchParams(location.search).get('job') || '';
+  let S = null, pick = '', tab = (location.hash || '').slice(1) || 'home';
+
+  async function call(route, body) {
+    const { data, error } = await ctx.sb.functions.invoke('qbo/' + route, { method: 'POST', body: body || {} });
+    if (error) { let m = error.message; try { const b = await error.context.json(); if (b && b.error) m = b.error; } catch (_) {}
+      if (/Failed to send a request|FunctionsFetchError|Failed to fetch/i.test(m)) m = 'Couldn’t reach TR Hub just now. Check your connection and try again.';
+      throw new Error(m); }
+    return data;
+  }
+  async function load() {
+    try { S = await call('portal', preview ? { job_id: preview } : {}); }
+    catch (e) { app.innerHTML = `<div class="card"><h1>Your project</h1><p>${esc(e.message)}</p></div>`; return; }
+    if (!S.jobs.length) { app.innerHTML = `<div class="card"><p class="kicker">TR Design Build</p><h1>Welcome${S.me.name ? ', ' + esc(S.me.name.split(' ')[0]) : ''}</h1><p>Your project isn't linked to your login yet. TR Design Build will let you know when it's ready.</p></div>`; return; }
+    if (!S.jobs.some(j => j.id === pick)) pick = S.jobs[0].id;
+    draw();
+  }
+
+  function draw() {
+    const J = S.jobs.find(j => j.id === pick), sn = J.snap || {}, cos = sn.cos || [], pend = sn.pending || [], alw = sn.allowances || [];
+    const inv = (J.billing && J.billing.invoices) || [], pay = (J.billing && J.billing.payments) || [];
+    const base = sn.contract ? +sn.contract.price : 0, coT = cos.reduce((a, c) => a + (+c.price || 0), 0), total = base + coT;
+    const invoiced = inv.reduce((a, i) => a + i.total, 0), open = inv.reduce((a, i) => a + i.balance, 0), paid = pay.reduce((a, p) => a + p.amount, 0);
+    const tabs = S.jobs.length > 1 ? `<div class="jobtabs" role="group" aria-label="Your projects">${S.jobs.map(j => `<button type="button" data-job="${esc(j.id)}" aria-pressed="${j.id === pick}">${esc(j.name || 'Project')}</button>`).join('')}</div>` : '';
+    const billNote = J.billingError ? `<p class="empty">Invoices and payments couldn't be loaded just now. Refresh to try again.</p>` : (!J.billing || !J.billing.linked) ? `<p class="empty">Invoices and payments will show here once billing starts.</p>` : '';
+    const TABS = [['fin', 'Financials'], ['co', 'Change orders'], ['sched', 'Schedule'], ['look', '3 week look ahead'], ['min', 'Meeting minutes'], ['pho', 'Photos'], ['sign', 'Sign offs']];
+    const SOON = { sched: ['Schedule', 'Your project schedule: each phase and when it starts and finishes.', 'M4 6h9M7 12h10M10 18h10M4 3v18'],
+      look: ['3 week look ahead', 'What’s happening on your job over the next three weeks: crews, deliveries and inspections.', 'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15'],
+      min: ['Meeting minutes', 'Notes and decisions from your project meetings.', 'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h6'],
+      pho: ['Photos', 'Progress photos from your job, by date.', 'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+      sign: ['Sign offs', 'Review and sign off on your orders and selections: cabinets, windows, doors and more.', 'M3 17l3-1 11-11-2-2L4 14l-1 3zM14 5l2 2M3 21h18'] };
+    if (tab !== 'home' && !TABS.some(t => t[0] === tab)) tab = 'home';
+    const head = `${preview && !S.me.client ? '<div class="preview"><b>Preview:</b> this is what the client sees for this job. Approving is turned off in preview.</div>' : ''}
+      ${tabs}<p class="kicker">${esc(J.client || 'Your project')}</p><h1>${esc(J.name || 'Your project')}</h1><p class="muted" style="margin:0">${esc(J.address || '')}</p>
+      ${tab === 'home' ? '' : `<p style="margin:16px 0 0"><button type="button" class="lk backhome" data-tab="home">← Project home</button></p>`}
+      <div class="ctabs" role="tablist" aria-label="Your project" ${tab === 'home' ? 'hidden' : ''}>${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}${k === 'co' && pend.length ? ` <span class="cnt">${pend.length}</span>` : ''}${SOON[k] ? ' <span class="soon">Soon</span>' : ''}</button>`).join('')}</div>`;
+    const waiting = pend.length ? `<div class="banner"><span><b>${pend.length} change order${pend.length === 1 ? '' : 's'} waiting for your approval</b></span><button type="button" class="btn dark" style="width:auto" data-tab="co">Go to change orders</button></div>` : '';
+    let body = '';
+    const ico = (k, sz) => `<svg width="${sz || 24}" height="${sz || 24}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k}"/></svg>`;
+    const I = { fin: 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', co: 'M7 7h11l-3-3M17 17H6l3 3' };
+    if (tab === 'home') body = `${pend.length ? `<div class="banner" style="margin-top:20px"><span><b>${pend.length} change order${pend.length === 1 ? '' : 's'} waiting for your approval</b></span><button type="button" class="btn dark" style="width:auto" data-tab="co">Review now</button></div>` : ''}
+      <h2 style="margin-top:22px">Your project</h2>
+      <button type="button" class="feat" data-tab="fin"><span class="fl"><span class="fico">${ico(I.fin, 28)}</span><span><b>Financials</b><small>Contract, change orders, invoices and payments</small></span></span>
+        <span class="fr"><span class="fnum"><span>New project total value</span><b>${money(total)}</b></span><span class="fnum"><span>Paid to date</span><b>${money(paid)}</b></span><span class="fnum due"><span>Balance due now</span><b>${money(open)}</b></span><span class="fgo">Open financials →</span></span></button>
+      <div class="tiles">
+        <button type="button" class="tile2${pend.length ? ' hot' : ''}" data-tab="co"><span class="tb"><span class="tico">${ico(I.co)}</span><span class="ttag">${pend.length ? pend.length + ' waiting' : 'Approvals'}</span></span><span class="tbody"><b>Change orders</b><span>Review and approve change orders, and see the ones you've signed.</span><em>${pend.length ? `${pend.length} waiting for you` : `${cos.length} signed`}</em></span></button>
+        ${['sign', 'sched', 'look', 'min', 'pho'].map(k => `<button type="button" class="tile2 soonT" data-tab="${k}"><span class="tb"><span class="tico">${ico(SOON[k][2])}</span><span class="ttag">Coming soon</span></span><span class="tbody"><b>${SOON[k][0]}</b><span>${SOON[k][1]}</span><em>Not available yet</em></span></button>`).join('')}
+      </div>`;
+    else if (tab === 'fin') body = `${waiting}${!J.snap ? '<div class="card"><p class="empty">Your project summary is being set up. Check back soon.</p></div>' : ''}
+      <div class="stats">
+        <div class="stat"><div class="k">Original contract value</div><div class="v">${money(base)}</div><div class="s">signed contract</div></div>
+        <div class="stat"><div class="k">Approved change orders</div><div class="v">${money(coT)}</div><div class="s">${cos.length} change order${cos.length === 1 ? '' : 's'}</div></div>
+        <div class="stat due"><div class="k">New project total value</div><div class="v">${money(total)}</div><div class="s">contract + change orders</div></div>
+      </div>
+      <div class="stats" style="margin-top:-8px">
+        <div class="stat"><div class="k">Invoiced to date</div><div class="v">${money(invoiced)}</div><div class="s">${inv.length} invoice${inv.length === 1 ? '' : 's'}</div></div>
+        <div class="stat"><div class="k">Paid to date</div><div class="v">${money(paid)}</div><div class="s">${pay.length} payment${pay.length === 1 ? '' : 's'}</div></div>
+        <div class="stat"><div class="k">Balance due now</div><div class="v">${money(open)}</div><div class="s">on invoices sent</div></div>
+        <div class="stat"><div class="k">Left to bill</div><div class="v">${money(Math.max(0, total - invoiced))}</div><div class="s">of the new project total</div></div>
+      </div>
+      <div class="card"><h2>Contract and change orders</h2><div class="scroll"><table><thead><tr><th></th><th>Date</th><th class="r">Amount</th><th></th></tr></thead><tbody>
+        <tr><td>Original contract${sn.contract && sn.contract.label ? ` <span class="sm">(${esc(sn.contract.label)})</span>` : ''}</td><td></td><td class="r">${money(base)}</td><td></td></tr>
+        ${cos.map(c => `<tr><td>${esc(c.label)} · ${esc(c.title || 'Change order')}${c.days ? `<div class="sm">Adds ${c.days} working day${c.days === 1 ? '' : 's'}</div>` : ''}</td><td class="sm">${d8(c.date)}</td><td class="r">${money(c.price)}</td><td class="r"><button type="button" class="lbtn" data-view="${esc(c.id)}">View</button></td></tr>`).join('')}
+        <tr><td class="sm">Approved change orders</td><td></td><td class="r sm">${money(coT)}</td><td></td></tr>
+      </tbody><tfoot><tr><td>New project total value</td><td></td><td class="r">${money(total)}</td><td></td></tr></tfoot></table></div></div>
+      <div class="grid2">
+        <div class="card"><h2>Invoices</h2>${billNote}${inv.length ? `<div class="scroll"><table><thead><tr><th>Invoice</th><th>Date</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>${inv.map(i => `<tr><td>#${esc(i.num || i.id)}</td><td class="sm">${d8(i.date)}${i.due ? `<div>Due ${d8(i.due)}</div>` : ''}</td><td class="r">${money(i.total)}</td><td>${i.balance <= 0.004 ? '<span class="pill ok">Paid</span>' : i.balance < i.total ? `<span class="pill open">${money(i.balance)} open</span>` : '<span class="pill open">Open</span>'}</td><td class="r"><button type="button" class="lbtn" data-pdf="${esc(i.id)}">PDF</button></td></tr>`).join('')}</tbody></table></div>` : (billNote ? '' : '<p class="empty">No invoices yet.</p>')}</div>
+        <div class="card"><h2>Payments</h2>${pay.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Paid by</th><th>For</th><th class="r">Amount</th></tr></thead><tbody>${pay.map(p => `<tr><td class="sm">${d8(p.date)}</td><td>${esc([p.method, p.ref ? '#' + p.ref : ''].filter(Boolean).join(' ') || 'Payment')}</td><td class="sm">${esc(p.invoices.filter(Boolean).map(n => '#' + n).join(', '))}</td><td class="r">${money(p.amount)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total paid</td><td></td><td></td><td class="r">${money(paid)}</td></tr></tfoot></table></div>` : '<p class="empty">No payments recorded yet.</p>'}</div>
+      </div>
+      ${alw.length ? `<div class="card"><h2>Allowances</h2><p class="muted" style="margin:-6px 0 10px;font-size:14px">What’s been spent so far on each allowance in your contract. Anything over an allowance is billed separately.</p><div class="scroll"><table><thead><tr><th>Allowance</th><th class="r">Budget</th><th class="r">Spent to date</th><th class="r">Remaining</th><th style="width:22%"></th></tr></thead><tbody>
+        ${alw.map(a => { const rem = a.budget - a.spent, pct = a.budget ? Math.min(100, a.spent / a.budget * 100) : (a.spent ? 100 : 0); return `<tr><td>${esc(a.name)}</td><td class="r">${money(a.budget)}</td><td class="r">${money(a.spent)}</td><td class="r">${rem < -0.004 ? `<span class="pill over">${money(-rem)} over</span>` : money(rem)}</td><td><div class="bar" aria-hidden="true"><i class="${rem < -0.004 ? 'over' : ''}" style="width:${pct}%"></i></div></td></tr>`; }).join('')}
+      </tbody><tfoot><tr><td>All allowances</td><td class="r">${money(alw.reduce((a, x) => a + x.budget, 0))}</td><td class="r">${money(alw.reduce((a, x) => a + x.spent, 0))}</td><td class="r">${money(alw.reduce((a, x) => a + x.budget - x.spent, 0))}</td><td></td></tr></tfoot></table></div></div>` : ''}`;
+    else if (tab === 'co') body = `<div class="card ${pend.length ? 'pending' : ''}"><h2>Waiting for your approval</h2>${pend.length ? pend.map(c => `<div class="pco"><div><b>${esc(c.label)} · ${esc(c.title || 'Change order')}</b><div class="sm">${money(c.price)}${c.days ? ` · adds ${c.days} working day${c.days === 1 ? '' : 's'} to the schedule` : ''}${c.sentOn ? ' · sent ' + d8(c.sentOn) : ''}</div></div><button type="button" class="btn dark" style="width:auto" data-review="${esc(c.id)}">Review and approve</button></div>`).join('') : '<p class="empty">Nothing is waiting for you right now. When TR Design Build sends you something to approve, it shows here.</p>'}</div>
+      <div class="card"><h2>Signed</h2>${cos.length ? `<div class="scroll"><table><thead><tr><th>Change order</th><th>Approved</th><th class="r">Amount</th><th></th></tr></thead><tbody>${cos.map(c => `<tr><td>${esc(c.label)} · ${esc(c.title || 'Change order')}</td><td class="sm">${c.sig ? `Signed by ${esc(c.sig.name)}<div>${new Date(c.sig.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>` : d8(c.date)}</td><td class="r">${money(c.price)}</td><td class="r"><button type="button" class="lbtn" data-view="${esc(c.id)}">View</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No signed change orders yet.</p>'}</div>`;
+    else { const [t, d, ic] = SOON[tab]; body = `<div class="card soonbox"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8a949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg><h2>${t}</h2><p class="muted" style="margin:0 auto;max-width:460px">${d} This is coming soon.</p></div>`; }
+    app.innerHTML = `${head}${body}<p class="muted" style="font-size:13px">Questions about your account? Contact TR Design Build at 203-664-1303.${J.env === 'sandbox' ? ' <b>(Test data.)</b>' : ''}</p>`;
+    app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; try { history.replaceState(null, '', '#' + tab + (preview ? '' : '')); } catch (_) {} draw(); });
+    app.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { pick = b.dataset.job; draw(); });
+    app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => doc(cos.find(c => c.id === b.dataset.view), J, false));
+    app.querySelectorAll('[data-review]').forEach(b => b.onclick = () => doc(pend.find(c => c.id === b.dataset.review), J, true));
+    app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => pdf(J, b.dataset.pdf, b));
+  }
+
+  async function pdf(J, id, btn) {
+    const t = btn.textContent; btn.disabled = true; btn.textContent = 'Opening…';
+    const w = window.open('', '_blank');
+    try { const r = await call('portal-pdf', { job_id: J.id, invoice_id: id });
+      const bytes = Uint8Array.from(atob(r.pdf), ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      if (w) w.location = url; else { const a = document.createElement('a'); a.href = url; a.download = r.name; a.click(); } }
+    catch (e) { if (w) w.close(); alert(e.message); }
+    btn.disabled = false; btn.textContent = t;
+  }
+
+  // a change order as a document: view a signed one, or review and approve one that's waiting
+  function doc(c, J, signNow) {
+    if (!c) return;
+    const wrap = document.createElement('div'); wrap.className = 'docwrap'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', c.label);
+    const canSign = signNow && S.me.client;
+    wrap.innerHTML = `<div class="doc">
+      <div class="dhead"><div><img src="tr-logo.png" alt="${CO.name}" onerror="this.outerHTML='<b style=&quot;font-size:22px&quot;>TR Design Build</b>'"><div class="addr">${CO.addr}</div></div><div class="rt"><b>Change Order ${esc(c.label.replace(/^CO-/, 'CO-'))}</b><div class="sm">${d8(c.date || c.sentOn)}</div></div></div>
+      <div class="dinfo"><div><span>Client</span><b>${esc(J.client)}</b></div><div><span>Job</span><b>${esc(J.name)}</b></div><div><span>Address</span><b>${esc(J.address || '—')}</b></div></div>
+      <h2 style="margin:6px 0 6px">${esc(c.title || 'Change order')}</h2>${c.desc ? `<p style="white-space:pre-line;margin:0 0 10px">${esc(c.desc)}</p>` : ''}
+      ${c.lines && c.lines.length ? `<table><thead><tr><th>Item</th><th>Description</th></tr></thead><tbody>${c.lines.map(l => `<tr><td>${esc(l.name)}</td><td>${esc(l.desc)}</td></tr>`).join('')}</tbody></table>` : ''}
+      <div class="dtot"><div class="g"><span>This change order</span><span>${money(c.price)}</span></div></div>
+      ${c.days ? `<p style="margin:12px 0 0"><b>Production schedule:</b> this change adds ${c.days} working day${c.days === 1 ? '' : 's'}.</p>` : ''}
+      ${c.sig ? `<div class="signed">Approved electronically by <b>${esc(c.sig.name)}</b> on ${new Date(c.sig.at).toLocaleString('en-US')}.</div>` : (!signNow && c.date ? `<div class="signed">Approved ${d8(c.date)}.</div>` : '')}
+      ${signNow ? (canSign ? `<form class="sign" id="signF"><label for="sigName"><b>Approve this change order</b><br><span class="sm">Type your full name as your signature.</span><input id="sigName" type="text" autocomplete="name" required></label>
+        <label class="ck"><input type="checkbox" id="sigOk"> I approve this change order and agree to the price of ${money(c.price)}${c.days ? ` and the ${c.days} added working day${c.days === 1 ? '' : 's'}` : ''}.</label>
+        <p class="err" id="sigErr" hidden></p><div class="dacts"><button type="button" class="btn" style="width:auto" data-close>Not now</button><button class="btn dark" style="width:auto" id="sigGo">Approve</button></div></form>` : '<p class="sm" style="margin-top:14px">Approving is turned off in preview.</p>') : ''}
+      <div class="dacts">${!canSign ? '<button type="button" class="btn" style="width:auto" data-close>Close</button>' : ''}<button type="button" class="btn" style="width:auto" id="docPrint">Print or save as PDF</button></div></div>`;
+    document.body.appendChild(wrap);
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    wrap.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+    wrap.querySelector('#docPrint').onclick = () => window.print();
+    const f = wrap.querySelector('#signF');
+    if (f) { wrap.querySelector('#sigName').focus(); f.onsubmit = async e => { e.preventDefault(); const er = wrap.querySelector('#sigErr'), name = wrap.querySelector('#sigName').value.trim();
+      if (name.length < 3) { er.textContent = 'Type your full name.'; er.hidden = false; return; }
+      if (!wrap.querySelector('#sigOk').checked) { er.textContent = 'Tick the box to approve.'; er.hidden = false; return; }
+      const b = wrap.querySelector('#sigGo'); b.disabled = true; b.textContent = 'Approving…';
+      try { await call('portal-approve', { job_id: J.id, co_id: c.id, name, agree: true });
+        f.outerHTML = `<div class="signed" role="status">Thank you. ${esc(c.label)} is approved, and TR Design Build sees your approval in their system right away.</div>`;
+        await load(); }
+      catch (err) { er.textContent = err.message; er.hidden = false; b.disabled = false; b.textContent = 'Approve'; } }; }
+    else wrap.querySelector('[data-close], #docPrint').focus();
+  }
+
+  await load();
+});
+</script>
+</body>
+</html>
