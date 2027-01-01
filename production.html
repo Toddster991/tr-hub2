@@ -366,6 +366,10 @@ body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .ba
 .laedit input.cell{height:22px}.laweeks select{font:inherit;font-size:12px;padding:0 2px;height:20px;width:auto}.lamain .tools{margin:4px 0}.laleads td{padding:2px 4px}.laleads input.cell,.laleads select.cell{height:26px;padding:2px 6px}
 .laed .x,.laleads .x{height:22px;min-height:0;padding:0 6px;line-height:1}.lahrow{display:flex;gap:6px}.lahrow input{flex:1;min-width:0}
 .latbl.laed td{padding:0 3px;height:28px}.latbl.laed td.lac{padding:0}.laed input.cell{height:26px;box-sizing:border-box}
+.mned .mnitem{display:grid;grid-template-columns:minmax(200px,1fr) 200px 150px auto auto;gap:6px;align-items:center;margin:0 0 4px}.mned .mnitem input.cell{height:28px;padding:3px 6px}.mned textarea{width:100%;font:inherit}.mnfinin{width:180px}
+.mnatted{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.mnatted>span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;margin-right:4px}.mnchip{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid var(--line,#ddd);border-radius:8px;padding:2px 4px}
+.mnchip input.cell{height:24px;padding:2px 4px;width:130px}.mnchip input.sub{width:100px}.mnmain{max-width:1100px}.mned .mntbl input.cell{width:100%;height:26px}.mnedhd{grid-template-columns:2fr 1fr 1fr}.x.sm{}
+.mnask{display:flex;gap:14px}.mnask .fld{flex:1}.mnask input{width:100%}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -2460,7 +2464,7 @@ let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card acc
 const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
-const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a><a class="tab" role="tab" href="#la" aria-selected="${on==='look'}">3 week look ahead</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
+const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a><a class="tab" role="tab" href="#la" aria-selected="${on==='look'}">3 week look ahead</a><a class="tab" role="tab" href="#mn" aria-selected="${on==='min'}">Meeting minutes</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
@@ -3152,10 +3156,139 @@ document.head.insertAdjacentHTML('beforeend','<style id="lacss"></style>');
 const LA_CSS=`.lasheet h3{margin:14px 0 6px;font-size:14px}.lahd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.lahd>div{background:#fff;border:1px solid #e3ddd0;border-radius:8px;padding:4px 10px;display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.25}
 .lahd span{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}.lahd b{font-size:13px}.lahd small{color:#6b7280;font-size:11px}.latbl{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}.latbl th,.latbl td{border:1px solid #e5e1d8;padding:2px 6px;font-size:12px}
 .latbl thead th{background:#f7f3ea;font-weight:600;text-align:center}.latbl .latask{text-align:left}.latbl .laowncol{width:23%}.latbl .laown{border-left:2px solid #c9c1ad;text-align:left}.latbl td.laownc{border-left:2px solid #c9c1ad}.latbl td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.latbl .lawk{background:#eef2e4}.latbl .lad{width:28px;min-width:28px;max-width:28px;padding:1px 0}.latbl .lad small{display:block;font-weight:400;color:#6b7280}.latbl .latoday{background:#fde68a}
-.latbl .lac{padding:0;width:28px;min-width:28px;max-width:28px;height:28px}.latbl .lac.on{background:#5f7f2e}.latbl .lawk0{border-left:2px solid #c9c1ad}.latbl .lan{width:36px;text-align:center}.lagrid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.latbl .lac{padding:0;width:28px;min-width:28px;max-width:28px;height:28px}.latbl .lac.on{background:#5f7f2e;box-shadow:inset 0 0 0 20px #5f7f2e}.lasheet,.lasheet *,.mndoc,.mndoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.latbl .lawk0{border-left:2px solid #c9c1ad}.latbl .lan{width:36px;text-align:center}.lagrid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .laleads{border-collapse:collapse;width:100%;background:#fff}.laleads th,.laleads td{border-bottom:1px solid #eee;padding:5px 6px;text-align:left;font-size:12px}.lanotes{white-space:normal;background:#fff;border:1px solid #e3ddd0;border-radius:10px;padding:10px 12px;font-size:12px}
 .laprt{display:flex;align-items:center;gap:14px;margin-bottom:10px}.laprt span{color:#6b7280;font-size:11px}`;
 document.getElementById('lacss').textContent=LA_CSS;
+
+/* ---------- Weekly meeting minutes (Production). One est_minutes row per job per meeting (meet_date).
+   data = {meetNo,time,client,project,address,sup:{name},attendees:[{id,name,role}],copies,finish,cos:[{id,label,title,status,price,days,note}],cosAt,
+     items:[{id,text,who,due,status:'open'|'decided',decision,raisedOn,decidedOn}],laId,laNote,notes,shared,sharedAt,sharedBy}.
+   Agenda (Todd's): 1 copies handed out · 2 expected finish date · 3 change order reviews · 4 completed decisions · 5 unfinished business · 6 new business · 7 look ahead review · 8 notes.
+   An item raised at this meeting is New business; an open item from earlier is Unfinished; a decided one is a Completed decision and repeats at every meeting after.
+   Only the newest meeting is edited; older ones are the formal record. ---------- */
+let mnRows=new Map(),mnJob=null,mnSaveT=null;
+async function mnLoad(jid){if(mnJob===jid)return;const r=await sb.from('est_minutes').select('id,job_id,meet_date,data,created_by,updated_at').eq('job_id',jid).order('meet_date',{ascending:false});
+  if(r.error)throw r.error;mnRows=new Map((r.data||[]).map(x=>[x.id,x]));mnJob=jid}
+const mnList=()=>[...mnRows.values()].sort((a,b)=>b.meet_date.localeCompare(a.meet_date));
+function mnSave(row){status('Unsaved changes…');clearTimeout(mnSaveT);mnSaveT=setTimeout(()=>mnSaveNow(row),700)}
+async function mnSaveNow(row){clearTimeout(mnSaveT);row.data.updatedBy=me;row.data.updatedOn=nowIso();
+  const r=await sb.from('est_minutes').upsert({id:row.id,job_id:row.job_id,meet_date:row.meet_date,data:clone(row.data),created_by:row.created_by||me,updated_at:nowIso()}).select('id');
+  status(r.error||!r.data||!r.data.length?'Could not save the minutes':'All changes saved');return !r.error}
+const mnCOs=jid=>jobCOs(jid).filter(c=>!isInt(c)).map(c=>{let price=c.data.status==='Approved'&&c.data.price!=null?+c.data.price:c.data.sent?+c.data.sent.price:null;if(price==null){try{price=coPrice(c,jid)}catch{price=0}}
+  return {id:c.id,label:coLabel(c),title:c.data.title||'',status:c.data.status==='Sent'?'Sent to client':c.data.status||'Draft',price:r2(price),days:+c.data.days||0,note:''}});
+const mnLook=(jid,day)=>laList().filter(x=>x.job_id===jid&&x.week_start<=day).sort((a,b)=>b.week_start.localeCompare(a.week_start))[0]||null;
+const mnNowTime=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const mnTime=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};
+const mnDay=s=>laDate(s).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+function mnFirst(j,day){const sup=superOf(j),la=mnLook(j.id,day);
+  return {meetNo:1,time:mnNowTime(),client:clientOf(j),project:j.data.name||'',address:j.data.address||'',sup:{name:sup},attendees:[{id:uid('ma'),name:sup,role:'TR supervisor'},{id:uid('ma'),name:clientOf(j),role:'Client'}],
+    copies:false,finish:'',cos:mnCOs(j.id),cosAt:nowIso(),items:[],laId:la?la.id:'',laNote:'',notes:'',shared:false,createdBy:me,createdOn:nowIso()}}
+function mnNext(prev,j,day){const d=clone(prev.data),la=mnLook(j.id,day),old=new Map((d.cos||[]).map(c=>[c.id,c.note]));
+  d.meetNo=(+d.meetNo||0)+1;d.time=prev.data.time||mnNowTime();d.copies=false;d.notes='';d.laNote='';d.laId=la?la.id:'';d.shared=false;delete d.sharedAt;delete d.sharedBy;d.rolledFrom=prev.id;d.createdBy=me;d.createdOn=nowIso();
+  d.cos=mnCOs(j.id).map(c=>({...c,note:old.get(c.id)||''}));d.cosAt=nowIso();
+  d.items=(d.items||[]).filter(x=>(x.text||'').trim());   // open items carry as Unfinished; decided ones stay as Completed
+  return d}
+const mnSec=(r,x)=>x.status==='decided'?'done':x.raisedOn&&x.raisedOn<r.meet_date?'old':'new';
+/* read-only minutes: older meetings, printing, and (copied in client.html) the client portal */
+function mnDoc(r){const d=r.data,it=d.items||[],done=it.filter(x=>mnSec(r,x)==='done').sort((a,b)=>(a.decidedOn||'').localeCompare(b.decidedOn||'')),old=it.filter(x=>mnSec(r,x)==='old'),nw=it.filter(x=>mnSec(r,x)==='new'),la=d.laId&&laRows.get(d.laId);
+  const li=x=>`<li><span class="mnit">${esc(x.text)}</span>${x.who||x.due?`<span class="sub"> · ${[x.who,x.due?'by '+laDate(x.due).toLocaleDateString([],{month:'short',day:'numeric'}):''].filter(Boolean).map(esc).join(' · ')}</span>`:''}${x.decision?`<div class="mndec">${esc(x.decision)}</div>`:''}</li>`;
+  return `<div class="mndoc"><div class="mntop"><img src="./tr-logo.png" alt="TR Design Build" class="mnlogo"><div><h2>Weekly Meeting</h2><span>${esc(d.project||'')}</span></div></div><div class="mnhd"><div><span>Job location</span><p>${esc(d.address||d.project||'')}</p></div><div><span>Supervisor</span><p>${esc(d.sup&&d.sup.name||'')}</p></div><div><span>Meeting ${esc(String(d.meetNo||''))}</span><p>${esc(mnDay(r.meet_date))}${d.time?' · '+esc(mnTime(d.time)):''}</p></div></div>
+   ${(d.attendees||[]).filter(a=>(a.name||'').trim()).length?`<p class="mnatt"><span>Attendees:</span> ${(d.attendees||[]).filter(a=>(a.name||'').trim()).map(a=>esc(a.name)+(a.role?` <small>(${esc(a.role)})</small>`:'')).join(', ')}</p>`:''}
+   <ol class="mnag">
+    <li><h3>Expected finish date</h3><p class="mnfin">${d.finish?esc(laDate(d.finish).toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'})):'—'}</p></li>
+    <li><h3>Change order reviews</h3>${(d.cos||[]).length?`<table class="mntbl"><thead><tr><th>Change order</th><th>Status</th><th class="r">Amount</th><th>Notes</th></tr></thead><tbody>${d.cos.map(c=>`<tr><td>${esc(c.label)} · ${esc(c.title||'')}${c.days?`<div class="sub">Adds ${c.days} working day${c.days===1?'':'s'}</div>`:''}</td><td>${esc(c.status)}</td><td class="r">${money(c.price)}</td><td>${esc(c.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No change orders.</p>'}</li>
+    <li><h3>Completed decisions</h3>${done.length?`<ul class="mnlist mndone">${done.map(x=>li(x).replace('</span>',`</span> <span class="pill mnok">Decided ${esc(x.decidedOn?laDate(x.decidedOn).toLocaleDateString([],{month:'short',day:'numeric'}):'')}</span>`)).join('')}</ul>`:'<p class="sub">None yet.</p>'}</li>
+    <li><h3>Unfinished business</h3>${old.length?`<ul class="mnlist">${old.map(li).join('')}</ul>`:'<p class="sub">None.</p>'}</li>
+    <li><h3>New business</h3>${nw.length?`<ul class="mnlist">${nw.map(li).join('')}</ul>`:'<p class="sub">None.</p>'}</li>
+    <li><h3>3 week look ahead review</h3><p>${la?`Week ${esc(String(la.data.weekNo||''))}, the week of ${esc(laWeekLabel(la.week_start))}.`:'No look ahead on file for this week.'}</p>${d.laNote?`<div class="mnnote">${esc(d.laNote).replace(/\n/g,'<br>')}</div>`:''}</li>
+    <li><h3>Notes</h3>${d.notes?`<div class="mnnote">${esc(d.notes).replace(/\n/g,'<br>')}</div>`:'<p class="sub">—</p>'}</li>
+   </ol></div>`}
+async function renderMinutes(id){
+  cur=null;jobView=null;coView=null;grid=null;
+  if(listLoaded&&needPick())return renderPicker('min');
+  const j=activeJob();if(!j){view.innerHTML=`<section class="band">${homeTabs('min')}<p class="sub">Loading…</p></section>`;return}
+  view.innerHTML=`<section class="band">${homeTabs('min')}<p class="sub">Loading the meeting minutes…</p></section>`;
+  try{await mnLoad(j.id)}catch{view.innerHTML=`<section class="band">${homeTabs('min')}<p class="note warn">Meeting minutes aren't set up in the database yet. An admin needs to run hub2-minutes-setup.sql in Supabase, then reload.</p></section>`;return}
+  try{await laLoad(j.id)}catch{}
+  if(!location.hash.startsWith('#mn'))return;
+  const L=mnList(),newest=L[0],r=(id&&mnRows.get(id))||newest,ed=laCanEdit(j),live=!!r&&r===newest&&ed,td=laYmd(new Date());
+  const hist=L.length?`<div class="lahist" role="list" aria-label="Meetings">${L.map(x=>`<a role="listitem" href="#mn/${esc(x.id)}" class="${x===r?'on':''}"><b>Meeting ${esc(String(x.data.meetNo||''))}</b><span>${esc(laDate(x.meet_date).toLocaleDateString([],{month:'short',day:'numeric'}))}</span>${x.data.shared?'<span class="pill lash">Shared</span>':x===newest?'<span class="pill">Draft</span>':'<span class="pill">Record</span>'}</a>`).join('')}</div>`:'';
+  let body='';
+  if(!r)body=`<div class="empty"><p>No meeting minutes for this job yet.</p>${ed?`<button class="btn pri" id="mnfirst">Start the first meeting</button><p class="sub">Job location, supervisor, client and the job's change orders fill in from the job.</p>`:'<p class="sub">The job\'s supervisor starts them.</p>'}</div>`;
+  else if(!live)body=`${r!==newest?`<p class="note">This is the formal record of meeting ${esc(String(r.data.meetNo||''))} on ${esc(mnDay(r.meet_date))}. It can't be changed. <a href="#mn">Go to the latest meeting</a></p>`:''}${mnDoc(r)}`;
+  else{const d=r.data,it=d.items||[],la=d.laId&&laRows.get(d.laId);
+    const row=x=>`<div class="mnitem"><input class="cell mntext" data-mi="${esc(x.id)}" data-mf="text" value="${esc(x.text||'')}" placeholder="Item" aria-label="Item"><input class="cell" data-mi="${esc(x.id)}" data-mf="who" value="${esc(x.who||'')}" placeholder="Who" list="mnWho" aria-label="Who"><input type="date" class="cell" data-mi="${esc(x.id)}" data-mf="due" value="${esc(x.due||'')}" aria-label="Due date">
+      <button type="button" class="btn sm" data-mdec="${esc(x.id)}">Decided…</button><button class="x" data-mdel="${esc(x.id)}" aria-label="Remove item">×</button></div>`;
+    const done=it.filter(x=>mnSec(r,x)==='done'),old=it.filter(x=>mnSec(r,x)==='old'),nw=it.filter(x=>mnSec(r,x)==='new');
+    const who=[...new Set([...(d.attendees||[]).map(a=>a.name),'TR',...subs.map(s=>s.name)].filter(Boolean))];
+    body=`<datalist id="mnWho">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>
+     <div class="lahd laedit mnedhd"><div><span>Job location</span><input class="cell" data-mh="address" value="${esc(d.address||'')}" aria-label="Job location"></div><div><span>Supervisor</span><input class="cell" data-ms="name" value="${esc(d.sup&&d.sup.name||'')}" aria-label="Supervisor"></div>
+      <div><span>Meeting ${esc(String(d.meetNo||''))}</span><div class="lahrow"><input type="date" class="cell" id="mndate" value="${esc(r.meet_date)}" aria-label="Meeting date"><input type="time" class="cell" data-mh="time" value="${esc(d.time||'')}" aria-label="Meeting time"></div></div></div>
+     <div class="mnatted"><span>Attendees</span>${(d.attendees||[]).map(a=>`<span class="mnchip"><input class="cell" data-ma="${esc(a.id)}" data-maf="name" value="${esc(a.name||'')}" placeholder="Name" aria-label="Attendee name"><input class="cell sub" data-ma="${esc(a.id)}" data-maf="role" value="${esc(a.role||'')}" placeholder="Role" aria-label="Attendee role"><button class="x" data-madel="${esc(a.id)}" aria-label="Remove ${esc(a.name||'attendee')}">×</button></span>`).join('')}<button class="linkb" id="maadd">+ Add attendee</button></div>
+     <ol class="mnag mned">
+      <li><h3>Expected finish date</h3><input type="date" class="cell mnfinin" data-mh="finish" value="${esc(d.finish||'')}" aria-label="Expected finish date"></li>
+      <li><h3>Change order reviews</h3>${(d.cos||[]).length?`<table class="mntbl"><thead><tr><th>Change order</th><th>Status</th><th class="r">Amount</th><th>Notes</th></tr></thead><tbody>${d.cos.map(c=>`<tr><td>${esc(c.label)} · ${esc(c.title||'')}${c.days?`<div class="sub">Adds ${c.days} working day${c.days===1?'':'s'}</div>`:''}</td><td>${esc(c.status)}</td><td class="r">${money(c.price)}</td><td><input class="cell" data-mc="${esc(c.id)}" value="${esc(c.note||'')}" placeholder="Discussion" aria-label="Notes on ${esc(c.label)}"></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No client change orders on this job.</p>'}<button class="linkb" id="mncos">Refresh from the job's change orders</button></li>
+      <li><h3>Completed decisions</h3>${done.length?`<ul class="mnlist mndone">${done.map(x=>`<li><b>${esc(x.text)}</b> <span class="pill mnok">Decided ${esc(x.decidedOn?laDate(x.decidedOn).toLocaleDateString([],{month:'short',day:'numeric'}):'')}</span>${x.who?`<span class="sub"> · ${esc(x.who)}</span>`:''}${x.decision?`<div class="mndec">${esc(x.decision)}</div>`:''}${x.decidedOn===r.meet_date?` <button class="linkb" data-mundo="${esc(x.id)}">Undo</button>`:''}</li>`).join('')}</ul>`:'<p class="sub">Nothing decided yet. Mark an item Decided and it moves here, and repeats at every meeting after.</p>'}</li>
+      <li><h3>Unfinished business</h3>${old.length?old.map(row).join(''):'<p class="sub">Nothing carried over.</p>'}</li>
+      <li><h3>New business</h3>${nw.map(row).join('')}<button class="linkb" id="mnadd">+ Add an item</button></li>
+      <li><h3>3 week look ahead review</h3><p>${la?`Week ${esc(String(la.data.weekNo||''))}, the week of ${esc(laWeekLabel(la.week_start))}. <a href="#la/${esc(la.id)}">Open it</a>`:'No look ahead for this week yet. <a href="#la">Go to the 3 week look ahead</a>'}</p><textarea class="cell" data-mh="laNote" rows="3" placeholder="What came up reviewing the look ahead" aria-label="Look ahead review notes">${esc(d.laNote||'')}</textarea></li>
+      <li><h3>Notes</h3><textarea class="cell" data-mh="notes" rows="6" placeholder="Information provided by attendees" aria-label="Meeting notes">${esc(d.notes||'')}</textarea></li>
+     </ol>`}
+  const acts=r?`<div class="topbtns">${live?(r.data.shared?'<button class="btn sm" id="mnunshare">Stop sharing with client</button>':'<button class="btn pri sm" id="mnshare">Share with client</button>'):''}<button class="btn sm" id="mnprint">Print</button>${ed&&r===newest?`<button class="btn sm" id="mnnext">Start the next meeting</button>`:''}</div>`:'';
+  view.innerHTML=`<section class="band">${homeTabs('min')}<div class="lhead"><div><h1>Weekly meeting</h1><p class="sub">${r?(r.data.shared?`Shared with the client${r.data.sharedAt?' on '+esc(new Date(r.data.sharedAt).toLocaleDateString()):''}. Changes show on their portal as you make them.`:live?'Draft: the client can\'t see these minutes until you share them.':'Formal record.'):'A new set of minutes for every weekly meeting; older meetings are kept as the record.'}</p></div>${acts}</div>
+   ${hist}<div class="lamain mnmain">${body}</div></section>`;
+  const d=r&&r.data;
+  const mnAsk=(title,intro,def,defTime,after,go)=>{modal(`<h2>${title}</h2><p>${intro}</p><div class="mnask"><div class="fld"><label for="mnaskd">Meeting date</label><input type="date" id="mnaskd" value="${esc(def)}"${after?` min="${esc(laAdd(after,1))}"`:''}></div><div class="fld"><label for="mnaskt">Time</label><input type="time" id="mnaskt" value="${esc(defTime)}"></div></div><p class="sub" id="mnaskmsg"></p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="mnaskok">Start the meeting</button></div>`);
+    $('#mnaskok').onclick=()=>{const dd=$('#mnaskd').value,tt=$('#mnaskt').value;if(!dd){$('#mnaskmsg').textContent='Pick the meeting date.';return}
+      if(after&&dd<=after){$('#mnaskmsg').textContent=`Pick a date after the last meeting (${mnDay(after)}).`;return}
+      if(mnList().some(x=>x.meet_date===dd)){$('#mnaskmsg').textContent='There are already minutes for that day.';return}closeModal();go(dd,tt)}};
+  $('#mnfirst')&&($('#mnfirst').onclick=()=>mnAsk('Start the first meeting','Pick the day of the meeting. It can be today or a day ahead.',td,mnNowTime(),'',(dd,tt)=>{const dat=mnFirst(j,dd);dat.time=tt;mnCreate({id:uid('mn'),job_id:j.id,meet_date:dd,data:dat,created_by:me})}));
+  $('#mnnext')&&($('#mnnext').onclick=()=>{const no=(+newest.data.meetNo||0)+1,prev=String(newest.data.meetNo||'');
+    mnAsk(`Start meeting ${no}`,`Meeting ${no} starts from meeting ${esc(prev)}: attendees and the finish date carry over, open items move to Unfinished business, and everything decided stays under Completed decisions. Change orders refresh from the job. Meeting ${esc(prev)} stays as it is, as the record.`,newest.meet_date<td?td:laAdd(newest.meet_date,7),newest.data.time||mnNowTime(),newest.meet_date,
+      (dd,tt)=>{const dat=mnNext(newest,j,dd);dat.time=tt;mnCreate({id:uid('mn'),job_id:j.id,meet_date:dd,data:dat,created_by:me})})});
+  $('#mnprint')&&($('#mnprint').onclick=()=>mnPrint(r));
+  $('#mnshare')&&($('#mnshare').onclick=async()=>{d.shared=true;d.sharedAt=nowIso();d.sharedBy=me;await mnSaveNow(r);renderMinutes(r.id)});
+  $('#mnunshare')&&($('#mnunshare').onclick=async()=>{d.shared=false;await mnSaveNow(r);renderMinutes(r.id)});
+  if(!live)return;
+  const I=id=>d.items.find(x=>x.id===id),A=id=>d.attendees.find(x=>x.id===id);
+  view.oninput=e=>{const t=e.target;
+    if(t.dataset.mh){d[t.dataset.mh]=t.value;mnSave(r);return}
+    if(t.dataset.ms){d.sup=d.sup||{};d.sup[t.dataset.ms]=t.value;mnSave(r);return}
+    if(t.dataset.mi){const x=I(t.dataset.mi);if(x){x[t.dataset.mf]=t.value;mnSave(r)}return}
+    if(t.dataset.ma){const x=A(t.dataset.ma);if(x){x[t.dataset.maf]=t.value;mnSave(r)}return}
+    if(t.dataset.mc){const c=(d.cos||[]).find(y=>y.id===t.dataset.mc);if(c){c.note=t.value;mnSave(r)}return}};
+  view.onchange=async e=>{const t=e.target;
+    if(t.id==='mncopies'){d.copies=t.checked;mnSave(r);return}
+    if(t.id==='mndate'){const v=t.value;if(!v||v===r.meet_date)return;{const pv=mnList().find(x=>x!==r&&x.meet_date<r.meet_date);if(pv&&v<=pv.meet_date){status(`Pick a date after meeting ${pv.data.meetNo||''} (${mnDay(pv.meet_date)})`);t.value=r.meet_date;return}}if(mnList().some(x=>x!==r&&x.meet_date===v)){status('There are already minutes for that day');t.value=r.meet_date;return}
+      (d.items||[]).forEach(x=>{if(x.raisedOn===r.meet_date)x.raisedOn=v;if(x.decidedOn===r.meet_date)x.decidedOn=v});r.meet_date=v;await mnSaveNow(r);renderMinutes(r.id)}};
+  view.onclick=async e=>{const t=e.target;
+    if(t.id==='mnadd'){d.items.push({id:uid('mi'),text:'',who:'',due:'',status:'open',decision:'',raisedOn:r.meet_date});mnSave(r);renderMinutes(r.id);return}
+    if(t.dataset.mdel){d.items=d.items.filter(x=>x.id!==t.dataset.mdel);mnSave(r);renderMinutes(r.id);return}
+    if(t.id==='maadd'){d.attendees.push({id:uid('ma'),name:'',role:''});mnSave(r);renderMinutes(r.id);return}
+    if(t.dataset.madel){d.attendees=d.attendees.filter(x=>x.id!==t.dataset.madel);mnSave(r);renderMinutes(r.id);return}
+    if(t.id==='mncos'){const old=new Map((d.cos||[]).map(c=>[c.id,c.note]));d.cos=mnCOs(j.id).map(c=>({...c,note:old.get(c.id)||''}));d.cosAt=nowIso();mnSave(r);renderMinutes(r.id);return}
+    if(t.dataset.mundo){const x=I(t.dataset.mundo);if(x){x.status='open';x.decidedOn='';mnSave(r);renderMinutes(r.id)}return}
+    if(t.dataset.mdec){const x=I(t.dataset.mdec);if(!x)return;if(!(x.text||'').trim()){status('Type the item first');return}
+      modal(`<h2>Mark as decided</h2><p><b>${esc(x.text)}</b></p><div class="fld"><label for="mndecin">What was decided</label><textarea id="mndecin" rows="3" placeholder="e.g. Client chose the Benjamin Moore White Dove for trim">${esc(x.decision||'')}</textarea></div><p class="sub">It moves to Completed decisions, dated ${esc(mnDay(r.meet_date))}, and repeats at every meeting after.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="mndecok">Mark decided</button></div>`);
+      $('#mndecok').onclick=()=>{x.decision=$('#mndecin').value.trim();x.status='decided';x.decidedOn=r.meet_date;closeModal();mnSave(r);renderMinutes(r.id)};return}};
+}
+async function mnCreate(row){mnRows.set(row.id,row);status('Saving…');
+  const r=await sb.from('est_minutes').insert({id:row.id,job_id:row.job_id,meet_date:row.meet_date,data:clone(row.data),created_by:me,updated_at:nowIso()}).select('id');
+  if(r.error||!r.data||!r.data.length){mnRows.delete(row.id);status('');modal(`<h2>Couldn't start the meeting</h2><p>${esc(r.error&&r.error.message||'The database refused it.')}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
+  status('All changes saved');location.hash='#mn/'+row.id}
+function mnPrint(r){const w=window.open('','_blank');if(!w){status('Allow pop-ups to print');return}const la=r.data.laId&&laRows.get(r.data.laId);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Weekly meeting ${esc(String(r.data.meetNo||''))} · ${esc(r.data.project||'')}</title><style>${LA_CSS}${MN_CSS}body{font:12.5px/1.4 Arial,sans-serif;color:#1f2933;margin:18px}.mnpg{page-break-before:always}@page{margin:12mm}@page lapage{size:landscape}.mnpg{page:lapage}</style></head><body>
+   ${mnDoc(r)}
+   ${la?`<div class="mnpg"><div class="laprt"><img src="./tr-logo.png" alt="TR Design Build" height="36"><div><b>3 week look ahead</b><br><span>${esc(r.data.project||'')}</span></div></div>${laSheet(la,{})}</div>`:''}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
+const MN_CSS=`.mndoc{--mb:#3a6aa8;--mbd:#1f3d66;--mbl:#cbdcf1;--mbb:#eef3fa;color:#1f2933}.mndoc,.mndoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mntop{display:flex;align-items:center;gap:18px;padding:0 0 12px;margin:0 0 14px;border-bottom:3px solid var(--mb)}.mnlogo{height:44px;width:auto}.mntop h2{margin:0;font-size:20px;color:var(--mbd)}.mntop span{color:#6b7280;font-size:13px}
+.mnhd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}.mnhd>div{background:var(--mbb);border:1px solid var(--mbl);border-radius:8px;padding:6px 12px;line-height:1.3}.mnhd span,.mnatt span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mb);font-weight:600}.mnhd p{margin:2px 0 0;font-size:13.5px}
+.mnatt{margin:6px 0 16px;font-size:13px}.mnag{margin:0;padding:0;list-style:none}.mnag>li{margin:0;padding:14px 0;border-top:1px solid var(--mbl)}.mnag>li:last-child{border-bottom:1px solid var(--mbl)}.mnag h3{margin:0 0 8px;font-size:14.5px;color:var(--mbd)}.mnag p{margin:0;font-size:13.5px;line-height:1.5}.mnfin{font-size:14px;font-weight:400}
+.mntbl{border-collapse:collapse;width:100%;background:#fff}.mntbl th{color:var(--mb);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.mntbl th,.mntbl td{border-bottom:1px solid #eef1f5;padding:5px 6px;text-align:left;font-size:13px;vertical-align:top}.mntbl .r{text-align:right}
+.mnlist{margin:0;padding-left:20px}.mnlist li{margin:0 0 7px;font-size:13.5px;line-height:1.5}.mnlist li::marker{color:var(--mb)}.mnit{font-weight:400}
+.mndec{color:#374151;font-size:13px;margin:3px 0 0;padding-left:10px;border-left:3px solid var(--mb)}.mnok{background:var(--mbl);color:var(--mbd);font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;display:inline-block}.mnnote{background:var(--mbb);border-radius:8px;padding:9px 12px;font-size:13px;margin-top:8px}`;
+document.head.insertAdjacentHTML('beforeend','<style id="mncss"></style>');document.getElementById('mncss').textContent=MN_CSS;
 
 /* ---------- Production home (production.html) ---------- */
 const P_ICON={cost:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',co:'M7 7h11l-3-3M17 17H6l3 3',look:'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15',min:'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h6',log:'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4M8 13h5M8 17h8',pho:'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',sch:'M4 6h9M7 12h10M10 18h10M4 3v18',jc:'M4 20V10M10 20V4M16 20v-7M22 20H2'};
@@ -3165,7 +3298,7 @@ function renderProdHome(){
   if(listLoaded&&needPick())return renderPicker('home');portalSync(ui.ajob);
   const jid=ui.ajob,j=jobs.get(jid),mine=costJobs().sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||''))),n=costsReady?myNew().length:0;
   const jcos=jid?jobCOs(jid):[],drafts=jcos.filter(c=>c.data.status!=='Approved'),appr=jcos.filter(c=>c.data.status==='Approved'),openAll=mine.reduce((a,x)=>a+jobCOs(x.id).filter(c=>c.data.status!=='Approved').length,0);
-  const can=!!j&&canCostJob(j),soon=[['min','Weekly meeting minutes','Notes, decisions and action items from the weekly job meeting.'],['log','Daily job log','Who was on site, weather, work done and any problems, one entry per day.'],['pho','Progress photos','Photos from the field by job and date, ready to share with the client.'],['sch','Schedule','The job\'s phases and dates. Feeds the company forecast once the job is signed.']];
+  const can=!!j&&canCostJob(j),soon=[['log','Daily job log','Who was on site, weather, work done and any problems, one entry per day.'],['pho','Progress photos','Photos from the field by job and date, ready to share with the client.'],['sch','Schedule','The job\'s phases and dates. Feeds the company forecast once the job is signed.']];
   view.innerHTML=`<section class="band">${homeTabs('home')}
    <div class="phead"><div><h1>Production</h1><p class="sub">${esc(new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</p></div>
     <div class="pstats"><div><span>${supOnly()?'Your jobs':'Active jobs'}</span><b>${mine.length}</b><small>${supOnly()?'you supervise':'signed and in production'}</small></div><div><span>Entries to send</span><b>${n}</b><small>not in QuickBooks yet</small></div><div><span>Open change orders</span><b>${openAll}</b><small>not approved yet</small></div></div></div>
@@ -3178,6 +3311,7 @@ function renderProdHome(){
     <div class="ptiles">
      <a class="ptile" href="#cos"><div class="ptop"><span class="pico">${pIco('co')}</span><span class="ptag">Client</span></div><div class="pbody"><b>Change orders</b><span>Price extra work for the client, or move money between codes with an internal change order.</span><em>${drafts.length} draft${drafts.length===1?'':'s'} · ${appr.length} approved</em></div></a>
      <a class="ptile" href="#la"><div class="ptop"><span class="pico">${pIco('look')}</span><span class="ptag">Client</span></div><div class="pbody"><b>3 week look ahead</b><span>What's coming in the next three weeks: crews, subs, deliveries and inspections. Shared with the client on their portal.</span><em>Made fresh each week</em></div></a>
+     <a class="ptile" href="#mn"><div class="ptop"><span class="pico">${pIco('min')}</span><span class="ptag">Client</span></div><div class="pbody"><b>Weekly meeting minutes</b><span>Your meeting agenda: finish date, change orders, decisions, unfinished and new business, and the look ahead. Shared with the client.</span><em>A new set for every meeting</em></div></a>
      ${soon.map(([k,t,d])=>`<div class="ptile psoon" aria-disabled="true"><div class="ptop"><span class="pico">${pIco(k)}</span><span class="ptag">Coming next</span></div><div class="pbody"><b>${t}</b><span>${d}</span><em>Not built yet</em></div></div>`).join('')}
     </div></div>
     <aside class="pside"><div class="pcard"><h2 class="ph2">Needs attention</h2><div id="pAtt"><p class="sub">Checking…</p></div></div>
@@ -3218,6 +3352,7 @@ async function route(){
   if(hsh==='#wip'){renderWip();return}
   if(hsh==='#budget'){renderBudget();return}
   {const la=hsh.match(/^#la(?:\/([A-Za-z0-9-]+))?$/);if(la){renderLook(la[1]);return}}
+  {const mn=hsh.match(/^#mn(?:\/([A-Za-z0-9-]+))?$/);if(mn){renderMinutes(mn[1]);return}}
   if(hsh==='#bill'){renderBilling();return}
   {const mi=hsh.match(/^#inv-([A-Za-z0-9-]+)$/);if(mi){grid=null;if(listLoaded||invs.has(mi[1]))renderInvoice(mi[1]);else view.innerHTML='<section class="band"><p class="note">Loading invoice…</p></section>';return}}
   if(hsh==='#subs'||hsh==='#codes'){grid=null;cur=null;jobView=null;hsh==='#subs'?renderSubs():renderCodes();return}
