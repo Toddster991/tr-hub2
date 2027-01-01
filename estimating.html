@@ -341,6 +341,9 @@ body.prod #nav,body.prod .navtog{display:none!important}
 .ajdone{display:flex;flex-direction:column;gap:2px;margin-left:auto;margin-right:14px}.ajdone label{font-size:12px;color:var(--mut)}.ajdone input{min-height:40px}.ajdone small{font-size:12px;color:var(--mut)}
 .colog{max-height:92px;max-width:440px;display:block;margin-bottom:4px}
 .fld input.ck,.fld input[type=checkbox]{width:20px;height:20px}
+.st-Sent{background:#e4ecf7;color:#1f3d66}.cosend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}.cosend .sub{max-width:560px}
+.pcl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.pcl b{display:block;font-weight:600}.pcl small{font-size:12px;color:var(--mut)}
+.paddcl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.paddcl input{flex:1 1 140px;min-height:40px}#pPortal>a.btn{margin-top:8px;text-decoration:none;display:inline-flex}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -1483,7 +1486,7 @@ async function invPdf(id){
 
 function renderJobCostsHome(){
   cur=null;jobView=null;coView=null;grid=null;
-  if(listLoaded&&needPick())return renderPicker('jc');
+  if(listLoaded&&needPick())return renderPicker('jc');portalSync(ui.ajob);
   const j=jobs.get(ui.ajob);
   view.innerHTML=`<section class="band">${homeTabs('jc')}<div class="lhead"><div><h1>${PROD?'Estimated vs actual':'Job costs'}</h1><p class="sub">Estimated vs actual for this job: the budget for each cost code against what's been spent so far.</p></div></div>
    ${!costsReady?costSetupNote():j&&signedVer(j.id)?'<div id="jcbox"></div>':'<p class="note">This job doesn\'t have a signed contract yet, so there\'s no budget to compare against. Mark a version as Signed contract first.</p>'}</section>`;
@@ -1557,12 +1560,12 @@ function coApprovedReminder(id){const c=cos.get(id);if(!c||isInt(c)||!qboOn())re
     $('#caOut').innerHTML=m;e.target.hidden=true;const cl=$('#mbox [data-act="close"]');if(cl){cl.textContent='Done';cl.classList.add('pri')}if(coView===id)renderCO(id)})}
 function renderCO(id){
   cur=null;jobView=null;coView=id;const c=cos.get(id);if(c)setAJob(c.job_id);if(!c){view.innerHTML='<section class="band"><a href="#" class="back">← All clients</a><p class="note">That change order wasn\'t found.</p></section>';return}
-  const j=jobs.get(c.job_id)||{data:{}},k=contractOf(c.job_id),d=c.data,approved=d.status==='Approved',canJ=canEditJob(j),ed=canJ&&!approved,dis=ed?'':'disabled',INT=isInt(c);
+  const j=jobs.get(c.job_id)||{data:{}},k=contractOf(c.job_id),d=c.data,approved=d.status==='Approved',sentC=d.status==='Sent',canJ=canEditJob(j),ed=canJ&&!approved&&!sentC,dis=ed?'':'disabled',INT=isInt(c);portalSync(c.job_id);
   view.innerHTML=`<section class="band coed"><a href="#cos" class="back jback">← ${esc(j.data.name||'Job')} · change orders</a>
   <div class="ehead"><div><div class="vtitle"><span class="jn">${esc(clientOf(j))} · ${esc(j.data.name||'')} · ${esc(coLabel(c))}${INT?' <span class="pill">Internal</span>':''}</span><input class="title vl" data-c="title" value="${esc(d.title)}" ${dis} placeholder="${INT?'What went over?':'What\'s changing?'}" aria-label="Change order title"></div>
    <div class="fields">
     <div class="fld"><label for="cd">Date</label><input id="cd" type="date" data-c="date" value="${esc(d.date||'')}" ${dis}></div>
-    <div class="fld"><label>Status</label>${canJ?`<div class="seg" role="group" aria-label="Status">${['Draft','Approved'].map(st=>`<button type="button" data-cst="${st}" aria-pressed="${(d.status||'Draft')===st}">${st}</button>`).join('')}</div>`:`<div class="ro">${esc(d.status||'Draft')}</div>`}</div>
+    <div class="fld"><label>Status</label>${canJ?`<div class="seg" role="group" aria-label="Status">${['Draft','Approved'].map(st=>`<button type="button" data-cst="${st}" aria-pressed="${(d.status||'Draft')===st}">${st}</button>`).join('')}</div>${sentC?'<small class="sub">Sent to the client</small>':''}`:`<div class="ro">${esc(d.status||'Draft')}</div>`}</div>
     <div class="fld"><label>Signed contract</label><div class="ro">${k.sv?esc(k.sv.head.label||'')+' · '+money(k.base):'—'}</div></div>
     <div class="fld"><label for="cdays">Production schedule</label>${coDays(c)||ui.codays===id?`<div class="daysbox">${ed?'<button type="button" class="btn sm" data-dd="-1" aria-label="One day fewer">−</button>':''}<input id="cdays" class="cell r" inputmode="numeric" value="${coDays(c)}" ${dis} aria-label="Working days added"><span>${ed?'<button type="button" class="btn sm" data-dd="1" aria-label="One more day">+</button>':''} working days</span></div>`:ed?'<button type="button" class="btn sm" id="cdaysadd">+ Add days to the schedule</button>':'<div class="ro">No days added</div>'}</div>
     ${INT?`<div class="fld"><label>Markup</label><div class="ro">None (internal)</div></div>`:`<div class="fld"><label class="chk" style="margin-top:22px"><input type="checkbox" class="ck" id="cmk" ${d.markup!==false?'checked':''} ${dis}> Add markups</label></div>`}
@@ -1573,6 +1576,9 @@ function renderCO(id){
   </div>
   <div class="cosched" id="cosched"></div>
   ${INT?`<p class="note">Internal: the client never sees this and the client contract doesn't change. Put a minus amount on the code the money comes out of (usually 12010 Misc) and a plus amount on the code that needs it. The lines have to add up to $0. Once approved, the job's budget moves for job costs and estimated vs actual.</p>`:''}
+  ${!INT&&!approved&&!sentC&&canJ?`<div class="cosend"><button type="button" class="btn pri" id="cosendc">Send to the client for approval</button><span class="sub">The client reviews the scope and price in their TR Hub portal and approves it by typing their name. It locks while it's with them.</span></div>`:''}
+  ${sentC?`<div class="note">Sent to the client${d.sent&&d.sent.at?' on '+esc(new Date(d.sent.at).toLocaleDateString()):''} for approval in their portal, at <b>${money(+(d.sent&&d.sent.price)||0)}</b>. It's locked until they approve it. ${canJ?'<button type="button" class="linkb" id="cotake">Take it back to make changes</button> or mark it Approved yourself if they signed on paper.':''}</div>`:''}
+  ${approved&&d.clientSig?`<div class="note qbok">Approved by the client in their portal: <b>${esc(d.clientSig.name)}</b> (${esc(d.clientSig.email||'')}), ${esc(new Date(d.clientSig.at).toLocaleString())}.</div>`:''}
   ${approved?`<div class="note">Approved${d.approvedOn?' on '+esc(d.approvedOn):''}${d.approvedBy?' by '+esc(who(d.approvedBy)):''}. ${INT?'The budget has been moved and it':'It\'s part of the revised contract and'} can't be edited${canJ?'. Set it back to Draft to make changes.':'.'}</div>${qboCoBlock(c,coPrice(c,c.job_id))}`:''}
   ${d.markup!==false&&!INT?(()=>{const df=coDefaults(k.rules),mk=d.mk||{};return `<div class="comk"><div class="mkr"><label for="mkgc">General markups</label><input id="mkgc" class="cell r ${mk.gc!=null?'ovr':''}" data-mk="gc" inputmode="decimal" value="${esc(mk.gc!=null?fin(mk.gc):'')}" placeholder="${esc(fin(df.gc))}" ${dis}><span>%</span><b data-o="comkgc"></b>${mk.gc!=null&&ed?'<button class="linkb" data-cact="mkreset" data-k="gc">Use job rate</button>':`<span class="sub">job rate ${esc(fin(df.gc))}%</span>`}</div>
    <div class="mkr"><label for="mkohp">Overhead + profit</label><input id="mkohp" class="cell r ${mk.ohp!=null?'ovr':''}" data-mk="ohp" inputmode="decimal" value="${esc(mk.ohp!=null?fin(mk.ohp):'')}" placeholder="${esc(fin(df.ohp))}" ${dis}><span>%</span><b data-o="comkohp"></b>${mk.ohp!=null&&ed?'<button class="linkb" data-cact="mkreset" data-k="ohp">Use job rate</button>':`<span class="sub">job rate ${esc(fin(df.ohp))}% markup</span>`}</div></div>`})():''}
@@ -1613,14 +1619,20 @@ function renderCO(id){
       if(INT&&!noCode){const m=coAmts(c);if(!m.pos||Math.abs(m.net)>=0.005){modal(`<h2>Can't approve yet</h2><p>${!m.pos?'Add a plus amount on the cost code that needs the money and a minus amount on the code it comes out of (usually 12010 Misc).':`The lines have to add up to $0 so money is only moved, not added. Right now they're ${m.net>0?'+':'−'}${money(Math.abs(m.net))} off: +${money(m.pos)} added and −${money(Math.abs(m.neg))} taken.`}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}}
       else if(noCode||!a.base){modal(`<h2>Can't approve yet</h2><p>${noCode?`${noCode} line${noCode===1?' has':'s have'} an amount but no cost code. Pick the cost code that went over on each line.`:noAmt?'The lines have cost codes but no amounts. Enter how much each one went over.':'Add a line with a cost code and an amount first.'}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
       modal(INT?`<h2>Approve ${esc(coLabel(c))}?</h2><p>${money(coMoved(c))} moves between cost codes: ${(d.lines||[]).filter(l=>l.code&&+l.amt).map(l=>`${esc(l.code)} ${+l.amt>0?'+':'−'}${money(Math.abs(+l.amt))}`).join(', ')}. The client contract stays at ${money(k.revised)}. It locks once approved.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="apok">Approve</button></div>`:`<h2>Approve ${esc(coLabel(c))}?</h2><p>${money(a.total)} will be added to the contract, bringing it to ${money(k.revised+a.total)}. The change order locks once approved.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="apok">Approve</button></div>`);
-      $('#apok').addEventListener('click',async()=>{closeModal();clearTimeout(coSaveT);const ra=coAlloc(c,k.rules);Object.assign(d,{status:'Approved',approvedOn:today(),approvedBy:me,rates:{gc:ra.gcPct,ohp:ra.ohpPct}});const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');if(r.error||!r.data||!r.data.length){Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;renderCO(id);modal(`<h2>Couldn't approve</h2><p>The change order wasn't saved as approved. Check your connection and try again. If it keeps happening, your login may not be allowed to approve change orders on this job.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}status(`${coLabel(c)} approved`);renderCO(id);if(!INT)coApprovedReminder(id)})}
-    else{Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;clearTimeout(coSaveT);sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).then(()=>status('Back to draft'));renderCO(id)}}));
+      $('#apok').addEventListener('click',async()=>{closeModal();clearTimeout(coSaveT);const ra=coAlloc(c,k.rules);Object.assign(d,{status:'Approved',approvedOn:today(),approvedBy:me,rates:{gc:ra.gcPct,ohp:ra.ohpPct},price:r2(ra.total)});const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');if(r.error||!r.data||!r.data.length){Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;renderCO(id);modal(`<h2>Couldn't approve</h2><p>The change order wasn't saved as approved. Check your connection and try again. If it keeps happening, your login may not be allowed to approve change orders on this job.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}status(`${coLabel(c)} approved`);portalSync(c.job_id);renderCO(id);if(!INT)coApprovedReminder(id)})}
+    else{Object.assign(d,{status:'Draft',approvedOn:'',approvedBy:''});delete d.rates;delete d.sent;delete d.clientSig;delete d.price;clearTimeout(coSaveT);sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).then(()=>status('Back to draft'));renderCO(id)}}));
   $('#cofile')&&$('#cofile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';for(const f of files){if(f.size>20*1048576){status(`${f.name} is over the 20 MB limit`);continue}
     const path=`${c.job_id}/co/${id}/${uid('f')}-${f.name.replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'_').slice(-80)}`;status(`Uploading ${f.name}…`);
     const up=await sb.storage.from('est-files').upload(path,f,{contentType:f.type||undefined,upsert:false});if(up.error){status(`Could not upload ${f.name}`);continue}
     (d.files=d.files||[]).push({id:uid('f'),path:up.data&&up.data.path||path,name:f.name,size:f.size,at:Date.now(),by:me})}save();renderCO(id)});
   $('#codel')&&$('#codel').addEventListener('click',()=>{modal(`<h2>Delete ${esc(coLabel(c))}?</h2><p>This draft change order will be removed for everyone.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="cdok">Delete</button></div>`);
     $('#cdok').addEventListener('click',async()=>{closeModal();clearTimeout(coSaveT);const r=await sb.from('est_change_orders').delete().eq('id',id).select('id');if(r.error||!r.data.length)return status('Could not delete');cos.delete(id);ui.tab='co';location.hash=k.sv?'v-'+k.sv.id:'j-'+c.job_id})});
+  $('#cosendc')&&$('#cosendc').addEventListener('click',()=>{const a=coAlloc(c,k.rules);if(!a.base){modal('<h2>Nothing to send yet</h2><p>Add a line with a cost code and an amount first.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>');return}
+    modal(`<h2>Send ${esc(coLabel(c))} to the client?</h2><p>They'll see <b>${esc(d.title||'this change order')}</b> for <b>${money(a.total)}</b>${coDays(c)?`, adding ${coDays(c)} working day${coDays(c)===1?'':'s'}`:''}, in their TR Hub portal and can approve it there. It locks while it's with them.</p><p class="sub">Make sure the client has portal access (Production → Home → Client portal).</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="cosok">Send to the client</button></div>`);
+    $('#cosok').addEventListener('click',async()=>{closeModal();clearTimeout(coSaveT);const ra=coAlloc(c,k.rules);const prev=clone(d);Object.assign(d,{status:'Sent',sent:{price:r2(ra.total),rates:{gc:ra.gcPct,ohp:ra.ohpPct},at:nowIso(),by:me}});
+      const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');if(r.error||!r.data||!r.data.length){Object.keys(d).forEach(x=>delete d[x]);Object.assign(d,prev);renderCO(id);return status('Could not send it')}
+      status(`${coLabel(c)} sent to the client`);portalSync(c.job_id);renderCO(id)})});
+  $('#cotake')&&$('#cotake').addEventListener('click',async()=>{Object.assign(d,{status:'Draft'});delete d.sent;const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');status(r.error?'Could not take it back':'Back to draft; the client no longer sees it');portalSync(c.job_id);renderCO(id)});
   $('#copdf')&&$('#copdf').addEventListener('click',()=>coPdf(id,'client'));$('#copdfi').addEventListener('click',()=>coPdf(id,'internal'));
 }
 async function coPdf(id,type){const internal=type==='internal';
@@ -2819,12 +2831,44 @@ function renderTeam(){
       const r=await sb.from('est_members').insert({email,name,role}).select('email');if(r.error)return $('#taerr').textContent='Could not add them. Try again.';
       closeModal();await reloadMembers();renderTeam();status(`${name||email} added`)})});
 }
+/* ---------- client portal summary (est_portal) ----------
+   What a client may see about their job, written by the office's hub: the contract price, approved change orders
+   (client ones only), change orders sent to them to approve, and each allowance's budget against what's been spent.
+   Never costs, markups, subs or internal change orders. Invoices and payments come live from QuickBooks in the portal. */
+const portalLast=new Map(),portalT=new Map();
+function portalSync(jid){if(!jid||!me||inClaude)return;clearTimeout(portalT.get(jid));portalT.set(jid,setTimeout(()=>portalWrite(jid).catch(()=>{}),1500))}
+async function portalWrite(jid){const j=jobs.get(jid),k=contractOf(jid);if(!j||!k.sv)return;
+  const coOut=c=>({id:c.id,label:coLabel(c),title:c.data.title||'',desc:c.data.desc||'',days:coDays(c),
+    lines:(c.data.lines||[]).filter(l=>l.code&&+l.amt).map(l=>({name:LINE[l.code]?LINE[l.code].name:'',desc:l.desc||''}))});
+  const cl=jobCOs(jid).filter(c=>!isInt(c));
+  const cos=cl.filter(c=>c.data.status==='Approved').map(c=>({...coOut(c),price:r2(+c.data.price||coPrice(c,jid)),date:c.data.approvedOn||'',sig:c.data.clientSig?{name:c.data.clientSig.name,at:c.data.clientSig.at}:null}));
+  const pending=cl.filter(c=>c.data.status==='Sent'&&c.data.sent).map(c=>({...coOut(c),price:r2(+c.data.sent.price||0),sentOn:(c.data.sent.at||'').slice(0,10)}));
+  let allowances=[];try{const b=await budgetOf(jid);allowances=Object.keys(b.codes).filter(isAlwCode).sort().map(code=>{const L=costLeft(b,jid,code);return{code,name:LINE[code]?LINE[code].name:code,budget:r2(L.budget),spent:r2(L.used.tot)}}).filter(a=>a.budget||a.spent)}catch{}
+  const data={job:{name:j.data.name||'',client:clientOf(j),address:j.data.address||''},contract:{label:k.sv.head.label||'',price:r2(k.base)},cos,pending,allowances};
+  const key=JSON.stringify(data);if(portalLast.get(jid)===key)return;
+  const r=await sb.from('est_portal').upsert({job_id:jid,data:{...data,by:me},updated_at:nowIso()});if(!r.error)portalLast.set(jid,key)}
+/* client logins for a job (hub_access grp 'client'); only hub admins can add or remove them */
+async function portalPeople(jid){const box=$('#pPeople');if(!box)return;const j=jobs.get(jid),ids=[jid,j&&j.data.hubJob].filter(Boolean);
+  const r=await sb.from('hub_access').select('email,name,grp,active,job_ids').eq('grp','client');
+  if(r.error){box.innerHTML='<p class="sub">Only hub admins can manage client logins.</p>';$('#pAddCl')&&($('#pAddCl').hidden=true);return}
+  const on=(r.data||[]).filter(x=>(x.job_ids||[]).some(i=>ids.includes(i)));
+  box.innerHTML=on.map(x=>`<div class="pcl"><span><b>${esc(x.name||x.email)}</b><small>${esc(x.email)}${x.active?'':' · turned off'}</small></span><button type="button" class="linkb" data-pclrm="${esc(x.email)}">Remove</button></div>`).join('')||'<p class="sub">No client logins on this job yet.</p>';
+  box.querySelectorAll('[data-pclrm]').forEach(b=>b.addEventListener('click',async()=>{const x=on.find(y=>y.email===b.dataset.pclrm);const left=(x.job_ids||[]).filter(i=>!ids.includes(i));
+    const u=await sb.from('hub_access').update({job_ids:left,updated_at:nowIso()}).eq('email',x.email);$('#pclMsg').textContent=u.error?'Could not remove them.':`${x.name||x.email} can no longer see this job.`;portalPeople(jid)}));
+  const f=$('#pAddCl');if(f&&!f.dataset.bound){f.dataset.bound='1';f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#pclMsg'),email=$('#pclEmail').value.trim().toLowerCase(),name=$('#pclName').value.trim().replace(/\s+/g,' ');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='Enter the client\'s email.';return}
+    const ex=await sb.from('hub_access').select('email,grp,job_ids,name').eq('email',email).maybeSingle();
+    if(ex.data&&ex.data.grp!=='client'){msg.textContent=`${email} is already on TR Hub as ${ex.data.grp==='internal'?'a team member':'a subcontractor'}, so it can't be a client login.`;return}
+    const w=ex.data?await sb.from('hub_access').update({job_ids:[...new Set([...(ex.data.job_ids||[]),jid])],name:ex.data.name||name,active:true,updated_at:nowIso()}).eq('email',email)
+      :await sb.from('hub_access').insert({email,name,grp:'client',role:'Client',modules:{},job_scope:'assigned',is_admin:false,active:true,job_ids:[jid]});
+    if(w.error){msg.textContent='Could not add them: '+w.error.message;return}
+    msg.innerHTML=`Done. ${esc(name||email)} can sign in at <b>toddster991.github.io/tr-hub2</b> with this email; they'll get a sign-in code by email the first time.`;$('#pclEmail').value='';$('#pclName').value='';portalPeople(jid)})}}
 /* ---------- Production home (production.html) ---------- */
 const P_ICON={cost:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',co:'M7 7h11l-3-3M17 17H6l3 3',look:'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15',min:'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h6',log:'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4M8 13h5M8 17h8',pho:'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',sch:'M4 6h9M7 12h10M10 18h10M4 3v18',jc:'M4 20V10M10 20V4M16 20v-7M22 20H2'};
 const pIco=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P_ICON[k]}"/></svg>`;
 function renderProdHome(){
   cur=null;jobView=null;coView=null;grid=null;
-  if(listLoaded&&needPick())return renderPicker('home');
+  if(listLoaded&&needPick())return renderPicker('home');portalSync(ui.ajob);
   const jid=ui.ajob,j=jobs.get(jid),mine=costJobs().sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||''))),n=costsReady?myNew().length:0;
   const jcos=jid?jobCOs(jid):[],drafts=jcos.filter(c=>c.data.status!=='Approved'),appr=jcos.filter(c=>c.data.status==='Approved'),openAll=mine.reduce((a,x)=>a+jobCOs(x.id).filter(c=>c.data.status!=='Approved').length,0);
   const can=!!j&&canCostJob(j),soon=[['look','3 week look ahead','What\'s coming in the next three weeks: crews, subs, deliveries and inspections to line up.'],['min','Weekly meeting minutes','Notes, decisions and action items from the weekly job meeting.'],['log','Daily job log','Who was on site, weather, work done and any problems, one entry per day.'],['pho','Progress photos','Photos from the field by job and date, ready to share with the client.'],['sch','Schedule','The job\'s phases and dates. Feeds the company forecast once the job is signed.']];
@@ -2842,17 +2886,22 @@ function renderProdHome(){
      ${soon.map(([k,t,d])=>`<div class="ptile psoon" aria-disabled="true"><div class="ptop"><span class="pico">${pIco(k)}</span><span class="ptag">Coming next</span></div><div class="pbody"><b>${t}</b><span>${d}</span><em>Not built yet</em></div></div>`).join('')}
     </div></div>
     <aside class="pside"><div class="pcard"><h2 class="ph2">Needs attention</h2><div id="pAtt"><p class="sub">Checking…</p></div></div>
+     ${j&&isAdmin?`<div class="pcard" id="pPortal"><h2 class="ph2">Client portal</h2><p class="sub">Who can sign in and see this job's account summary.</p><div id="pPeople"><p class="sub">Loading…</p></div>
+      <form id="pAddCl" class="paddcl"><input id="pclName" placeholder="Client name" aria-label="Client name" autocomplete="off"><input id="pclEmail" type="email" placeholder="client@email.com" aria-label="Client email" autocomplete="off"><button class="btn sm pri">Give access</button></form><p class="sub" id="pclMsg"></p>
+      <a class="btn sm" href="./client.html?job=${esc(jid)}" target="_blank" rel="noopener">Preview what the client sees ↗</a></div>`:''}
      <div class="pcard"><h2 class="ph2">${supOnly()?'Your jobs':'Active jobs'}</h2><p class="sub">${supOnly()?'Jobs where you\'re the supervisor':'Signed contracts in production'}</p>
       ${mine.map(x=>`<button type="button" class="pjob${x.id===jid?' on':''}" data-pjob="${esc(x.id)}"><span><b>${esc(x.data.name||'Untitled job')}</b><small>${esc(clientOf(x))}${superOf(x)?' · '+esc(superOf(x)):''}</small></span>${x.id===jid?'<i>Working on</i>':''}</button>`).join('')||'<p class="sub">No signed jobs list you as the supervisor yet.</p>'}</div></aside></div>
    <p class="sub pfoot">${supOnly()?'You see the jobs you\'re assigned to.':'Supervisors see only the jobs they\'re assigned to; admins and the office see every active job.'} Everything here reads the same job record as Estimating.</p></section>`;
   view.querySelectorAll('[data-pcx]').forEach(b=>b.addEventListener('click',()=>costDialog(null,jid,b.dataset.pcx)));
   view.querySelectorAll('[data-pjob]').forEach(b=>b.addEventListener('click',()=>{setAJob(b.dataset.pjob);renderProdHome()}));
+  if($('#pPortal'))portalPeople(jid);
   (async()=>{let over=[];if(j&&costsReady){try{const b=await budgetOf(jid);over=Object.keys(b.codes).filter(c=>!isAlwCode(c)&&costLeft(b,jid,c).left<-0.004)}catch{}}
     if(ui.ajob!==jid||!$('#pOver'))return;
     $('#pOver').innerHTML=j?`Codes over budget: <b class="${over.length?'cst-over':''}">${over.length}</b>${over.length?` <span class="sub">(${over.map(esc).join(', ')})</span>`:''}`:'';
     const att=[];if(n)att.push([`${n} entr${n===1?'y':'ies'} saved but not sent to QuickBooks`,'Enter costs: Send unsent','#3a6aa8']);
     if(over.length)att.push([`${over.length} cost code${over.length===1?'':'s'} over budget on ${esc(j.data.name||'this job')}`,'Estimated vs actual','#b3261e']);
-    if(drafts.length)att.push([`${drafts.length} change order${drafts.length===1?'':'s'} not approved yet`,'Change orders','#c77700']);
+    if(drafts.length)att.push([`${drafts.length} change order${drafts.length===1?'':'s'} not approved yet${drafts.some(c=>c.data.status==='Sent')?` (${drafts.filter(c=>c.data.status==='Sent').length} with the client)`:''}`,'Change orders','#c77700']);
+    const byCl=appr.filter(c=>c.data.clientSig&&qboOn()&&!qboLink('co',c.id));if(byCl.length)att.push([`${byCl.length} change order${byCl.length===1?'':'s'} approved by the client, not in QuickBooks yet`,'Change orders','#1d6b3a']);
     const unpaid=[...costs.values()].filter(c=>c.job_id===jid&&c.data.type==='invoice').filter(c=>{const q=qboOn()&&qboLink('cost',c.id);return q&&q.info&&!q.info.paid}).length;
     if(unpaid)att.push([`${unpaid} sub bill${unpaid===1?'':'s'} not paid yet in QuickBooks`,'Enter job costs','#5b6670']);
     $('#pAtt').innerHTML=att.map(([w,where,c])=>`<div class="patt"><span style="background:${c}"></span><div><b>${w}</b><small>${where}</small></div></div>`).join('')||'<p class="sub">Nothing right now.</p>'})()}

@@ -75,7 +75,8 @@ div.tile{opacity:.78}
     const hour = new Date().getHours(), greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     const today = new Date().toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
 
-    // subcontractors and clients: their portal isn't built yet
+    // clients: straight to their account summary. subcontractors: their portal isn't built yet
+    if(me.grp==='client'){ location.replace('client.html'); return; }
     if(me.grp!=='internal'){
       const who = me.grp==='sub' ? 'subcontractor' : 'client';
       app.innerHTML = `<p class="muted" style="margin:0">${esc(today)}</p><h1 class="cond" style="margin:4px 0 16px;font-size:44px">${greet}${first?', '+esc(first):''}</h1>
