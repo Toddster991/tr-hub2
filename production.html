@@ -338,6 +338,10 @@ body.prod #nav,body.prod .navtog{display:none!important}
 .patt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.patt>span{width:10px;height:10px;border-radius:3px;margin-top:5px;flex:none}.patt b{display:block;font-weight:500;font-size:15px}.patt small{font-size:13px;color:var(--mut)}
 .pjob{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}.pjob b{display:block;font-weight:600}.pjob small{font-size:12px;color:var(--mut)}.pjob i{font-style:normal;font-size:12px;font-weight:600;color:#2c5a94;background:#e4ecf7;border-radius:999px;padding:2px 8px;white-space:nowrap}.pjob.on{background:#f4f8fd}.pjob:hover{background:#f4f8fd}
 .pfoot{margin-top:22px}
+.daysbox{display:flex;align-items:center;gap:6px}.daysbox input{width:64px}.daysbox span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.ajdone{display:flex;flex-direction:column;gap:2px;margin-left:auto;margin-right:14px}.ajdone label{font-size:12px;color:var(--mut)}.ajdone input{min-height:40px}.ajdone small{font-size:12px;color:var(--mut)}
+.colog{max-height:46px;max-width:220px;display:block;margin-bottom:4px}
+.fld input.ck,.fld input[type=checkbox]{width:20px;height:20px}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -1461,7 +1465,7 @@ async function invPdf(id){
   try{await loadPdf()}catch{say('Could not load the PDF tool.');return}
   const j=jobs.get(i.job_id)||{data:{}},d=i.data,c=d.status==='Issued'?{amt:+d.amt||0,retToDate:+d.retToDate||0,cos:d.cos||[],total:+d.total||0,gross:r2(contractOf(i.job_id).base*(+d.pct||0)/100),st:billState(i.job_id,i.id)}:invCalc(i);
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63);
+  await pdfBrand(doc,M);
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`Invoice ${invLabel(i)}`,W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`Date ${d.date||''}${d.due?'   ·   Due '+d.due:''}`,W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
   [['Bill to',clientOf(j)],['Project',j.data.name||''],['Address',j.data.address||'—']].forEach(([a,v],k)=>{const x=M+k*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105)});
@@ -1548,18 +1552,20 @@ const codeOptions=sel=>`<option value="">Choose cost code…</option>${GROUPS.fi
 function renderCO(id){
   cur=null;jobView=null;coView=id;const c=cos.get(id);if(c)setAJob(c.job_id);if(!c){view.innerHTML='<section class="band"><a href="#" class="back">← All clients</a><p class="note">That change order wasn\'t found.</p></section>';return}
   const j=jobs.get(c.job_id)||{data:{}},k=contractOf(c.job_id),d=c.data,approved=d.status==='Approved',canJ=canEditJob(j),ed=canJ&&!approved,dis=ed?'':'disabled',INT=isInt(c);
-  view.innerHTML=`<section class="band coed"><a href="#v-${esc((k.sv&&k.sv.id)||d.signedVersion||'')}" class="back jback" data-gotab="co">← ${esc(j.data.name||'Estimate')} ${esc(k.sv?k.sv.head.label||'':'')} · change orders</a>
+  view.innerHTML=`<section class="band coed"><a href="#cos" class="back jback">← ${esc(j.data.name||'Job')} · change orders</a>
   <div class="ehead"><div><div class="vtitle"><span class="jn">${esc(clientOf(j))} · ${esc(j.data.name||'')} · ${esc(coLabel(c))}${INT?' <span class="pill">Internal</span>':''}</span><input class="title vl" data-c="title" value="${esc(d.title)}" ${dis} placeholder="${INT?'What went over?':'What\'s changing?'}" aria-label="Change order title"></div>
    <div class="fields">
     <div class="fld"><label for="cd">Date</label><input id="cd" type="date" data-c="date" value="${esc(d.date||'')}" ${dis}></div>
     <div class="fld"><label>Status</label>${canJ?`<div class="seg" role="group" aria-label="Status">${['Draft','Approved'].map(st=>`<button type="button" data-cst="${st}" aria-pressed="${(d.status||'Draft')===st}">${st}</button>`).join('')}</div>`:`<div class="ro">${esc(d.status||'Draft')}</div>`}</div>
     <div class="fld"><label>Signed contract</label><div class="ro">${k.sv?esc(k.sv.head.label||'')+' · '+money(k.base):'—'}</div></div>
+    <div class="fld"><label for="cdays">Production schedule</label>${coDays(c)||ui.codays===id?`<div class="daysbox">${ed?'<button type="button" class="btn sm" data-dd="-1" aria-label="One day fewer">−</button>':''}<input id="cdays" class="cell r" inputmode="numeric" value="${coDays(c)}" ${dis} aria-label="Working days added"><span>${ed?'<button type="button" class="btn sm" data-dd="1" aria-label="One more day">+</button>':''} working days</span></div>`:ed?'<button type="button" class="btn sm" id="cdaysadd">+ Add days to the schedule</button>':'<div class="ro">No days added</div>'}</div>
     ${INT?`<div class="fld"><label>Markup</label><div class="ro">None (internal)</div></div>`:`<div class="fld"><label class="chk" style="margin-top:22px"><input type="checkbox" class="ck" id="cmk" ${d.markup!==false?'checked':''} ${dis}> Add markups</label></div>`}
    </div>
    <div class="fld" style="margin-top:10px"><label for="cdesc">${INT?'Reason (internal only)':'Description for the client'}</label><textarea id="cdesc" class="ta" rows="3" data-c="desc" ${dis}>${esc(d.desc||'')}</textarea></div></div>
    ${INT?`<div class="sum"><div class="big"><span>Budget moved</span><b data-o="cotot"></b></div><div><span>Added to codes (+)</span><b data-o="copos"></b></div><div><span>Taken from codes (−)</span><b data-o="coneg"></b></div><div><span>Net (must be $0)</span><b data-o="conet"></b></div><div><span>Client contract</span><b>${money(k.revised)}</b></div></div>`
-   :`<div class="sum"><div class="big"><span>This change order</span><b data-o="cotot"></b></div><div><span>Cost</span><b data-o="cocost"></b></div><div><span>General markups</span><b data-o="cogc"></b></div><div><span>Overhead + profit</span><b data-o="coohp"></b></div><div><span>Contract after this CO</span><b data-o="conew"></b></div></div>`}
+   :`<div class="sum"><div class="big"><span>This change order</span><b data-o="cotot"></b></div><div><span>Cost</span><b data-o="cocost"></b></div><div><span>General markups</span><b data-o="cogc"></b></div><div><span>Overhead + profit</span><b data-o="coohp"></b></div><div><span>Contract before this CO</span><b data-o="coprior"></b></div><div><span>Contract after this CO</span><b data-o="conew"></b></div></div>`}
   </div>
+  <div class="cosched" id="cosched"></div>
   ${INT?`<p class="note">Internal: the client never sees this and the client contract doesn't change. Put a minus amount on the code the money comes out of (usually 12010 Misc) and a plus amount on the code that needs it. The lines have to add up to $0. Once approved, the job's budget moves for job costs and estimated vs actual.</p>`:''}
   ${approved?`<div class="note">Approved${d.approvedOn?' on '+esc(d.approvedOn):''}${d.approvedBy?' by '+esc(who(d.approvedBy)):''}. ${INT?'The budget has been moved and it':'It\'s part of the revised contract and'} can't be edited${canJ?'. Set it back to Draft to make changes.':'.'}</div>${qboCoBlock(c,coPrice(c,c.job_id))}`:''}
   ${d.markup!==false&&!INT?(()=>{const df=coDefaults(k.rules),mk=d.mk||{};return `<div class="comk"><div class="mkr"><label for="mkgc">General markups</label><input id="mkgc" class="cell r ${mk.gc!=null?'ovr':''}" data-mk="gc" inputmode="decimal" value="${esc(mk.gc!=null?fin(mk.gc):'')}" placeholder="${esc(fin(df.gc))}" ${dis}><span>%</span><b data-o="comkgc"></b>${mk.gc!=null&&ed?'<button class="linkb" data-cact="mkreset" data-k="gc">Use job rate</button>':`<span class="sub">job rate ${esc(fin(df.gc))}%</span>`}</div>
@@ -1574,8 +1580,15 @@ function renderCO(id){
   <div class="tools">${ed?`<label class="btn sm up">Upload backup<input type="file" hidden id="cofile" multiple accept=".pdf,image/*,.csv,.txt"></label>`:''}${INT?'':'<button class="btn sm" id="copdf">Client PDF</button>'}<button class="btn sm" id="copdfi">Internal PDF</button>${ed?'<button class="btn sm danger" id="codel" style="margin-left:auto">Delete change order</button>':''}<span class="sub" id="comsg"></span></div>
   </section>`;
   const tot=()=>{const a=coAlloc(c,k.rules),o=(s,v)=>{const el=view.querySelector(`[data-o="${s}"]`);if(el)el.textContent=v};
-    o('cotot',money(a.total));o('cocost',money(a.base));o('cogc',money(a.gc));o('coohp',money(a.ohp));o('comkgc',money(a.gc));o('comkohp',money(a.ohp));o('conew',money(k.revised+(approved?0:a.total)))};
+    o('cotot',money(a.total));o('cocost',money(a.base));o('cogc',money(a.gc));o('coohp',money(a.ohp));o('comkgc',money(a.gc));o('comkohp',money(a.ohp));o('coprior',money(k.revised-(approved?a.total:0)));o('conew',money(k.revised+(approved?0:a.total)))};
   tot();
+  const sched=()=>{const el=$('#cosched');if(!el)return;const n=coDays(c);
+    el.innerHTML=n?`<p class="note"><b>Production schedule:</b> this change ${n>0?'adds':'takes off'} <b>${Math.abs(n)} working day${Math.abs(n)===1?'':'s'}</b>.</p>`:''};
+  sched();
+  const setDays=v=>{if(!ed)return;v=Math.max(-365,Math.min(365,Math.round(v)||0));d.days=v;const i=$('#cdays');if(i&&document.activeElement!==i)i.value=v;sched();save()};
+  $('#cdaysadd')&&$('#cdaysadd').addEventListener('click',()=>{ui.codays=id;d.days=1;save();renderCO(id);const i=$('#cdays');i&&i.focus()});
+  view.querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',()=>{setDays(coDays(c)+(+b.dataset.dd));$('#cdays').value=coDays(c)}));
+  $('#cdays')&&$('#cdays').addEventListener('input',e=>setDays(num(e.target.value)));
   const itot=()=>{if(!INT)return;const m=coAmts(c),o=(k2,v)=>{const el=view.querySelector(`[data-o="${k2}"]`);if(el)el.textContent=v};o('cotot',money(m.pos));o('copos',money(m.pos));o('coneg',money(m.neg));o('conet',money(m.net));const el=view.querySelector('[data-o="conet"]');if(el)el.classList.toggle('ovn',Math.abs(m.net)>=0.005)};itot();
   const save=()=>{status('Unsaved changes…');clearTimeout(coSaveT);coSaveT=setTimeout(async()=>{c.data.updatedBy=me;const r=await sb.from('est_change_orders').update({data:clone(c.data),updated_at:nowIso()}).eq('id',id).select('id,updated_at');if(r.error||!r.data.length)return status('Could not save the change order');c.updated_at=r.data[0].updated_at;status('All changes saved')},600)};
   $('#qbCo')&&$('#qbCo').addEventListener('click',async e=>{const m=await qboSend('push-co',{co_id:id,price:coPrice(c,c.job_id)},e.target);if(m&&coView===id){renderCO(id);$('#qbOut').innerHTML=m}});
@@ -1612,7 +1625,7 @@ async function coPdf(id,type){const internal=type==='internal';
   const priced=lines.map((l,i)=>{const p=i===lines.length-1?left:r2((+l.amt)*f);left=r2(left-p);return[l.code,LINE[l.code]?LINE[l.code].name:'',l.desc||'',money(p)]});
   const prior=r2(k.revised-(d.status==='Approved'?a.total:0));
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),M=40;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63);
+  await pdfBrand(doc,M);
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(isInt(c)?`Internal change order ${coLabel(c)}`:`${internal?'Internal · ':''}Change Order ${coLabel(c)}`,W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(d.date||repDate(),W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
   const info=[['Client',j.data.client||'—'],['Job',j.data.name||'—'],['Address',j.data.address||'—']];
@@ -1628,9 +1641,11 @@ async function coPdf(id,type){const internal=type==='internal';
   y=doc.lastAutoTable.finalY+18;
   const brk=internal?[['Cost',money(a.base)],[`General markups (${fin(a.gcPct||0)}%${d.mk&&d.mk.gc!=null?', overridden':''})`,money(a.gc)],[`Overhead + profit (${fin(a.ohpPct||0)}%${d.mk&&d.mk.ohp!=null?', overridden':''})`,money(a.ohp)]]:[];
   if(d.markup===false&&internal)brk.splice(1,2,['Markups','Not applied']);
-  const tots=isInt(c)?[['Budget moved',money(coMoved(c))],['Net of all lines',money(coAmts(c).net)],['Client contract (unchanged)',money(k.revised)]]:[...brk,['Contract before this change',money(prior)],['This change order',money(a.total)],['Contract after this change',money(prior+a.total)]];
+  const tots=isInt(c)?[['Budget moved',money(coMoved(c))],['Net of all lines',money(coAmts(c).net)],['Client contract (unchanged)',money(k.revised)]]:[...brk,['This change order',money(a.total)],['Contract before this change',money(prior)],['Contract after this change',money(prior+a.total)]];
   if(y+tots.length*18+80>doc.internal.pageSize.getHeight()){doc.addPage();y=60}
   tots.forEach(([x,v],i)=>{const g=i===tots.length-1;if(internal&&!isInt(c)&&i===brk.length){doc.setDrawColor(200);doc.line(W-M-260,y-11,W-M,y-11);doc.setDrawColor(20);y+=6}doc.setFont('helvetica',g?'bold':'normal');doc.setFontSize(g?12:10);if(g){doc.line(W-M-260,y-11,W-M,y-11);y+=4}doc.text(x,W-M-260,y);doc.text(v,W-M,y,{align:'right'});y+=18});
+  if(coDays(c)){const n=coDays(c);y+=6;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(20);doc.text('Production schedule',M,y);doc.setFont('helvetica','normal');y+=14;
+    doc.text(`This change ${n>0?'adds':'takes off'} ${Math.abs(n)} working day${Math.abs(n)===1?'':'s'} to the production schedule.`,M,y);y+=10}
   if(!internal){y+=40;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60);
   [['Client approval',M],['TR Design Build',W/2+10]].forEach(([x,xx])=>{doc.line(xx,y,xx+220,y);doc.text(x+'   Date',xx,y+12)})}
   const fname=`${(j.data.name||'Job').replace(/[^\w\- ]+/g,'').trim()} ${coLabel(c)}${internal&&!isInt(c)?' (internal)':''}.pdf`;
@@ -1793,6 +1808,21 @@ function bindAuto(){
 }
 /* ---------- reports ---------- */
 const CO={name:'TR Design Build',addr:'134 Old Ridgefield Rd  •  Wilton, CT 06897-3048  •  203-664-1303'};
+/* TR logo: tr-logo.png next to this page in the tr-hub2 repo. Missing (or in Claude's preview) → the name in type, as before. */
+const LOGO_URL='tr-logo.png';let logoImg;   // undefined = not tried, null = none
+async function loadLogo(){if(logoImg!==undefined)return logoImg;try{const r=await fetch(LOGO_URL,{cache:'force-cache'});if(!r.ok||!/^image\//.test(r.headers.get('content-type')||''))throw 0;const b=await r.blob();
+  const url=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(b)});
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});logoImg={url,w:im.naturalWidth,h:im.naturalHeight,fmt:/png/i.test(b.type)?'PNG':'JPEG'}}catch{logoImg=null}return logoImg}
+/* letterhead on every PDF: the logo (up to 190×40 pt) or the name, then the address under it */
+async function pdfBrand(doc,M){const L=await loadLogo();doc.setTextColor(20);
+  if(L){const h=Math.min(34,190*L.h/L.w),w=h*L.w/L.h;doc.addImage(L.url,L.fmt,M,18,w,h);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,66);return}
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63)}
+/* schedule: change orders add WORKING days (Mon–Fri) to the job's completion date (Todd's rule) */
+const addWorkDays=(iso,n)=>{if(!iso)return '';const d=new Date(iso+'T12:00:00');let k=Math.abs(n|0);const st=n<0?-1:1;while(k>0){d.setDate(d.getDate()+st);const w=d.getDay();if(w!==0&&w!==6)k--}return d.toISOString().slice(0,10)};
+const niceDate=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}):'';
+const coDays=c=>Math.round(+((c&&c.data&&c.data.days)||0));
+/* completion for a job: the date typed on the job, plus the days of every approved change order (except `skip`) */
+function jobDone(jid,skip){const j=jobs.get(jid),base=j&&j.data.completion||'';const days=jobCOs(jid).filter(c=>c.data.status==='Approved'&&c.id!==skip).reduce((a,c)=>a+coDays(c),0);return {base,days,date:base?addWorkDays(base,days):''}}
 const repBury=()=>(cur.body.rep&&Array.isArray(cur.body.rep.bury))?cur.body.rep.bury:['12010'];
 const srcText=k=>srcOf(k)[0];
 const repCO=()=>!!(cur&&cur.k&&ui.rco!==false);
@@ -1859,7 +1889,7 @@ function renderRep(){
    <div class="rrow"><span class="rl">Allowances</span><label class="chk"><input type="checkbox" class="ck" id="ralw" ${ralw()?'checked':''}> Include allowance details (lines with a quantity)</label></div>
    <div class="rrow"><button class="btn pri" id="rpdf">Download PDF</button><span class="sub" id="rmsg"></span></div>
   </div>
-  <article class="paper"><header><div><b class="co">${CO.name}</b><div class="sub">${esc(CO.addr)}</div></div><div class="rt">${m.K&&m.K.approved?(client?'Revised contract':'Internal · revised contract'):(client?'Estimate':'Internal estimate')}<span>${esc(repDate())}</span></div></header>
+  <article class="paper"><header><div><img class="colog" src="${LOGO_URL}" alt="${CO.name}" onerror="this.outerHTML='<b class=co>TR Design Build</b>'"><div class="sub">${esc(CO.addr)}</div></div><div class="rt">${m.K&&m.K.approved?(client?'Revised contract':'Internal · revised contract'):(client?'Estimate':'Internal estimate')}<span>${esc(repDate())}</span></div></header>
    <div class="pjob"><div><span>Job</span>${esc(h.name||'Untitled')}</div><div><span>Client</span>${esc(h.client||'—')}</div><div><span>Address</span>${esc(h.address||'—')}</div>${client?'':`<div><span>Version</span>${esc(h.label||'—')}</div><div><span>Estimator</span>${esc(who(h.ownerId))}</div><div><span>Status</span>${esc(h.status||'Draft')}</div>`}</div>
    <div class="scroll"><table class="ptbl"><thead><tr>${hd.map((x,i)=>`<th class="${i===hd.length-1?'r':''}">${x}</th>`).join('')}</tr></thead><tbody>
    ${rows.map(r=>r.k==='g'?`<tr class="pg"><td>${esc(r.c[0])}</td><td colspan="${hd.length-1}">${esc(r.c[1])}</td></tr>`:`<tr class="p${r.k}${r.ov?' pov':''}">${r.c.map((c,i)=>`<td class="${i===r.c.length-1?'r num':''}">${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${hd.length}" class="empty">No lines have amounts yet.</td></tr>`}
@@ -1893,8 +1923,7 @@ async function makePdf(){
   try{await loadPdf()}catch{say('Could not load the PDF tool. Check your connection and try again.');return}
   const t=ui.rtype,client=t==='client',m=reportModel(t),rows=reportRows(m,t),h=rh();
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),M=40;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63);
+  await pdfBrand(doc,M);
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(m.K&&m.K.approved?(client?'Revised contract':'Internal · revised contract'):(client?'Estimate':'Internal estimate'),W-M,48,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
@@ -2349,7 +2378,7 @@ function renderCosts(){
   if(!costsReady){view.innerHTML=`<section class="band">${homeTabs('cost')}<h1>Enter costs</h1>${costSetupNote()}</section>`;return}
   const js=costJobs().filter(j=>j.id===ui.ajob);if(ui.cjob&&!jobs.has(ui.cjob))ui.cjob='';if(!['new','rep','all'].includes(ui.cstat))ui.cstat='new';
   const jobOpts=[...new Set([...js.map(j=>j.id),...[...costs.values()].map(c=>c.job_id)])].map(id=>jobs.get(id)).filter(j=>j&&(canCostJob(j)||jobCosts(j.id).some(c=>c.created_by===me))).sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||'')));
-  view.innerHTML=`<section class="band">${homeTabs('cost')}<div class="lhead"><div><h1>Enter costs</h1><p class="sub">Receipts and subcontractor invoices, charged to a job's cost code. ${qboOn()?'At the end of the week, send your new entries to QuickBooks.':'At the end of the week, put your new entries on a weekly report for the bookkeeper.'}</p></div><div class="topbtns">${js.length?'<button class="btn pri" data-cxadd="receipt">+ Receipt</button><button class="btn pri" data-cxadd="invoice">+ Sub invoice</button>':''}<button class="btn" id="cxrepbtn">${qboOn()?'Send to QuickBooks':'Weekly report'}</button></div></div>
+  view.innerHTML=`<section class="band">${homeTabs('cost')}<div class="lhead"><div><h1>Enter costs</h1><p class="sub">Receipts and subcontractor invoices, charged to a job's cost code. ${qboOn()?'Each one goes to QuickBooks when you use Save and send.':'At the end of the week, put your new entries on a weekly report for the bookkeeper.'}</p></div><div class="topbtns">${js.length?'<button class="btn pri" data-cxadd="receipt">+ Receipt</button><button class="btn pri" data-cxadd="invoice">+ Sub invoice</button>':''}<button class="btn" id="cxrepbtn">${qboOn()?'Send to QuickBooks':'Weekly report'}</button></div></div>
   ${!js.length?`<p class="note">${!signedVer(ui.ajob)?'This job doesn\'t have a signed contract yet, so costs can\'t be charged to it. Mark a version as Signed contract first.':'You can\'t charge costs to this job.'}</p>`:''}
   <div class="tools"><div class="seg" role="group" aria-label="Show">${[['new','New'],['rep',qboOn()?'Sent':'Previous reports'],['all','All']].map(([v,l])=>`<button type="button" data-cstat="${v}" aria-pressed="${ui.cstat===v}">${l}${v==='new'?' <i class="cnt" id="cxnewn"></i>':''}</button>`).join('')}</div>
    <span id="cxfilt" class="tools" style="margin:0"><select id="cxj" aria-label="Job" hidden><option value="">All jobs</option>${jobOpts.map(j=>`<option value="${esc(j.id)}" ${ui.cjob===j.id?'selected':''}>${esc(clientOf(j))} · ${esc(j.data.name||'')}</option>`).join('')}</select>
@@ -2374,7 +2403,7 @@ function renderCosts(){
 }
 function renderCostRows(){
   const tb=$('#cxrows');if(!tb)return;const st=ui.cstat||'new',n=myNew().length;
-  const nb=$('#cxrepbtn');if(nb){const L=qboOn()?'Send to QuickBooks':'Weekly report';nb.textContent=n?`${L} (${n} new)`:L;nb.classList.toggle('pri',!!n)}
+  const nb=$('#cxrepbtn');if(nb){if(qboOn()){nb.hidden=!n;nb.textContent=`Send ${n} unsent to QuickBooks`;nb.classList.add('pri')}else{nb.textContent=n?`Weekly report (${n} new)`:'Weekly report';nb.classList.toggle('pri',!!n)}}
   const nn=$('#cxnewn');if(nn){const k=[...costs.values()].filter(c=>isNewCost(c)&&jobs.has(c.job_id)&&(canCostJob(jobs.get(c.job_id))||c.created_by===me)).length;nn.textContent=k?String(k):''}
   $('#cxfilt').hidden=st==='rep';
   if(st==='rep'){const list=[...reports.values()].filter(seeReport).sort((a,b)=>(b.data.date||'').localeCompare(a.data.date||'')||(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
@@ -2477,7 +2506,7 @@ async function reportPdf(id){
   try{await loadPdf()}catch{say('Could not load the PDF tool. Check your connection and try again.');return}
   const d=r.data,items=(d.items||[]).slice().sort((a,b)=>byName(a.client+' '+a.job,b.client+' '+b.job)||(a.date||'').localeCompare(b.date||''));
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63);
+  await pdfBrand(doc,M);
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(`Weekly cost report #${d.num}`,W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(d.date||'',W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
   const ds=items.map(x=>x.date).filter(Boolean).sort();
@@ -2565,7 +2594,7 @@ async function evaPdf(jid){
   const say=t=>{const e=$('#ctmsg');if(e)e.textContent=t};const j=jobs.get(jid)||{data:{}};say('Building PDF…');
   let b;try{await loadPdf();b=await budgetOf(jid)}catch{say('Could not build the PDF. Check your connection and try again.');return}
   const m=evaModel(jid,b),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter',orientation:'landscape'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63);
+  await pdfBrand(doc,M);
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Estimated vs actual',W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(repDate(),W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
   [['Job',j.data.name||'—'],['Client',clientOf(j)],['Budget',`${b.sv.head.label||''} signed contract + approved COs, cost before markups`]].forEach(([a,v],i)=>{const x=M+i*((W-2*M)/3);doc.setTextColor(110);doc.setFontSize(8);doc.text(a.toUpperCase(),x,92);doc.setTextColor(20);doc.setFontSize(10);doc.text(doc.splitTextToSize(String(v),(W-2*M)/3-10),x,105)});
@@ -2680,7 +2709,7 @@ async function licPdf(){
     js.forEach(j=>{body.push([{content:`${j.client} · ${j.name}  ${j.label}${j.signed?' · Signed contract':''}`,colSpan:5,styles:{fontStyle:'bold',fillColor:[238,241,245]}}]);j.list.forEach(x=>body.push(row(x)))})}
   else body=licRowsByDate().map(row);
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),M=40;
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(CO.name,M,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(CO.addr,M,63);
+  await pdfBrand(doc,M);
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Subcontractor licenses',W-M,48,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`${byJob?'By job':'By expiration date'} · ${repDate()}`,W-M,63,{align:'right'});
   doc.setDrawColor(20);doc.setLineWidth(1);doc.line(M,74,W-M,74);
   doc.autoTable({startY:88,head:[['Company','Trade','License #','Expires','Status']],body:body.length?body:[[{content:'No subcontractors to show.',colSpan:5}]],margin:{left:M,right:M,bottom:50},theme:'plain',styles:{fontSize:9,cellPadding:4,lineColor:[226,230,235],lineWidth:{bottom:.5}},headStyles:{fontStyle:'bold',textColor:[90,98,112],fontSize:8,lineWidth:{bottom:1},lineColor:[20,23,28]},columnStyles:{0:{cellWidth:160},3:{cellWidth:80},4:{cellWidth:110}}});
@@ -2798,8 +2827,8 @@ function renderProdHome(){
    <div class="pwrap"><div class="pmain">
     <h2 class="ph2">What do you need to do?</h2>
     <div class="pfeat"><div class="pfl"><span class="pico big">${pIco('cost').replace('width="24" height="24"','width="28" height="28"')}</span><div><b>Enter job costs</b><small>Sub invoices and materials</small></div></div>
-     <div class="pfr"><p class="sub">Snap the receipt or invoice, pick the cost code, and send it to QuickBooks.</p>
-      <div class="pbtns">${can?`<button class="btn pri" data-pcx="receipt">+ Receipt</button><button class="btn pri" data-pcx="invoice">+ Sub invoice</button><button class="btn" data-psend>${qboOn()?'Send to QuickBooks':'Weekly report'}${n?` (${n} new)`:''}</button>`:'<span class="sub">You can enter costs on jobs where you\'re the supervisor.</span>'}<a class="btn" href="#jc">${pIco('jc').replace('stroke="#fff"','stroke="currentColor"').replace('width="24" height="24"','width="18" height="18"')} Estimated vs actual</a></div>
+     <div class="pfr"><p class="sub">Snap the receipt or invoice, pick the cost code, and use Save and send to put it straight into QuickBooks.</p>
+      <div class="pbtns">${can?`<button class="btn pri" data-pcx="receipt">+ Receipt</button><button class="btn pri" data-pcx="invoice">+ Sub invoice</button>`:'<span class="sub">You can enter costs on jobs where you\'re the supervisor.</span>'}<a class="btn" href="#jc">${pIco('jc').replace('stroke="#fff"','stroke="currentColor"').replace('width="24" height="24"','width="18" height="18"')} Estimated vs actual</a></div>
       <div class="pover" id="pOver">${j?'Checking the budget…':''}</div></div></div>
     <div class="ptiles">
      <a class="ptile" href="#cos"><div class="ptop"><span class="pico">${pIco('co')}</span><span class="ptag">Client</span></div><div class="pbody"><b>Change orders</b><span>Price extra work for the client, or move money between codes with an internal change order.</span><em>${drafts.length} draft${drafts.length===1?'':'s'} · ${appr.length} approved</em></div></a>
@@ -2810,12 +2839,11 @@ function renderProdHome(){
       ${mine.map(x=>`<button type="button" class="pjob${x.id===jid?' on':''}" data-pjob="${esc(x.id)}"><span><b>${esc(x.data.name||'Untitled job')}</b><small>${esc(clientOf(x))}${superOf(x)?' · '+esc(superOf(x)):''}</small></span>${x.id===jid?'<i>Working on</i>':''}</button>`).join('')||'<p class="sub">No signed jobs list you as the supervisor yet.</p>'}</div></aside></div>
    <p class="sub pfoot">${supOnly()?'You see the jobs you\'re assigned to.':'Supervisors see only the jobs they\'re assigned to; admins and the office see every active job.'} Everything here reads the same job record as Estimating.</p></section>`;
   view.querySelectorAll('[data-pcx]').forEach(b=>b.addEventListener('click',()=>costDialog(null,jid,b.dataset.pcx)));
-  const ps=view.querySelector('[data-psend]');ps&&ps.addEventListener('click',()=>reportDialog());
   view.querySelectorAll('[data-pjob]').forEach(b=>b.addEventListener('click',()=>{setAJob(b.dataset.pjob);renderProdHome()}));
   (async()=>{let over=[];if(j&&costsReady){try{const b=await budgetOf(jid);over=Object.keys(b.codes).filter(c=>!isAlwCode(c)&&costLeft(b,jid,c).left<-0.004)}catch{}}
     if(ui.ajob!==jid||!$('#pOver'))return;
     $('#pOver').innerHTML=j?`Codes over budget: <b class="${over.length?'cst-over':''}">${over.length}</b>${over.length?` <span class="sub">(${over.map(esc).join(', ')})</span>`:''}`:'';
-    const att=[];if(n)att.push([`${n} entr${n===1?'y':'ies'} waiting to go to QuickBooks`,'Enter job costs','#3a6aa8']);
+    const att=[];if(n)att.push([`${n} entr${n===1?'y':'ies'} saved but not sent to QuickBooks`,'Enter costs: Send unsent','#3a6aa8']);
     if(over.length)att.push([`${over.length} cost code${over.length===1?'':'s'} over budget on ${esc(j.data.name||'this job')}`,'Estimated vs actual','#b3261e']);
     if(drafts.length)att.push([`${drafts.length} change order${drafts.length===1?'':'s'} not approved yet`,'Change orders','#c77700']);
     const unpaid=[...costs.values()].filter(c=>c.job_id===jid&&c.data.type==='invoice').filter(c=>{const q=qboOn()&&qboLink('cost',c.id);return q&&q.info&&!q.info.paid}).length;
