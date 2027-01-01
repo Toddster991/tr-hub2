@@ -347,6 +347,17 @@ body.prod #nav,body.prod .navtog{display:none!important}
 .paddcl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.paddcl input{flex:1 1 140px;min-height:40px}#pPortal>a.btn{margin-top:8px;text-decoration:none;display:inline-flex}
 body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .bar .modpill{background:#f3dfa0;color:#6b4b00}body.cfo .bar .modico{background:#9a6d00}body.cfo #nav,body.cfo .navtog{display:none!important}
 .wipqbamt{padding:6px 8px;font-variant-numeric:tabular-nums;min-width:120px}.wipqbamt small{display:block;font-size:11px;color:var(--mut,#6b7280)}.wipqbnote{margin:6px 0 0;font-size:12px}
+.budcards{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.budcard{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;min-width:220px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:12px;background:#fff;cursor:pointer;font:inherit}
+.budcard.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--accl)}.budcard b{font-size:20px}.budcard small{grid-column:1/-1;color:#6b7280}.budnm{font-weight:600}.budact{background:var(--accl);color:var(--accd)}
+.budhead{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;margin:8px 0 10px}.budfields{display:flex;gap:12px}.budfields label,.budnotes{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4b5563}
+.budsum{display:grid;grid-template-columns:auto auto;gap:2px 12px;align-items:baseline}.budsum b{font-size:18px}.budsum small{grid-column:1/-1;color:#6b7280}.budacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.budnotes{margin:0 0 12px;max-width:720px}.budnotes textarea{width:100%}.budtbl input.cell{min-width:74px}.budtbl .budname{min-width:190px}.budtbl .budann{font-weight:600}.budgrp td{background:var(--accb,#faf0cf);font-weight:600}.budgrp .budgname{font-weight:600;background:transparent}
+.budtbl td,.budtbl th{padding:2px 4px}.budtbl th:first-child,.budtbl td:first-child{min-width:240px;position:sticky;left:0;background:#fff;z-index:1}.budtbl .budgrp td:first-child{background:var(--accb,#faf0cf)}
+.budtbl input.cell{min-width:68px;width:100%;padding:5px 6px}.budtbl .budname,.budtbl .budgname{min-width:230px}.budtbl tbody tr:not(.budgrp) td{height:34px}
+.buddept{margin:4px 0 0}.buddept .tab small{font-weight:400;color:#6b7280}.budtbl .budsub td:first-child{padding-left:22px}
+.budpl{display:grid;grid-template-columns:minmax(320px,1fr) minmax(340px,1fr);gap:16px;margin:6px 0 14px}.budinc,.budsumtbl{background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 16px}.budinc h3{margin:0 0 8px}
+.budmu{margin-top:10px;align-items:center;gap:8px}.budmu label{display:flex;flex-direction:column;font-size:13px}.budmu label small{color:#6b7280}.budsumtbl table{width:100%;border-collapse:collapse}.budsumtbl td{padding:5px 4px;font-variant-numeric:tabular-nums}
+.budsumtbl .bst td{border-top:1px solid var(--line,#ddd);font-weight:600}.budsumtbl .bni td{font-size:17px}.budsumtbl .bmo td{color:var(--accd);font-weight:600}@media(max-width:800px){.budpl{grid-template-columns:1fr}}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -1291,6 +1302,138 @@ async function wipBalances(){
       line={id:'q'+a.id,qid:a.id,name:a.name,amt:0};wipData[k].push(line)}
     line.amt=r2(a.balance);   /* a card's balance is what TR owes on it */line.qname=a.name}
   wipData.qboBalAt=r.at||nowIso();wipSave();return n}
+/* ---------- CFO Budget: annual budgets per department (est_wip row 'budgets').
+   budData.depts[dept] = {list:[budget], activeId}. A budget = {id,name,year,notes,income:[{id,name,amt}],markup,lines:[{id,group,name,m:[12]}]}.
+   Markup is sell ÷ cost (1.225 = 22.5% on cost): cost of goods = income ÷ markup. Lines with group '' stand alone; a run of lines with the same group gets a subtotal header.
+   The Production department's Active budget sets the WIP's monthly overhead (its expenses ÷ 12). ---------- */
+const BUD_MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const BUD_DEPTS=[['production','Production'],['design','Design']];
+const BUD_SEED={production:[['',['Rent','Builder Funnel','Google Ads','Todds Truck','Ricks Truck','Gas and Oil','Vehicle Maintenance','Auto Insurance','Liability Insurance']],['Health Insurance',['Rick','Todd','Heather','John']],['',['Software','Office Expenses']],
+  ['Payroll',['Payroll Taxes','John Lowe','Dominick Fourtin']],['Rick Total Compensation',['Rick W2','Rick Draws','Rick Tax Draws']],['Todd Total Compensation',['Todd W2','Todd Draws','Todd Tax Draws']],
+  ['',['Book Keeper','IT','Accountant','EOS','EOS Travel','Communications','CT Pass Through Taxes','Property Taxes','Meals','Warranty']]],
+  design:[['',['Rent','Software','Office Expenses']],['Payroll',['Payroll Taxes']],['',['Communications','Meals']]]};
+let budData=null,budSaveT=null,budSel=null,budDept='production';
+const budLine=(group,name,m)=>({id:uid('bl'),group,name,m:m||Array(12).fill(0)});
+const budSpread=a=>{const each=Math.floor((+a||0)/12*100)/100,m=Array(12).fill(each);m[11]=r2((+a||0)-each*11);return m};
+const budNew=(dept,name,year,lines,income,markup)=>({id:uid('bg'),name,year,notes:'',income:income||[{id:uid('bi'),name:dept==='design'?'Design Income':'Construction Income',amt:0}],markup:markup!==undefined?markup:(dept==='design'?null:1.225),
+  lines:lines||(BUD_SEED[dept]||BUD_SEED.production).flatMap(([g,ns])=>ns.map(n=>budLine(g,n))),createdBy:me,createdOn:nowIso()});
+const budAnnual=l=>r2((l.m||[]).reduce((s,v)=>s+(+v||0),0));
+const budTotal=b=>r2((b&&b.lines||[]).reduce((s,l)=>s+budAnnual(l),0));
+const budMonthTot=(b,i)=>r2((b.lines||[]).reduce((s,l)=>s+(+l.m[i]||0),0));
+const budPL=b=>{const inc=r2((b.income||[]).reduce((s,x)=>s+(+x.amt||0),0)),mu=+b.markup||0,cogs=mu>0?r2(inc/mu):0,gp=r2(inc-cogs),exp=budTotal(b);return {inc,mu,cogs,gp,gm:inc?gp/inc:null,exp,ni:r2(gp-exp),nm:inc?(gp-exp)/inc:null,mo:r2(exp/12)}};
+const budD=d=>{budData.depts=budData.depts||{};return budData.depts[d]=budData.depts[d]||{list:[],activeId:null}};
+const budActive=(d='production')=>{if(!budData)return null;const D=budD(d);return D.list.find(b=>b.id===D.activeId)||null};
+const budMonthly=()=>{const b=budActive('production');return b?r2(budTotal(b)/12):null};
+const budRuns=b=>{const out=[];for(const l of b.lines){const last=out[out.length-1];if(last&&last.g===l.group)last.ls.push(l);else out.push({g:l.group||'',ls:[l]})}return out};
+async function budLoad(){if(budData)return budData;const r=await sb.from('est_wip').select('data').eq('id','budgets').maybeSingle();if(r.error)throw r.error;
+  budData={...((r.data&&r.data.data)||{})};if(budData.list){const D=budD('production');D.list.push(...budData.list);D.activeId=D.activeId||budData.activeId||null;delete budData.list;delete budData.activeId}   // earlier single list = Production
+  BUD_DEPTS.forEach(([d])=>budD(d));return budData}
+function budSave(){status('Unsaved changes…');clearTimeout(budSaveT);budSaveT=setTimeout(async()=>{budData.updatedBy=me;budData.updatedOn=nowIso();
+  const r=await sb.from('est_wip').upsert({id:'budgets',data:clone(budData),updated_at:nowIso()}).select('id');status(r.error||!r.data||!r.data.length?'Could not save the budget':'All changes saved')},600)}
+const pct1=v=>v==null?'—':(v*100).toFixed(1)+'%';
+async function renderBudget(){
+  cur=null;jobView=null;coView=null;grid=null;
+  if(!canWip()){view.innerHTML=`<section class="band">${homeTabs('budget')}<h1>Budget</h1><p>The budget is only for people ticked for WIP on Estimating's Team page.</p></section>`;return}
+  view.innerHTML=`<section class="band">${homeTabs('budget')}<p class="sub">Loading the budgets…</p></section>`;
+  try{await budLoad()}catch{view.innerHTML=`<section class="band">${homeTabs('budget')}<p class="note warn">Could not load the budgets.</p></section>`;return}
+  if(location.hash!=='#budget')return;
+  const D=budD(budDept),L=D.list;if(!L.find(b=>b.id===budSel))budSel=(budActive(budDept)||L[0]||{}).id||null;const b=L.find(x=>x.id===budSel),act=budActive(budDept),yr=new Date().getFullYear(),dn=(BUD_DEPTS.find(x=>x[0]===budDept)||[])[1];
+  const card=x=>{const p=budPL(x);return `<button type="button" class="budcard${x.id===budSel?' on':''}" data-bsel="${esc(x.id)}" aria-pressed="${x.id===budSel}"><span class="budnm">${esc(x.name||'Untitled budget')}</span>${x.id===D.activeId?'<span class="pill budact">Active</span>':'<span class="pill">Draft</span>'}<b>${money(p.exp)}</b><small>${money(p.mo)} a month${p.inc?` · net ${money(p.ni)} (${pct1(p.nm)})`:''}</small></button>`};
+  const P=b?budPL(b):null;
+  const cell=(l,i)=>`<td><input class="cell r budin" data-bl="${esc(l.id)}" data-bm="${i}" inputmode="decimal" value="${+l.m[i]?esc(fin(l.m[i])):''}" placeholder="0" aria-label="${esc(l.name)} ${BUD_MO[i]}"></td>`;
+  const row=(l,sub)=>`<tr${sub?' class="budsub"':''}><td><input class="cell budname" data-bl="${esc(l.id)}" data-bf="name" value="${esc(l.name)}" aria-label="Line item"></td><td><input class="cell r budann" data-bl="${esc(l.id)}" data-bf="annual" inputmode="decimal" value="${budAnnual(l)?esc(fin(budAnnual(l))):''}" placeholder="0" title="Type a yearly amount to spread it evenly over the 12 months" aria-label="${esc(l.name)} annual"></td>${BUD_MO.map((_,i)=>cell(l,i)).join('')}<td><button class="x" data-bdel="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></td></tr>`;
+  const runs=b?budRuns(b):[];
+  const table=b?`<div class="scroll"><table class="evatbl budtbl"><thead><tr><th>Expenses</th><th class="r">Annual</th>${BUD_MO.map(m=>`<th class="r">${m}</th>`).join('')}<th></th></tr></thead><tbody>
+   ${runs.map((r,ri)=>r.g?`<tr class="budgrp"><td><input class="cell budgname" data-bg="${esc(r.g)}" data-run="${ri}" value="${esc(r.g)}" aria-label="Group name"></td><td class="r num" data-o="bg:${ri}">${money(r2(r.ls.reduce((s,l)=>s+budAnnual(l),0)))}</td><td colspan="12"></td><td><button class="linkb" data-badd="${esc(r.ls[r.ls.length-1].id)}">+ Line</button></td></tr>${r.ls.map(l=>row(l,true)).join('')}`:r.ls.map(l=>row(l,false)).join('')).join('')}
+   </tbody><tfoot><tr><td>Total expenses</td><td class="r num" data-o="btot">${money(P.exp)}</td>${BUD_MO.map((_,i)=>`<td class="r num" data-o="bm:${i}">${money(budMonthTot(b,i))}</td>`).join('')}<td></td></tr></tfoot></table></div>
+   <div class="tools"><button class="linkb" id="bladd">+ Add a line</button><button class="linkb" id="bgadd">+ Add a group</button></div>`:'';
+  const pl=b?`<div class="budpl">
+     <div class="budinc"><h3>Income</h3>${(b.income||[]).map(x=>`<div class="wiprow"><input class="cell" data-bi="${esc(x.id)}" data-bif="name" value="${esc(x.name)}" aria-label="Income name"><input class="cell r evin" data-bi="${esc(x.id)}" data-bif="amt" inputmode="decimal" value="${+x.amt?esc(fin(x.amt)):''}" placeholder="0.00" aria-label="${esc(x.name)} amount">${(b.income||[]).length>1?`<button class="x" data-bidel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">×</button>`:''}</div>`).join('')}
+       <button class="linkb" id="biadd">+ Add income</button>
+       <div class="wiprow budmu"><label for="bmu">Markup <small>sell ÷ cost</small></label><input class="cell r evin" id="bmu" inputmode="decimal" value="${b.markup?esc(String(b.markup)):''}" placeholder="none" aria-label="Markup, sell price divided by cost"><span class="sub" data-o="bmup">${P.mu?`${((P.mu-1)*100).toFixed(1)}% on cost`:'no cost of goods'}</span></div></div>
+     <div class="budsumtbl"><table><tbody>
+       <tr><td>Income</td><td class="r" data-o="pinc">${money(P.inc)}</td><td></td></tr>
+       <tr><td>Cost of goods sold</td><td class="r" data-o="pcogs">${money(P.cogs)}</td><td class="r sub" data-o="pcogsp">${P.inc?pct1(P.cogs/P.inc):''}</td></tr>
+       <tr class="bst"><td>Gross profit</td><td class="r" data-o="pgp">${money(P.gp)}</td><td class="r sub" data-o="pgm">${pct1(P.gm)}</td></tr>
+       <tr><td>Expenses</td><td class="r" data-o="pexp">${money(P.exp)}</td><td class="r sub" data-o="pexpp">${P.inc?pct1(P.exp/P.inc):''}</td></tr>
+       <tr class="bst bni"><td>Net income</td><td class="r" data-o="pni">${money(P.ni)}</td><td class="r sub" data-o="pnm">${pct1(P.nm)}</td></tr>
+       <tr class="bmo"><td>Monthly overhead</td><td class="r" data-o="pmo">${money(P.mo)}</td><td class="r sub">expenses ÷ 12</td></tr></tbody></table></div></div>`:'';
+  view.innerHTML=`<section class="band">${homeTabs('budget')}<div class="lhead"><div><h1>Budget</h1><p class="sub">Annual budgets by department. Try as many drafts as you like; each department has one <b>Active</b> budget to measure against. The Active Production budget sets the WIP's monthly overhead.</p></div>
+    <div class="topbtns"><button class="btn sm" id="bnew">+ New budget</button><button class="btn sm" id="bload">Load from Excel</button><input type="file" id="bfile" accept=".xlsx,.xls,.csv" hidden></div></div>
+   <div class="tabs buddept" role="tablist">${BUD_DEPTS.map(([d,n])=>`<button type="button" class="tab" role="tab" data-bdept="${d}" aria-selected="${d===budDept}">${n}${budActive(d)?` <small>${money(r2(budTotal(budActive(d))/12))}/mo</small>`:''}</button>`).join('')}</div>
+   ${L.length?`<div class="budcards">${L.map(card).join('')}</div>`:`<div class="empty"><p>No ${esc(dn)} budgets yet.</p><button class="btn pri" id="bstart">Start the ${yr} ${esc(dn)} budget</button></div>`}
+   ${b?`<div class="budhead"><div class="budfields"><label>Name <input class="cell" id="bname" value="${esc(b.name||'')}"></label><label>Year <input class="cell" id="byear" inputmode="numeric" value="${esc(String(b.year||''))}" style="width:80px"></label></div>
+     <div class="budacts">${b.id===D.activeId?`<span class="pill budact">Active ${esc(dn)} budget${budDept==='production'?': used in the WIP':''}</span>`:'<button class="btn pri sm" id="bact">Make this the active budget</button>'}<button class="btn sm" id="bdup">Copy into a new budget</button><button class="btn sm" id="bxls">Download Excel</button>${b.id!==D.activeId?'<button class="btn sm danger" id="bdel">Delete</button>':''}</div></div>
+     ${act&&act.id!==b.id?`<p class="sub">Active (${esc(act.name)}): ${money(budTotal(act))} of expenses, ${money(r2(budTotal(act)/12))} a month. This draft is ${money(Math.abs(r2(budTotal(b)-budTotal(act))))} ${budTotal(b)>=budTotal(act)?'more':'less'}.</p>`:''}
+     ${pl}<label class="budnotes">Notes <textarea class="cell" id="bnotes" rows="2" placeholder="What this version assumes, e.g. capacity for 1–2 million more in the last 5 months">${esc(b.notes||'')}</textarea></label>${table}`:''}
+   <p class="sub" id="bmsg"></p></section>`;
+  const find=id=>b&&b.lines.find(l=>l.id===id),so=(k,v)=>{const e=view.querySelector(`[data-o="${k}"]`);if(e)e.textContent=v};
+  const totals=()=>{if(!b)return;const p=budPL(b);so('btot',money(p.exp));BUD_MO.forEach((_,i)=>so('bm:'+i,money(budMonthTot(b,i))));budRuns(b).forEach((r,ri)=>so('bg:'+ri,money(r2(r.ls.reduce((s,l)=>s+budAnnual(l),0)))));
+    so('pinc',money(p.inc));so('pcogs',money(p.cogs));so('pcogsp',p.inc?pct1(p.cogs/p.inc):'');so('pgp',money(p.gp));so('pgm',pct1(p.gm));so('pexp',money(p.exp));so('pexpp',p.inc?pct1(p.exp/p.inc):'');so('pni',money(p.ni));so('pnm',pct1(p.nm));so('pmo',money(p.mo));
+    so('bmup',p.mu?`${((p.mu-1)*100).toFixed(1)}% on cost`:'no cost of goods');
+    const c=view.querySelector(`[data-bsel="${b.id}"] b`);if(c)c.textContent=money(p.exp);const c2=view.querySelector(`[data-bsel="${b.id}"] small`);if(c2)c2.textContent=`${money(p.mo)} a month${p.inc?` · net ${money(p.ni)} (${pct1(p.nm)})`:''}`};
+  view.oninput=e=>{const t=e.target;if(!b)return;
+    if(t.id==='bname'){b.name=t.value;const c=view.querySelector(`[data-bsel="${b.id}"] .budnm`);if(c)c.textContent=t.value||'Untitled budget';budSave();return}
+    if(t.id==='byear'){b.year=parseInt(t.value)||null;budSave();return}
+    if(t.id==='bnotes'){b.notes=t.value;budSave();return}
+    if(t.id==='bmu'){const v=num(t.value);b.markup=v&&v>0?v:null;budSave();totals();return}
+    if(t.dataset.bi){const x=(b.income||[]).find(y=>y.id===t.dataset.bi);if(!x)return;if(t.dataset.bif==='amt')x.amt=num(t.value)||0;else x.name=t.value;budSave();totals();return}
+    if(t.dataset.bg!=null&&t.dataset.run!=null){const r=budRuns(b)[+t.dataset.run];if(r)r.ls.forEach(l=>{l.group=t.value});budSave();return}
+    const l=find(t.dataset.bl);if(!l)return;
+    if(t.dataset.bf==='name'){l.name=t.value;budSave();return}
+    if(t.dataset.bm!=null){l.m[+t.dataset.bm]=num(t.value)||0;const a=view.querySelector(`.budann[data-bl="${l.id}"]`);if(a)a.value=budAnnual(l)?fin(budAnnual(l)):'';budSave();totals();return}};
+  view.onchange=e=>{const t=e.target;const l=b&&find(t.dataset.bl);
+    if(l&&t.dataset.bf==='annual'){l.m=budSpread(num(t.value)||0);budSave();setTimeout(renderBudget);return}   // spread evenly; the last month takes the cents
+    if(t.dataset.run!=null)setTimeout(renderBudget)};
+  view.onclick=async e=>{const t=e.target;
+    const dp=t.closest('[data-bdept]');if(dp){budDept=dp.dataset.bdept;budSel=null;renderBudget();return}
+    const s=t.closest('[data-bsel]');if(s){budSel=s.dataset.bsel;renderBudget();return}
+    if(t.id==='bstart'||t.id==='bnew'){const nb=budNew(budDept,`${yr} ${dn} Budget${L.length?' '+(L.length+1):''}`,yr);L.push(nb);if(!D.activeId&&L.length===1)D.activeId=nb.id;budSel=nb.id;budSave();renderBudget();return}
+    if(t.id==='bdup'&&b){const nb=budNew(budDept,`Copy of ${b.name||'budget'}`,b.year,clone(b.lines).map(l=>({...l,id:uid('bl')})),clone(b.income||[]).map(x=>({...x,id:uid('bi')})),b.markup);nb.notes=b.notes||'';L.push(nb);budSel=nb.id;budSave();renderBudget();return}
+    if(t.id==='bact'&&b){modal(`<h2>Make “${esc(b.name||'this budget')}” the active ${esc(dn)} budget?</h2><p>${budDept==='production'?`The WIP's monthly overhead becomes ${money(r2(budTotal(b)/12))}${act?` (it's ${money(r2(budTotal(act)/12))} now, from “${esc(act.name)}”)`:''}. `:''}The other ${esc(dn)} budgets stay as drafts.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="bactok">Make it active</button></div>`);
+      $('#bactok').onclick=()=>{D.activeId=b.id;D.activatedOn=nowIso();D.activatedBy=me;closeModal();budSave();renderBudget()};return}
+    if(t.id==='bdel'&&b){modal(`<h2>Delete “${esc(b.name||'this budget')}”?</h2><p>This draft and its ${b.lines.length} lines are removed. Download it as Excel first if you might want it back.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="bdelok">Delete</button></div>`);
+      $('#bdelok').onclick=()=>{D.list=L.filter(x=>x.id!==b.id);budSel=null;closeModal();budSave();renderBudget()};return}
+    if(t.id==='bladd'&&b){b.lines.push(budLine('',''));budSave();renderBudget();return}
+    if(t.id==='bgadd'&&b){b.lines.push(budLine('New group','New line'));budSave();renderBudget();return}
+    if(t.id==='biadd'&&b){(b.income=b.income||[]).push({id:uid('bi'),name:'',amt:0});budSave();renderBudget();return}
+    if(t.dataset.bidel&&b){b.income=b.income.filter(x=>x.id!==t.dataset.bidel);budSave();renderBudget();return}
+    if(t.dataset.badd&&b){const i=b.lines.findIndex(l=>l.id===t.dataset.badd);b.lines.splice(i+1,0,budLine(b.lines[i].group,''));budSave();renderBudget();return}
+    if(t.dataset.bdel&&b){b.lines=b.lines.filter(l=>l.id!==t.dataset.bdel);budSave();renderBudget();return}
+    if(t.id==='bxls'&&b){try{await budExcel(b,dn)}catch{$('#bmsg').textContent='Could not make the Excel file.'}return}
+    if(t.id==='bload'){$('#bfile').click();return}};
+  $('#bfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#bmsg').textContent='Reading '+f.name+'…';
+    try{const got=await budFromExcel(f,budDept);L.push(...got);budSel=got[0].id;if(!D.activeId)D.activeId=got[0].id;budSave();renderBudget();status(`Loaded ${got.length} budget${got.length===1?'':'s'} from ${f.name} into ${dn} as draft${got.length===1?'':'s'}`)}catch(x){$('#bmsg').textContent=x.message||'Could not read that file.'}};
+}
+const loadXlsx=()=>window.XLSX?Promise.resolve(window.XLSX):loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(()=>window.XLSX);
+/* Excel layout (same as the starter workbook): a title row; Income rows and a Markup row; then a header row with Group | Line item | Annual | Jan … Dec */
+async function budExcel(b,dn){const X=await loadXlsx();const rows=[[`TR Design Build · ${b.year||''} Annual Budget · ${dn}`,'',b.name||''],[]];
+  const inc=b.income||[],i0=rows.length+1;inc.forEach(x=>rows.push(['Income',x.name,+x.amt||0]));const iT=rows.length;
+  rows.push(['','Markup (sell ÷ cost)',b.markup||'']);const mR=rows.length;
+  rows.push(['','Cost of goods sold',{f:`IF(C${mR}>0,SUM(C${i0}:C${iT})/C${mR},0)`,t:'n'}]);const cR=rows.length;
+  rows.push(['','Gross profit',{f:`SUM(C${i0}:C${iT})-C${cR}`,t:'n'}]);const gR=rows.length;rows.push([]);
+  rows.push(['Group','Line item','Annual',...BUD_MO]);const h=rows.length;
+  b.lines.forEach((l,k)=>{const r=h+1+k;rows.push([l.group||'',l.name,{f:`SUM(D${r}:O${r})`,t:'n',v:budAnnual(l)},...l.m.map(v=>+v||0)])});
+  const n=h+b.lines.length,col=c=>String.fromCharCode(67+c);rows.push([],['','Total expenses',...Array.from({length:13},(_,c)=>({f:`SUM(${col(c)}${h+1}:${col(c)}${n})`,t:'n'}))]);const tR=rows.length;
+  rows.push(['','Monthly overhead (expenses ÷ 12)',{f:`C${tR}/12`,t:'n'}],['','Net income',{f:`C${gR}-C${tR}`,t:'n'}]);
+  const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:24},{wch:32},...Array(13).fill({wch:12})];
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Budget');X.writeFile(wb,`${(b.name||'TR Budget').replace(/[^\w .-]+/g,'').trim()||'TR Budget'}.xlsx`)}
+async function budFromExcel(f,dept){const X=await loadXlsx();const wb=X.read(await f.arrayBuffer());const out=[];
+  for(const sn of wb.SheetNames){const a=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    const hi=a.findIndex(r=>r.some(c=>/^line item$/i.test(String(c).trim())));if(hi<0)continue;
+    const H=a[hi].map(c=>String(c).trim().toLowerCase()),gi=H.indexOf('group'),li=H.indexOf('line item'),ai=H.indexOf('annual'),mi=BUD_MO.map(m=>H.findIndex(h=>h.slice(0,3)===m.toLowerCase()));
+    const income=[];let markup=null,name='',year=null;
+    a.slice(0,hi).forEach((r,k)=>{const lab=String(r[li]||'').trim(),v=num(r[ai>=0?ai:2]);if(k===0){name=String(r[li+1]||'').trim();const y=String(r[0]||'').match(/\b(20\d\d)\b/);if(y)year=+y[1]}
+      if(/^markup/i.test(lab))markup=v&&v>0?v:null;else if(/income$/i.test(lab)&&!/^total/i.test(lab))income.push({id:uid('bi'),name:lab,amt:v||0})});
+    const lines=[];
+    for(const r of a.slice(hi+1)){const nm=String(r[li]||'').trim();if(!nm||/^(total|monthly overhead|net income)/i.test(nm))continue;
+      let m=mi.map(i=>i>=0?(num(r[i])||0):0);if(!m.some(v=>v)&&ai>=0&&num(r[ai]))m=budSpread(num(r[ai]));
+      lines.push(budLine(gi>=0?String(r[gi]||'').trim():'',nm,m.map(v=>r2(v))))}
+    if(!lines.length)continue;
+    const nb=budNew(dept,name||(wb.SheetNames.length>1?sn:f.name.replace(/\.(xlsx|xls|csv)$/i,'')),year||new Date().getFullYear(),lines,income.length?income:undefined,income.length?markup:undefined);out.push(nb)}
+  if(!out.length)throw new Error('No budget found in that file. It needs a header row with "Group", "Line item", "Annual" and the months Jan to Dec. Download a budget as Excel to see the layout.');
+  return out}
+
 async function wipRows(){
   const js=[...jobs.values()].filter(j=>(ui.wipall||clientSt(clientOf(j))==='Active')&&signedVer(j.id)).sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||'')));
   const out=[];await Promise.all(js.map(async j=>{const k=contractOf(j.id);let b=null;try{b=await budgetOf(j.id)}catch{}
@@ -1315,10 +1458,11 @@ async function renderWip(){
     wipData={...clone(WIP_DEF),...((r.data&&r.data.data)||{})}}
   if(canQboRead()&&[...qboLinks.values()].some(l=>l.kind==='job')&&Date.now()-wipPulledAt>15*60e3){wipPulledAt=Date.now();$('#wipmsg').textContent='Reading invoices from QuickBooks…';
     Promise.all([qboPull('pull-all',{}),wipBalances().catch(()=>0)]).then(()=>{if(location.hash==='#wip')renderWip()}).catch(x=>{const m=$('#wipmsg');if(m)m.textContent='Could not read QuickBooks: '+(x.message||'')})}
+  try{await budLoad()}catch{}
   const rows=await wipRows();const box=$('#wipbox');if(!box||location.hash!=='#wip')return;
   const ed=canWip(),dis=ed?'':'disabled',T={contract:0,co:0,rev:0,est:0,mk:0,etc:0,inv:0,bal:0,wc:0};rows.forEach(r=>{for(const k in T)T[k]+=r[k]});
   const pct=v=>v==null?'—':(v*100).toFixed(1)+'%',red=v=>v<-0.004?' cst-over':'';
-  const cr=wipSum(wipData.credits),db=wipSum(wipData.debits),twc=r2(T.wc+cr-db),oh=+wipData.overhead||0;
+  const cr=wipSum(wipData.credits),db=wipSum(wipData.debits),twc=r2(T.wc+cr-db),bmo=budMonthly(),oh=bmo!=null?bmo:(+wipData.overhead||0);
   const acct=(k,lab)=>`<div class="wipcard"><h3>${lab}</h3>${(wipData[k]||[]).map(x=>`<div class="wiprow"><input class="cell wipname" data-wk="${k}" data-wid="${esc(x.id)}" data-wf="name" value="${esc(x.name)}" ${dis} aria-label="Account name">${x.qid?`<div class="r num wipqbamt" title="Balance from QuickBooks (${esc(x.qname||'')})">${money(+x.amt||0)}<small>QuickBooks</small></div>`:`<input class="cell r evin" data-wk="${k}" data-wid="${esc(x.id)}" data-wf="amt" inputmode="decimal" value="${esc(fin(x.amt))}" ${dis} placeholder="0.00" aria-label="${esc(x.name)} amount">`}${ed?`<button class="x" data-wdel="${k}" data-wid="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">×</button>`:''}</div>`).join('')}
     ${ed?`<button class="linkb" data-wadd="${k}">+ Add a line</button>`:''}${(wipData[k]||[]).some(x=>x.qid)&&wipData.qboBalAt?`<p class="sub wipqbnote">QuickBooks balances read ${esc(new Date(wipData.qboBalAt).toLocaleString())}</p>`:''}<div class="wiptot"><span>Subtotal</span><b data-o="wip${k}">${money(k==='credits'?cr:db)}</b></div></div>`;
   box.innerHTML=`<div class="scroll"><table class="evatbl wiptbl"><thead><tr><th>Job Name</th><th class="r">Contract Amount</th><th class="r">Change Orders</th><th class="r">Revised Budget</th><th class="r">Estimated Job Costs</th><th class="r">Estimated Markup</th><th class="r">Expected Margin</th><th class="r">Est Cost to Complete</th><th class="r">Invoiced To Date</th><th class="r">Balance To Invoice</th><th class="r">Working Capital</th></tr></thead><tbody>
@@ -1326,10 +1470,10 @@ async function renderWip(){
      <td class="evc">${qboBill(r.j.id)?`<div class="r num" title="From QuickBooks${qboBill(r.j.id).at?', read '+esc(new Date(qboBill(r.j.id).at).toLocaleString()):''}">${money(r.inv)}</div><small class="r">QuickBooks</small>`:hasInvoices(r.j.id)?`<div class="r num" title="From issued invoices on the Billing tab">${money(r.inv)}</div>`:`<input class="cell r evin" data-winv="${esc(r.j.id)}" inputmode="decimal" value="${esc(fin((r.j.data.billing||{}).inv))}" ${dis} placeholder="0.00" aria-label="Invoiced to date for ${esc(r.j.data.name||'')}">`}</td><td class="r num" data-o="wbal:${esc(r.j.id)}">${money(r.bal)}</td><td class="r num${red(r.wc)}" data-o="wwc:${esc(r.j.id)}">${money(r.wc)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">No active projects with a signed contract yet.</td></tr>'}
    </tbody><tfoot><tr><td>Total (${rows.length} job${rows.length===1?'':'s'})</td><td class="r num">${money(T.contract)}</td><td class="r num">${money(T.co)}</td><td class="r num">${money(T.rev)}</td><td class="r num">${money(T.est)}</td><td class="r num${red(T.mk)}">${money(T.mk)}</td><td class="r num${red(T.mk)}">${pct(T.rev?T.mk/T.rev:null)}</td><td class="r num">${money(T.etc)}</td><td class="r num" data-o="winv">${money(T.inv)}</td><td class="r num" data-o="wbal">${money(T.bal)}</td><td class="r num${red(T.wc)}" data-o="wwc">${money(T.wc)}</td></tr></tfoot></table></div>
    <div class="wipgrid">${acct('credits','Credits')}${acct('debits','Debits')}
-    <div class="wipcard"><h3>Monthly overhead</h3><div class="wiprow"><input class="cell r evin" id="wipoh" inputmode="decimal" value="${esc(fin(wipData.overhead))}" ${dis} placeholder="0.00" aria-label="Monthly overhead"></div><input class="cell sub" id="wipohn" value="${esc(wipData.overheadNote||'')}" ${dis} placeholder="Note" aria-label="Overhead note"></div>
+    <div class="wipcard"><h3>Monthly overhead</h3>${bmo!=null?`<div class="wiprow"><div class="r num wipqbamt">${money(bmo)}<small>Budget</small></div></div><p class="sub wipqbnote">From the active Production budget, “${esc(budActive('production').name||'')}” (${money(budTotal(budActive('production')))} a year). <a href="#budget">Open the budget</a></p>`:`<div class="wiprow"><input class="cell r evin" id="wipoh" inputmode="decimal" value="${esc(fin(wipData.overhead))}" ${dis} placeholder="0.00" aria-label="Monthly overhead"></div>${CFO?'<p class="sub wipqbnote"><a href="#budget">Set up a budget</a> to fill this in.</p>':''}`}<input class="cell sub" id="wipohn" value="${esc(wipData.overheadNote||'')}" ${dis} placeholder="Note" aria-label="Overhead note"></div>
     <div class="wipcard wipsum"><div><span>Total working capital</span><b data-o="wiptwc" class="${red(twc)}">${money(twc)}</b><small>Jobs ${money(T.wc)} + credits ${money(cr)} − debits ${money(db)}</small></div><div><span>Months of working capital</span><b data-o="wipmo">${oh?(twc/oh).toFixed(2):'—'}</b><small>${oh?`at ${money(oh)} a month`:'Enter monthly overhead'}</small></div></div></div>
    ${wipData.updatedOn?`<p class="sub">Credits, debits and overhead last updated ${esc(when(Date.parse(wipData.updatedOn)))}${wipData.updatedBy?' by '+esc(who(wipData.updatedBy)):''}.</p>`:''}`;
-  const totals=()=>{let inv=0,bal=0,wc=0;for(const r of rows){inv+=r.inv;bal+=r.bal;wc+=r.wc}const c2=wipSum(wipData.credits),d2=wipSum(wipData.debits),t=r2(wc+c2-d2),o=+wipData.overhead||0,so=(k,v)=>{const e=box.querySelector(`[data-o="${k}"]`);if(e)e.textContent=v;return e};
+  const totals=()=>{let inv=0,bal=0,wc=0;for(const r of rows){inv+=r.inv;bal+=r.bal;wc+=r.wc}const c2=wipSum(wipData.credits),d2=wipSum(wipData.debits),t=r2(wc+c2-d2),o=oh,so=(k,v)=>{const e=box.querySelector(`[data-o="${k}"]`);if(e)e.textContent=v;return e};
     so('winv',money(inv));so('wbal',money(bal));so('wwc',money(wc));so('wipcredits',money(c2));so('wipdebits',money(d2));const tw=so('wiptwc',money(t));if(tw)tw.classList.toggle('cst-over',t<-0.004);so('wipmo',o?(t/o).toFixed(2):'—')};
   box.oninput=e=>{const t=e.target;if(!ed)return;
     if(t.dataset.winv){const r=rows.find(x=>x.j.id===t.dataset.winv);if(!r)return;const v=num(t.value);r.inv=v||0;r.bal=r2(r.rev-r.inv);r.wc=r2(r.bal-r.etc);
@@ -1346,7 +1490,7 @@ async function renderWip(){
     const out=[['Job Name','Client','Contract Amount','Change Orders','Revised Budget','Estimated Job Costs','Estimated Markup','Expected Margin','Est Cost to Complete','Invoiced To Date','Balance To Invoice','Working Capital'].join(',')];
     for(const r of rows)out.push([r.j.data.name||'',clientOf(r.j),r.contract,r.co,r.rev,r.est,r.mk,r.mg==null?'':(r.mg*100).toFixed(1)+'%',r.etc,r.inv,r.bal,r.wc].map(q).join(','));
     const c2=wipSum(wipData.credits),d2=wipSum(wipData.debits),t=r2(rows.reduce((s2,r)=>s2+r.wc,0)+c2-d2);
-    out.push('',...wipData.credits.map(x=>[q(x.name),+x.amt||0].join(',')),['Credits subtotal',c2].join(','),'',...wipData.debits.map(x=>[q(x.name),+x.amt||0].join(',')),['Debits subtotal',d2].join(','),'',['Monthly Overhead',+wipData.overhead||0].join(','),['Total Working Capital',t].join(','),['Months of WC',wipData.overhead?(t/wipData.overhead).toFixed(2):''].join(','));
+    out.push('',...wipData.credits.map(x=>[q(x.name),+x.amt||0].join(',')),['Credits subtotal',c2].join(','),'',...wipData.debits.map(x=>[q(x.name),+x.amt||0].join(',')),['Debits subtotal',d2].join(','),'',['Monthly Overhead',oh].join(','),['Total Working Capital',t].join(','),['Months of WC',oh?(t/oh).toFixed(2):''].join(','));
     try{await navigator.clipboard.writeText(out.join('\n'));$('#wipmsg').textContent='Copied. Paste into Excel or Google Sheets.'}catch{$('#wipmsg').textContent='Copy was blocked by the browser.'}};
 }
 /* ---------- client billing ----------
@@ -2308,7 +2452,7 @@ let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card acc
 const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
-const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
+const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
@@ -2948,6 +3092,7 @@ async function route(){
   if(hsh==='#cos'){renderCOList();return}
   if(hsh==='#jc'){renderJobCostsHome();return}
   if(hsh==='#wip'){renderWip();return}
+  if(hsh==='#budget'){renderBudget();return}
   if(hsh==='#bill'){renderBilling();return}
   {const mi=hsh.match(/^#inv-([A-Za-z0-9-]+)$/);if(mi){grid=null;if(listLoaded||invs.has(mi[1]))renderInvoice(mi[1]);else view.innerHTML='<section class="band"><p class="note">Loading invoice…</p></section>';return}}
   if(hsh==='#subs'||hsh==='#codes'){grid=null;cur=null;jobView=null;hsh==='#subs'?renderSubs():renderCodes();return}
