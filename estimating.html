@@ -301,6 +301,24 @@ th.muh{white-space:nowrap}.lockb{margin-left:6px;border:1px solid var(--line,#d6
 td.muc{width:84px}td.muc .cell{width:72px}td.muc .cell[readonly]{background:transparent;border-color:transparent;color:var(--muted,#6b7780)}td.muc .cell.ovr{font-weight:700;color:var(--accd)}td.muc .cell.ovr[readonly]{color:var(--accd)}td.muc.na{text-align:right;color:#b5bdc2}
 .ohp+.ohp{margin-top:14px}
 .qbpaid{color:#1d6b3a;font-weight:600}.qbopen{color:#8a5200;font-weight:600}
+.nproj{font-weight:500;color:var(--mut,#5b6770)}
+.eside{display:flex;flex-direction:column;gap:12px;min-width:280px}.sum small{font-weight:500;opacity:.75;margin-left:6px}
+.tabgrp{margin-left:auto;align-self:center;font-size:12px;color:var(--mut);padding:0 6px}.tabp{font-size:.92em;opacity:.85}
+.ehead2{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.etop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 20px;flex-wrap:wrap}.etop .crumb{margin-top:6px}
+.etop .fields{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0}.etop .fld{margin:0;min-width:150px}.etop .fld:first-child{min-width:240px}
+.sumw{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px;padding:10px 18px}.sumw>div{min-width:0}.sumw .big{grid-column:auto;margin-right:10px}.sumw .big b{font-size:clamp(28px,3vw,38px)}.sumw b{font-size:17px}
+.erow{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}.erow .bigbtns{margin:0}.erow .bighint{display:none}.erow .bigb{min-width:200px;padding:8px 14px 8px 8px}.erow .bigb .bigi{width:36px;height:36px}.erow .bigb b{font-size:18px}
+.erow .qbcard{margin:0;flex:1;min-width:280px;max-width:none;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.erow .qbcard h3{margin:0;font-size:15px}.erow .qbcard p{margin:0;font-size:13px}.erow .qbhint{display:none}.erow{align-items:center}.erow .qbcard .btn{margin:0}
+.wtitle{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.wtitle h1{margin:0}
+a.crumbhome{font:inherit;color:inherit;font-size:inherit}a.crumbhome:hover{color:var(--acc);text-decoration:underline}
+.ncli .tw{padding:0 4px;cursor:pointer}
+.cxhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}.cxhead h2{margin:0}.cxjob{font-weight:600;font-size:16px;color:var(--acc);background:var(--accl2,#e3f3ee);border-radius:999px;padding:4px 12px}
+.flab{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}.cxfixed{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;font-weight:600}
+.cxup{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}#cxf:has(#cxfile) .cxup .photo,#cxf .cxup .photo{flex:1;min-width:0;border:0;padding:0;background:none;min-height:0;align-self:center}#cxf .cxup .photo:empty{display:none}
+#cxf .fld label.uptile{display:flex;margin:0;font-size:13px;color:var(--acc)}
+.upin{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.uptile{position:relative;width:104px;height:104px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--acc);text-align:center;font-size:13px;font-weight:600;line-height:1.2;flex:none}.uptile:hover,.uptile:focus-within{border-color:var(--acc);background:var(--accl2,#e3f3ee)}
+.budgetbox p{margin:0 0 8px}.budgetbox p:last-child{margin-bottom:0}.overhd{font-size:16px}.overacts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -570,6 +588,7 @@ function baseCost(){let s=0;for(const c in LINE){if(LINE[c].g.nomu||ruleFor(c))c
 /* base = trade costs (no auto lines, no OH&P); sub = base + the general auto markups. OH&P rules run on sub. */
 /* Overhead + profit per cost code: each trade line can carry its own markup % (body.lines[code].op); blank = the contract rate.
    The general markups are spread over the trade lines in proportion to cost, so with no per-line rates the total is unchanged. */
+const SIGN_OWNER='tdrury@trbuilt.com',canUnsign=()=>me===SIGN_OWNER;   // only Todd can move a version off Signed contract (the database checks it too)
 const isTrade=c=>!!LINE[c]&&!LINE[c].g.nomu&&!ruleFor(c);
 const lineOp=c=>{const l=cur.body.lines[c];return l&&l.op!=null&&l.op!==''&&isFinite(+l.op)?+l.op:null};
 const hasLineOp=()=>Object.keys(cur.body.lines||{}).some(c=>isTrade(c)&&lineOp(c)!=null);
@@ -815,7 +834,7 @@ const canQboRead=()=>qboOn()&&['admin','bookkeeper','estimator'].includes(myRole
 const qboLink=(kind,id)=>qboLinks.get(kind+'|'+id)||null;
 async function loadQbo(){if(!qboOn())return;try{const r=await sb.from('qbo_links').select('kind,local_id,qbo_id,env,info,synced_at,synced_by');if(r.error)return;qboLinks.clear();
   (r.data||[]).sort((a,b)=>a.env===b.env?0:a.env==='production'?1:-1).forEach(x=>qboLinks.set(x.kind+'|'+x.local_id,x))}catch{}}
-async function qboSend(route,body,btn){btn.disabled=true;const out=$('#qbOut');out.innerHTML='<p class="note" role="status">Sending to QuickBooks…</p>';
+async function qboSend(route,body,btn,outEl){btn.disabled=true;const out=outEl||$('#qbOut')||{};out.innerHTML='<p class="note" role="status">Sending to QuickBooks…</p>';
   let data=null,msg='';try{const r=await sb.functions.invoke('qbo/'+route,{method:'POST',body});data=r.data;
     if(r.error){msg=r.error.message;try{const b=await r.error.context.json();if(b&&b.error)msg=b.error}catch{}}}catch(e){msg=e.message||String(e)}
   if(/Failed to send a request|FunctionsFetchError|Failed to fetch/i.test(msg))msg='Couldn’t reach QuickBooks. Check that the qbo function is deployed in Supabase.';
@@ -832,7 +851,7 @@ function qboJobCard(j){
   const when=l=>l&&l.synced_at?new Date(l.synced_at).toLocaleDateString():'';
   return `<div class="qbcard"><h3>QuickBooks${test?' <span class="pill">Test company</span>':''}</h3>
    ${jl?`<p>In QuickBooks as <b>${esc(jl.info&&jl.info.name||j.data.name)}</b> (sent ${esc(when(jl))}).</p>`:'<p class="sub">Not in QuickBooks yet. Sending adds the client as a customer and this job under it.</p>'}
-   ${kl?`<p>Contract sent: <b>${esc(kl.info&&kl.info.label||'')}</b>, ${money(kl.info&&kl.info.amount||0)}${kl.info&&kl.info.test?' <span class="sub">(test: not signed when sent)</span>':''}.</p>`:jl?'<p class="sub">The contract goes over once a version is the Signed contract.</p>':''}
+   ${kl?`<p>Contract sent: <b>${esc(kl.info&&kl.info.label||'')}</b>, ${money(kl.info&&kl.info.amount||0)}${kl.info&&kl.info.test?' <span class="sub">(test: not signed when sent)</span>':''}.</p>`:jl?'<p class="sub qbhint">The contract goes over once a version is the Signed contract.</p>':''}
    ${canQbo()&&!(jl&&kl)?`<button type="button" class="btn pri" id="qbJob">Send to QuickBooks</button>`:''}
    ${!canQbo()&&!jl?'<p class="sub">An admin or the bookkeeper sends it.</p>':''}
    <div id="qbOut" aria-live="polite"></div></div>`}
@@ -988,12 +1007,12 @@ async function winCur(vid){
   const r=await sb.from('est_versions').select('head,body').eq('id',vid).maybeSingle();
   if(!cur||cur.id!==vid||r.error||!r.data)return false;
   cur.head=clone(r.data.head||{});cur.body=clone(r.data.body||{});if(!cur.body.lines)cur.body.lines={};cur.loaded=true;
-  {const k=stOf(cur.head)===SIGNED?contractOf(cur.jobId):null;cur.k=k&&k.sv&&k.sv.id===cur.id?k:null}return true}
+  cur.k=null;return true}
 const winJob=()=>jobs.get(cur.jobId)||{data:{}};
 const winTitle=()=>{const j=winJob();return `${clientOf(j)} · ${j.data.name||'Estimate'} · ${cur.head.label||'v'+(cur.head.num||'')}`};
 function winHead(title){const j=winJob(),h=cur.head,popup=!!window.opener&&!inClaude;
-  return `<div class="winhead"><div><div class="wcrumb"><b>${esc(clientOf(j))}</b> / ${esc(j.data.name||'Untitled estimate')} / ${esc(h.label||'v'+(h.num||''))} <span class="pill ${pillCls(stOf(h))}">${esc(stOf(h))}</span></div><h1>${esc(title)}</h1></div>
-   <div class="wtools">${ui.remote?'<span class="sub">Linked to the estimate window. Totals update there as you type.</span>':''}<button type="button" class="btn" id="wback">${popup?'Close window':'← Back to the estimate'}</button></div></div>`}
+  return `<div class="winhead"><div><div class="wcrumb"><b>${esc(clientOf(j))}</b> / ${esc(j.data.name||'Untitled estimate')} / ${esc(h.label||'v'+(h.num||''))} <span class="pill ${pillCls(stOf(h))}">${esc(stOf(h))}</span></div><div class="wtitle"><h1>${esc(title)}</h1><button type="button" class="btn" id="wback">${popup?'Close window':'← Back to the estimate'}</button></div></div>
+   <div class="wtools">${ui.remote?'<span class="sub">Linked to the estimate window. Totals update there as you type.</span>':''}</div></div>`}
 function bindWin(){const b=$('#wback');b&&b.addEventListener('click',()=>{if(window.opener&&!inClaude)window.close();else location.hash='v-'+cur.id})}
 const ICON_ALW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M9 12h6"/></svg>';
 const ICON_TKO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4zM4 9h16M4 15h16M10 3v18"/></svg>';
@@ -1092,15 +1111,14 @@ function renderNav(force){
     nav.innerHTML=`<div class="nhead"><h2>Clients</h2>${canWrite?'<button type="button" class="btn pri sm" id="nNew">+ New estimate</button>':''}</div>
      <input type="search" class="nq" id="nq" placeholder="Find a client or project" value="${esc(ui.nq||'')}" aria-label="Find a client or project">
      <div class="nseg" role="group" aria-label="Show versions">${[['all','All'],['prog','In progress'],['signed','Signed']].map(([k,t])=>`<button type="button" data-nf="${k}" aria-pressed="${ui.nf===k}">${t}</button>`).join('')}</div>
-     <div class="nopts"><label class="chk"><input type="checkbox" id="nobs" ${ui.nobs?'checked':''}> Show obsolete</label><label class="chk"><input type="checkbox" id="nsleep" ${ui.nsleep?'checked':''}> Show sleeping clients</label></div>
      <div id="ntree"></div>`;
     $('#nq').addEventListener('input',e=>{ui.nq=e.target.value;navTree()});
     nav.querySelectorAll('[data-nf]').forEach(b=>b.addEventListener('click',()=>{ui.nf=b.dataset.nf;nav.querySelectorAll('[data-nf]').forEach(x=>x.setAttribute('aria-pressed',x===b));navTree()}));
-    $('#nobs').addEventListener('change',e=>{ui.nobs=e.target.checked;navTree()});
-    $('#nsleep').addEventListener('change',e=>{ui.nsleep=e.target.checked;navTree()});
     $('#nNew')&&$('#nNew').addEventListener('click',()=>{document.body.classList.remove('navopen');newJobDialog('')});
     $('#ntree').addEventListener('click',e=>{
-      const t=e.target.closest('[data-ntog]');if(t){const k=t.dataset.ntog;ui.nopen.has(k)?ui.nopen.delete(k):ui.nopen.add(k);navTree();return}
+      const t=e.target.closest('[data-ntog]');if(t){const k=t.dataset.ntog;
+        if(k.startsWith('c:')&&!e.target.closest('.tw')){const c=k.slice(2);ui.nopen.add(k);ui.copen.add(c);document.body.classList.remove('navopen');if(location.hash&&location.hash!=='#')location.hash='';else route();navTree();return}
+        ui.nopen.has(k)?ui.nopen.delete(k):ui.nopen.add(k);navTree();return}
       const v=e.target.closest('[data-nv]');if(v){setAJob(v.dataset.nj);document.body.classList.remove('navopen')}});
   }
   navTree();
@@ -1108,22 +1126,19 @@ function renderNav(force){
 function navTree(){
   const box=$('#ntree');if(!box)return;
   const q=(ui.nq||'').trim().toLowerCase(),f=ui.nf||'all',curJob=cur?cur.jobId:'',curVer=cur?cur.id:'';
-  const vOk=v=>{if(v.id===curVer)return true;const st=stOf(v.head);if(st===OBS&&!ui.nobs)return false;if(f==='prog')return st==='Budget'||st==='Contract';if(f==='signed')return st===SIGNED;return true};
+  const vOk=v=>{if(v.id===curVer)return true;const st=stOf(v.head);if(f==='prog')return st==='Budget'||st==='Contract'||st===SIGNED;if(f==='signed')return st===SIGNED;return true};
   const g={};
   for(const j of jobs.values()){const c=clientOf(j);
-    if(!ui.nsleep&&clientSt(c)!=='Active'&&j.id!==curJob)continue;
     if(q&&![c,j.data.name,j.data.address].join(' ').toLowerCase().includes(q))continue;
     const all=jobVers(j.id),vs=all.filter(vOk);
-    if(!vs.length&&!(all.length===0&&f==='all')&&j.id!==curJob)continue;
+    if(!vs.length&&!(all.length===0&&f==='all')&&j.id!==curJob)continue;   // a project shows when it has a version that fits the filter
     (g[c]=g[c]||[]).push({j,vs})}
   const names=Object.keys(g).sort((a,b)=>a==='No client'?1:b==='No client'?-1:byName(a,b));
-  box.innerHTML=names.map(c=>{const list=g[c].sort((a,b)=>byName(a.j.data.name||'',b.j.data.name||''));
+  box.innerHTML=names.map(c=>{const list=g[c].sort((a,b)=>byName(a.j.data.name||'',b.j.data.name||'')),many=list.length>1,nv=list.reduce((n,x)=>n+Math.max(1,x.vs.length),0);
     const ck='c:'+c,copen=ui.nopen.has(ck)||!!q||list.some(x=>x.j.id===curJob);
-    return `<div class="ncl"><button type="button" class="nrow ncli" data-ntog="${esc(ck)}" aria-expanded="${copen}"><span class="tw">${copen?'▾':'▸'}</span>${esc(c)}${clientSt(c)!=='Active'?' <span class="sleepy">Sleeping</span>':''}<span class="ncount">${list.length} project${list.length===1?'':'s'}</span></button>
-      ${copen?list.map(({j,vs})=>{const jk='j:'+j.id,jopen=ui.nopen.has(jk)||j.id===curJob||!!q,k=contractOf(j.id);
-        return `<button type="button" class="nrow njob" data-ntog="${esc(jk)}" aria-expanded="${jopen}"><span class="tw">${jopen?'▾':'▸'}</span>${esc(j.data.name||'Untitled estimate')}<span class="ncount">${vs.length} version${vs.length===1?'':'s'}</span></button>
-        ${jopen?(vs.length?vs.map(v=>{const st=stOf(v.head),sg=k.sv&&k.sv.id===v.id,tot=sg?k.revised:+v.head.cost||0;
-          return `<a class="nrow nver${v.id===curVer?' on':''}" href="#v-${esc(v.id)}" data-nv="${esc(v.id)}" data-nj="${esc(j.id)}"${v.id===curVer?' aria-current="page"':''}><b>${esc(v.head.label||'v'+(v.head.num||''))}</b><span class="pill ${pillCls(st)}">${esc(st)}</span><span class="ntot">${navMoney(tot)}</span></a>`}).join(''):'<span class="nempty">No versions yet</span>'):''}`}).join(''):''}</div>`}).join('')
+    return `<div class="ncl"><button type="button" class="nrow ncli" data-ntog="${esc(ck)}" aria-expanded="${copen}"><span class="tw">${copen?'▾':'▸'}</span>${esc(c)}${clientSt(c)!=='Active'?' <span class="sleepy">Sleeping</span>':''}<span class="ncount">${nv} estimate${nv===1?'':'s'}</span></button>
+      ${copen?list.map(({j,vs})=>vs.length?vs.map(v=>{const st=stOf(v.head);
+          return `<a class="nrow nver${v.id===curVer?' on':''}" href="#v-${esc(v.id)}" data-nv="${esc(v.id)}" data-nj="${esc(j.id)}"${v.id===curVer?' aria-current="page"':''}><b>${many?`<span class="nproj">${esc(j.data.name||'Untitled')}</span> `:''}${esc(v.head.label||'v'+(v.head.num||''))}</b><span class="pill ${pillCls(st)}">${esc(st)}</span><span class="ntot">${navMoney(+v.head.cost||0)}</span></a>`}).join(''):`<a class="nrow nver" href="#j-${esc(j.id)}"><b>${esc(j.data.name||'Untitled')}</b><span class="nempty">No versions yet</span></a>`).join(''):''}</div>`}).join('')
    ||`<p class="nnone">${!jobs.size?'No estimates yet.':'Nothing matches.'}</p>`;
 }
 function hubJobOptions(sel){return `<option value="">Not linked</option>${hubJobs.map(h=>`<option value="${esc(h.id)}" ${h.id===sel?'selected':''}>${esc(h.name||'Untitled job')}</option>`).join('')}`}
@@ -1210,10 +1225,12 @@ function renderJob(jid){
   view.querySelectorAll('.tools [data-vact="newfrom"]').forEach(b=>b.addEventListener('click',()=>newVersionFrom(b.dataset.v)));
 }
 /* change orders, shown as a tab on the signed contract version */
-async function newCO(jid,kind){
+async function newCO(jid,kind,pre){
   const k=contractOf(jid);if(!k.sv)return status('That job has no signed contract yet');
   const num=Math.max(0,...jobCOs(jid).filter(c=>(isInt(c)?'internal':'client')===kind).map(c=>c.data.num||0))+1,id=uid('c');
   const data={num,title:'',date:today(),status:'Draft',desc:'',lines:[{id:uid('l'),code:'',desc:'',amt:null}],markup:kind!=='internal',files:[],createdBy:me,signedVersion:k.sv.id};if(kind==='internal')Object.assign(data,{kind,lines:[{id:uid('l'),code:'12010',desc:'Moved out of Misc',amt:null},{id:uid('l'),code:'',desc:'',amt:null}]});
+  if(pre&&pre.code&&pre.amt>0){const a=r2(pre.amt);data.title=pre.title||'';   // started from an over-budget sub invoice: the code and the overage are filled in
+    data.lines=kind==='internal'?[{id:uid('l'),code:'12010',desc:'Moved out of Misc',amt:-a},{id:uid('l'),code:pre.code,desc:pre.desc||'',amt:a}]:[{id:uid('l'),code:pre.code,desc:pre.desc||'',amt:a}]}
   const r=await sb.from('est_change_orders').insert({id,job_id:jid,data}).select('*');if(r.error||!r.data||!r.data.length)return status('Could not create the change order');cos.set(id,r.data[0]);location.hash='c-'+id;
 }
 /* Change orders tab on the home page: every change order on jobs you can see */
@@ -1488,6 +1505,7 @@ function renderCOTab(){
 }
 function delVersionDialog(vid){
   const v=vers.get(vid);if(!v)return;const jid=v.job_id,signed=stOf(v.head)===SIGNED,n=jobCOs(jid).length,others=jobVers(jid).length-1;
+  if(signed&&!canUnsign()){modal('<h2>Signed contract</h2><p>Only Todd Drury can delete a signed contract.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>');return}
   modal(`<h2>Delete ${esc(v.head.label||'this estimate')}?</h2><p>This estimate version and its takeoffs, quotes and adjustments will be removed for everyone. This can't be undone.</p>
   ${signed?`<p class="note warn">This is the job's signed contract.${n?` Its ${n} change order${n===1?'':'s'} stay on the job but won't count toward a contract until another version is signed.`:''}</p>`:''}
   ${others?`<p class="sub">The other ${others} version${others===1?'':'s'} of this estimate stay.</p>`:`<p class="sub">It's the only version, so the whole estimate${n?` and its ${n} change order${n===1?'':'s'}`:''} will be removed.</p>`}
@@ -1608,31 +1626,35 @@ async function openEst(id){
   cur.head=clone(r.data.head||{});cur.body=clone(r.data.body||{});if(!cur.body.lines)cur.body.lines={};cur.loaded=true;
   renderEst();
 }
+/* after a version is marked signed: remind that it's ready for the bookkeeper, with the QuickBooks send right there */
+function signedReminder(){const j=jobs.get(cur&&cur.jobId);if(!j)return;const q=qboOn()&&canQbo(),sent=q&&qboLink('contract',j.id);
+  modal(`<h2>Ready for the bookkeeper</h2><p><b>${esc(clientOf(j))} / ${esc(j.data.name||'')}</b> is now a signed contract. ${sent?'It\'s already in QuickBooks.':q?'Send it to QuickBooks so the bookkeeper can start billing.':qboOn()?'Let the bookkeeper know it\'s ready to send to QuickBooks.':'Let the bookkeeper know it\'s ready.'}</p><div id="srOut" aria-live="polite"></div>
+   <div class="acts"><button class="btn" data-act="close">${q&&!sent?'Later':'OK'}</button>${q&&!sent?'<button class="btn pri" id="srSend">Send to QuickBooks</button>':''}</div>`);
+  $('#srSend')&&$('#srSend').addEventListener('click',async e=>{const m=await qboSend('push-job',{job_id:j.id},e.target,$('#srOut'));if(!m)return;$('#srOut').innerHTML=m;e.target.hidden=true;const c=$('.qbcard');if(c&&cur&&cur.jobId===j.id)c.outerHTML=qboJobCard(j)})}
 function renderEst(){
-  {const k=stOf(cur.head)===SIGNED?contractOf(cur.jobId):null;cur.k=k&&k.sv&&k.sv.id===cur.id?k:null}
-  if((ui.tab==='co'||ui.tab==='cost')&&!cur.k)ui.tab='est';if(ui.tab==='alw')ui.tab='est';
+  cur.k=null;   // change orders (and their columns) live with Production now; the estimate page shows the base contract only
+  if(ui.tab==='co'||ui.tab==='cost')ui.tab='est';if(ui.tab==='alw')ui.tab='est';
   const h=cur.head,j=jobs.get(cur.jobId)||{data:{}},ed=editable(),dis=ed?'':'disabled',canJ=canEditJob(j);
   let lock='';
-  if(stOf(h)===SIGNED)lock=`<div class="note">Signed contract${h.signedOn?' since '+esc(h.signedOn):''}. The base price is locked; changes go through <button class="linkb" data-gotab="co">change orders</button>.${canJ?' To change it, pick a different status above.':''}</div>`;
+  if(stOf(h)===SIGNED)lock=`<div class="note">Signed contract${h.signedOn?' since '+esc(h.signedOn):''}. The base price is locked; changes go through change orders.${canUnsign()?' To change it, pick a different status.':''}</div>`;
   else if(h.locked)lock=`<div class="note">This version is locked${canJ?'. Unlock it on the job page, or copy it as a new version to keep working.':'.'}</div>`;
   else if(!canWrite)lock='<div class="note">View only: your access lets you read estimates but not change them.</div>';
   else if(!ed)lock=`<div class="note">View only: this job belongs to ${esc(who(j.owner))}.</div>`;
   else if(isAdmin&&j.owner!==me)lock=`<div class="note">You're editing ${esc(who(j.owner))}'s estimate.</div>`;
   view.innerHTML=`<section class="band"><a href="#" class="back homebtn" data-client="${esc(clientOf(j))}">⌂ Home</a>
-  <div class="ehead"><div><div class="vtitle crumb"><span class="cl">${esc(clientOf(j))}</span><span class="sl">/</span>${canJ?`<input class="ci" data-j="name" value="${esc(j.data.name||'')}" size="${Math.max(4,(j.data.name||'').length+1)}" placeholder="Estimate name" aria-label="Estimate name">`:`<span class="cl">${esc(j.data.name||'Untitled estimate')}</span>`}<span class="sl">/</span><div class="crumbv"><input class="ci" data-h="label" value="${esc(h.label||'')}" size="${Math.max(3,(h.label||'').length+1)}" ${dis} aria-label="Version name">${jobVers(cur.jobId).length>1?`<select id="vsw" class="inl" aria-label="Switch version">${jobVers(cur.jobId).map(v=>`<option value="${esc(v.id)}" ${v.id===cur.id?'selected':''}>${esc(v.head.label||'v'+v.head.num)} · ${esc(stOf(v.head))}</option>`).join('')}</select>`:''}</div></div>
+  <div class="ehead2">
+  <div class="etop"><div class="vtitle crumb"><a href="#" class="cl back crumbhome" data-client="${esc(clientOf(j))}" title="Go to the home page">${esc(clientOf(j))}</a><span class="sl">/</span>${canJ?`<input class="ci" data-j="name" value="${esc(j.data.name||'')}" size="${Math.max(4,(j.data.name||'').length+1)}" placeholder="Estimate name" aria-label="Estimate name">`:`<span class="cl">${esc(j.data.name||'Untitled estimate')}</span>`}<span class="sl">/</span><div class="crumbv"><input class="ci" data-h="label" value="${esc(h.label||'')}" size="${Math.max(3,(h.label||'').length+1)}" ${dis} aria-label="Version name"></div></div>
     <div class="fields">
-      <div class="fld"><label for="vjc">Client</label>${canJ?`<input id="vjc" data-j="client" list="clientsDl" value="${esc(j.data.client||'')}" autocomplete="off">${clientList()}`:`<div class="ro">${esc(j.data.client||'—')}</div>`}</div>
       <div class="fld"><label for="vja">Address</label>${canJ?`<input id="vja" data-j="address" value="${esc(j.data.address||'')}">`:`<div class="ro">${esc(j.data.address||'—')}</div>`}</div>
-      <div class="fld"><label for="hs">Status</label><select id="hs" data-st ${dis&&!(stOf(h)===SIGNED&&canJ)?'disabled':''}>${STATUSES.map(s=>`<option ${stOf(h)===s?'selected':''}>${s}</option>`).join('')}</select></div>
-      <div class="fld"><label for="vjo">Estimator</label>${isAdmin?`<select id="vjo">${Object.keys(members).sort().map(e=>`<option value="${esc(e)}" ${e===j.owner?'selected':''}>${esc(who(e))}</option>`).join('')}${members[j.owner]?'':`<option selected value="${esc(j.owner)}">${esc(who(j.owner))}</option>`}</select>`:`<div class="ro">${esc(who(j.owner))}</div>`}</div>
+      <div class="fld"><label for="hs">Status</label><select id="hs" data-st ${stOf(h)===SIGNED?(canUnsign()?'':'disabled'):dis}>${STATUSES.map(s=>`<option ${stOf(h)===s?'selected':''}>${s}</option>`).join('')}</select>${stOf(h)===SIGNED&&!canUnsign()?'<small class="sub">Only Todd Drury can change a signed contract.</small>':''}</div>
       <div class="fld"><label for="vjs">Supervisor</label>${canJ?`<input id="vjs" data-j="supervisor" list="superDl" value="${esc(j.data.supervisor||'')}" placeholder="${esc(superOf(j)||'Pick or type a name')}" autocomplete="off"><datalist id="superDl">${superNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`:`<div class="ro">${esc(superOf(j)||'—')}</div>`}</div>
       ${hubJobs.length?`<div class="fld"><label for="vjh">TR Hub job</label>${canJ&&hubJobs.length?`<select id="vjh" data-j="hubJob">${hubJobOptions(j.data.hubJob||'')}</select>`:`<div class="ro">${esc((hubJobs.find(x=>x.id===j.data.hubJob)||{}).name||(hubJobs.length?'Not linked':'Available on the TR Hub'))}</div>`}</div>`:''}
-    </div></div>
-    <div class="sum">${cur.k?`<div class="big"><span>Revised contract</span><b data-o="srev"></b></div><div><span>Base contract</span><b data-o="sprice"></b></div><div><span>Approved changes</span><b data-o="sco"></b></div><div><span>Draft changes (not included)</span><b class="mut" data-o="spend"></b></div>`:`<div class="big"><span>Estimate total</span><b data-o="sprice"></b></div>`}<div><span>Trade costs</span><b data-o="sbase"></b></div><div><span>General markups</span><b data-o="sgen"></b></div><div><span>Overhead + profit</span><b data-o="sohp"></b></div><div><span>Overrides</span><b data-o="sovr"></b></div></div>
+    </div>
   </div>
-  <div class="bigbtns" id="bigb"></div>
-  ${j.id?qboJobCard(j):''}
-  <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="est" aria-selected="${!['auto','rep','alw','co','cost'].includes(ui.tab)}">Estimate</button><button class="tab" role="tab" data-tab="auto" aria-selected="${ui.tab==='auto'}">Auto markups</button><button class="tab" role="tab" data-tab="rep" aria-selected="${ui.tab==='rep'}">Reports</button>${cur.k?`<button class="tab" role="tab" data-tab="co" aria-selected="${ui.tab==='co'}">Change orders <i class="cnt">${jobCOs(cur.jobId).length}</i></button><button class="tab" role="tab" data-tab="cost" aria-selected="${ui.tab==='cost'}">Job costs <i class="cnt">${jobCosts(cur.jobId).length}</i></button><button class="tab soon" disabled title="Coming soon">Purchase orders <i>soon</i></button>`:''}</div>
+  <div class="sum sumw"><div class="big"><span>Total contract price</span><b data-o="sprice"></b></div><div><span>General conditions subtotal</span><b data-o="sgc"></b></div><div><span>Material / trade costs</span><b data-o="sbase"></b></div><div><span>Allowances</span><b data-o="salw"></b></div><div><span>Margin (overhead + profit)</span><b data-o="smar"></b></div><div><span>25% of Misc (extra profit)</span><b data-o="smisc"></b></div></div>
+  <div class="erow"><div class="bigbtns" id="bigb"></div>${j.id?qboJobCard(j):''}</div>
+  </div>
+  <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="est" aria-selected="${!['auto','rep','alw','co','cost'].includes(ui.tab)}">Estimate</button><button class="tab" role="tab" data-tab="auto" aria-selected="${ui.tab==='auto'}">Auto markups</button><button class="tab" role="tab" data-tab="rep" aria-selected="${ui.tab==='rep'}">Reports</button></div>
   <div id="tAlw" ${ui.tab==='alw'?'':'hidden'}></div>
   <div id="tAuto" ${ui.tab==='auto'?'':'hidden'}></div>
   <div id="tRep" ${ui.tab==='rep'?'':'hidden'}></div>
@@ -1653,7 +1675,7 @@ function bindEst(){
   view.querySelectorAll('.crumb input.ci').forEach(i=>i.addEventListener('input',()=>{i.size=Math.max(3,i.value.length+1)}));
   view.querySelectorAll('[data-h]').forEach(el=>el.addEventListener('input',()=>{if(!editable())return;cur.head[el.dataset.h]=el.value;queueSave('h')}));
   $('#hs')&&$('#hs').addEventListener('change',e=>{const st=e.target.value,was=stOf(cur.head),canJ=canEditJob(jobs.get(cur.jobId));
-    if(was===SIGNED){if(!canJ)return;e.target.value=SIGNED;const n=jobCOs(cur.jobId).length;
+    if(was===SIGNED){e.target.value=SIGNED;if(!canUnsign()){modal('<h2>Signed contract</h2><p>Only Todd Drury can change the status of a signed contract.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>');return}const n=jobCOs(cur.jobId).length;
       modal(`<h2>Change ${esc(cur.head.label||'this version')} to ${esc(st)}?</h2><p>It will no longer be the signed contract and it unlocks for editing.${n?` The job's ${n} change order${n===1?'':'s'} stay on the job but won't count toward a contract until a version is signed again.`:''}</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="usok">Change to ${esc(st)}</button></div>`);
       $('#usok').addEventListener('click',async()=>{closeModal();Object.assign(cur.head,{status:st,locked:false,signedOn:'',signedBy:''});pend.h=true;await flush();renderEst();status(`Changed to ${st}`)});return}
     if(!editable())return;
@@ -1661,7 +1683,7 @@ function bindEst(){
     e.target.value=stOf(cur.head);const other=signedVer(cur.jobId);
     if(other&&other.id!==cur.id){modal(`<h2>Already signed</h2><p>${esc(other.head.label||'Another version')} is this job's signed contract. A job can only have one.</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
     const T=totals();modal(`<h2>Mark ${esc(cur.head.label||'this version')} as the signed contract?</h2><p>The base contract becomes <b>${money(T.cost)}</b> and this version locks. From then on, changes are made with change orders.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="sgok">Mark signed</button></div>`);
-    $('#sgok').addEventListener('click',async()=>{closeModal();Object.assign(cur.head,{status:SIGNED,locked:true,signedOn:today(),signedBy:me});pend.h=true;await flush();renderEst();status('Marked as signed contract')})});
+    $('#sgok').addEventListener('click',async()=>{closeModal();Object.assign(cur.head,{status:SIGNED,locked:true,signedOn:today(),signedBy:me});pend.h=true;await flush();renderEst();status('Marked as signed contract');signedReminder()})});
 
   const showTab=tb=>{ui.tab=tb;view.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tb));$('#tAuto').hidden=tb!=='auto';$('#tRep').hidden=tb!=='rep';$('#tCO').hidden=tb!=='co';$('#tAlw').hidden=tb!=='alw';$('#tEst').hidden=tb!=='est';$('#tCost').hidden=tb!=='cost';if(tb==='alw')renderAlw();else if(tb==='auto')renderAuto();else if(tb==='rep')renderRep();else if(tb==='co')renderCOTab();else if(tb==='cost')renderCostTab();else refreshTotals()};
   view.querySelectorAll('[data-tab]').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
@@ -2071,12 +2093,11 @@ function refreshTotals(){
   if(!cur||!grid)return;const T=totals();
   const B0=bases(),ohp0=GROUPS.filter(g=>g.nomu).reduce((s,g)=>s+T.g[g.code].cost,0),ab=cur.k?cur.k.ab:{cost:0,gc:0,ohp:0};
   const tc=B0.base+ab.cost,ohp=ohp0+ab.ohp,tot=T.cost+(cur.k?cur.k.approved:0);   // with a signed contract, the breakdown covers base + approved changes
-  setO('sprice',money(T.cost));setO('sbase',money(tc));setO('sgen',money(tot-tc-ohp));const om=(ohpRule()||{}).mode==='margin';
-  setO('sohp',money(ohp)+(om?(tot?` · ${(ohp/tot*100).toFixed(2)}% margin`:''):((tot-ohp)?` · ${(ohp/(tot-ohp)*100).toFixed(2)}% markup`:'')));
-  const so=setO('sovr',String(T.ovr));so&&so.classList.toggle('ovn',T.ovr>0);
+  {/* green box: base contract only (change orders belong to Production); each line in dollars and as a % of the contract. Margin = overhead + profit */
+   const gcT=(T.g['12000']||{cost:0}).cost,alT=(T.g['ALW']||{cost:0}).cost,sh=(k,v)=>{const el=view.querySelector(`.sum [data-o="${k}"]`);if(el)el.innerHTML=money(v)+(T.cost?` <small>${(v/T.cost*100).toFixed(1)}%</small>`:'')};
+   setO('sprice',money(T.cost));sh('sgc',gcT);sh('sbase',T.cost-gcT-alT-ohp0);sh('salw',alT);sh('smar',ohp0);sh('smisc',(calc('12010').cost||0)*0.25)}
   for(const G of GROUPS){const g=T.g[G.code];setO('gc:'+G.code,g.cost?money(g.cost):'');
     if(cur.k){const co=G.items.reduce((a,it)=>a+(cur.k.appr[it.code]||0),0);setO('gco:'+G.code,co?money(co):'');setO('grv:'+G.code,(g.cost+co)?money(g.cost+co):'')}}
-  if(cur.k){setO('sco',money(cur.k.approved));setO('srev',money(T.cost+cur.k.approved));setO('spend',money(cur.k.pending))}
   const base=bases();
   grid.querySelectorAll('tr.ln').forEach(tr=>{
     const code=tr.dataset.c,c=calc(code,base),isOv=c.isOv;
@@ -2181,7 +2202,7 @@ function costUse(jid,code,skip){let base=0,tot=0;const co={};for(const c of jobC
 function costLeft(b,jid,code,skip){const x=(b&&b.codes[code])||{base:0,cos:{}},u=costUse(jid,code,skip),cob=Object.values(x.cos).reduce((a,v)=>a+v,0),neg=Object.values(x.cos).reduce((a,v)=>a+Math.min(0,v),0);
   return{budget:r2(x.base+cob),used:u,left:r2(x.base+cob-u.tot),baseLeft:r2(x.base+neg-u.base),coLeft:id=>r2((x.cos[id]||0)-(u.co[id]||0))}}
 function costRowHtml(c,showJob,sel){const d=c.data,j=jobs.get(c.job_id)||{data:{}},it=LINE[d.code],co=d.co&&cos.get(d.co),nf=(d.files||[]).length;
-  return `<tr data-cost="${esc(c.id)}" tabindex="0"><td class="num">${esc(d.date||'')}</td>${showJob?`<td><b>${esc(j.data.name||'')}</b><small>${esc(clientOf(j))}</small></td>`:''}<td>${esc(COST_T[d.type]||'')}${co?`<small>${esc(coLabel(co))}</small>`:''}</td><td>${esc(costWho(c))}${d.ref?`<small>Invoice #${esc(d.ref)}</small>`:''}</td><td><span class="num">${esc(d.code||'')}</span> ${esc(it?it.name:'')}${d.desc?`<small>${esc(d.desc)}</small>`:''}</td><td class="r num"><b class="${d.over?(isAlwCode(d.code)?'cst-alw':'cst-over'):''}">${money(+d.amt||0)}</b>${d.over?(isAlwCode(d.code)?'<small class="cst-alw">Over allowance, billable</small>':'<small class="cst-over">Over budget</small>'):''}</td><td>${d.rep?`<span class="pill st-posted">${qboOn()?'Batch':'Report'} #${esc(d.repNum||'')}</span>`:'<span class="pill st-new">New</span>'}${(()=>{const q=qboOn()&&qboLink('cost',c.id);if(!q)return'';const i=q.info||{};return q.qbo_type==='Bill'?`<small class="${i.paid?'qbpaid':'qbopen'}">${i.paid?'Paid in QuickBooks':'In QuickBooks, unpaid'}</small>`:`<small class="qbpaid">In QuickBooks${i.card?' · '+esc(i.card):''}</small>`})()}</td><td>${esc(who(c.created_by))}<small>${nf?nf+' file'+(nf===1?'':'s'):'No file'}</small></td></tr>`}
+  return `<tr data-cost="${esc(c.id)}" tabindex="0"><td class="num">${esc(d.date||'')}</td>${showJob?`<td><b>${esc(j.data.name||'')}</b><small>${esc(clientOf(j))}</small></td>`:''}<td>${esc(COST_T[d.type]||'')}${co?`<small>${esc(coLabel(co))}</small>`:''}</td><td>${esc(costWho(c))}${d.ref?`<small>Invoice #${esc(d.ref)}</small>`:''}</td><td><span class="num">${esc(d.code||'')}</span> ${esc(it?it.name:'')}${d.desc?`<small>${esc(d.desc)}</small>`:''}</td><td class="r num"><b class="${d.over?(isAlwCode(d.code)?'cst-alw':'cst-over'):''}">${money(+d.amt||0)}</b>${d.over?(isAlwCode(d.code)?'<small class="cst-alw">Over allowance, billable</small>':'<small class="cst-over">Over budget</small>'):''}</td><td>${d.rep?`<span class="pill st-posted">${qboOn()?'Batch':'Report'} #${esc(d.repNum||'')}</span>`:'<span class="pill st-new">New</span>'}${(()=>{const q=qboOn()&&qboLink('cost',c.id);if(!q)return'';const i=q.info||{};return q.qbo_type==='Bill'?`<small class="${i.paid?'qbpaid':'qbopen'}">${i.paid?'Paid in QuickBooks':'In QuickBooks, unpaid'}</small>${i.changed?`<small class="cst-over">Bill changed in QuickBooks to ${money(i.qbAmount||0)}</small>`:''}`:`<small class="qbpaid">In QuickBooks${i.card?' · '+esc(i.card):''}</small>`})()}</td><td>${esc(who(c.created_by))}<small>${nf?nf+' file'+(nf===1?'':'s'):'No file'}</small></td></tr>`}
 function costRefresh(){if(busy())return;if(location.hash==='#jc'){const bx=$('#jcbox');if(bx&&ui.ajob)renderEva(bx,ui.ajob)}else if(location.hash==='#costs')renderCostRows();else if(cur&&ui.tab==='cost')renderCostTab();const t=view.querySelector('[data-tab="cost"] .cnt');if(t&&cur)t.textContent=jobCosts(cur.jobId).length}
 
 /* add or edit one cost: phone-friendly, photo straight from the camera */
@@ -2191,33 +2212,32 @@ let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card acc
 const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
-const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=ui.ajob&&jobs.get(ui.ajob);return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Job costs</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}</div>`};
+const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=ui.ajob&&jobs.get(ui.ajob);return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}${isAdmin?`<span class="tabgrp" title="These move to the Production screen once it's built. Only admins see them here for now.">Production (for now):</span><a class="tab tabp" role="tab" href="#jc" aria-selected="${on==='jc'}">Job costs</a><a class="tab tabp" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a>`:''}</div>`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
   if(!d.card)d.card=(c?c.created_by:me||'').toLowerCase();
-  const holders=[...new Set([d.card,...Object.keys(members).filter(e=>['supervisor','admin'].includes(members[e].role)||e===me)])].filter(Boolean).sort((a,b2)=>byName(who(a),who(b2)));
   const ed=!c||costEditable(c),dis=ed?'':'disabled',list=costJobs().sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||'')));
   let jid=c?c.job_id:(list.some(x=>x.id===preJob)?preJob:(list.length===1?list[0].id:''));
   if(!c&&!list.length){modal(`<h2>No jobs to charge yet</h2><p>${myRole==='supervisor'?'No signed jobs list you as the supervisor. Ask the estimator to put your name in the Supervisor field on the job; it has to match your name on the Team page.':'Costs can be charged once a job has a version marked Signed contract.'}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
   const cj=c&&jobs.get(c.job_id),vend=[...new Set([...costs.values()].map(x=>x.data.type==='receipt'?(x.data.vendor||'').trim():'').filter(Boolean))].sort(byName);
   let b=null,adds=[],okOver='';
-  modal(`<h2>${c?(ed?'Edit job cost':'Job cost'):'Add a job cost'}</h2><form id="cxf" novalidate>
-   <div class="fld"><label>Type</label><div class="seg typeseg" role="group" aria-label="Type">${Object.entries(COST_T).map(([k,v])=>`<button type="button" data-ctype="${k}" aria-pressed="${d.type===k}" ${dis}>${v}</button>`).join('')}</div></div>
-   <div class="fld"><label for="cx1">Job</label><select id="cx1" ${c||(preJob&&jid===preJob)?'disabled':''}>${c?`<option value="${esc(jid)}">${cj?esc(clientOf(cj))+' · '+esc(cj.data.name||''):'(deleted job)'}</option>`:`<option value="">Choose a job…</option>${list.map(j=>`<option value="${esc(j.id)}" ${j.id===jid?'selected':''}>${esc(clientOf(j))} · ${esc(j.data.name||'')}</option>`).join('')}`}</select></div>
+  const fixJob=c||(jid&&(preJob===jid||list.length===1)),jj=jobs.get(jid);
+  modal(`<div class="cxhead"><h2>${c&&ed?'Edit ':''}${COST_T[d.type]}</h2>${fixJob&&(jj||cj)?`<div class="cxjob">${esc(clientOf(jj||cj))} / ${esc((jj||cj).data.name||'')}</div>`:''}</div><form id="cxf" novalidate>
+   <div class="fld" ${fixJob?'hidden':''}><label for="cx1">Job</label><select id="cx1" ${fixJob?'disabled':''}>${c?`<option value="${esc(jid)}">${cj?esc(clientOf(cj))+' · '+esc(cj.data.name||''):'(deleted job)'}</option>`:`<option value="">Choose a job…</option>${list.map(j=>`<option value="${esc(j.id)}" ${j.id===jid?'selected':''}>${esc(clientOf(j))} · ${esc(j.data.name||'')}</option>`).join('')}`}</select></div>
    <div class="fld"><label for="cx2">Cost code</label><select id="cx2" ${dis}></select></div>
    <div class="fld" data-only="invoice"><label for="cx3">Subcontractor</label><select id="cx3" ${dis}></select></div>
    <div class="fld" data-only="invoice"><label for="cx4">Bills against</label><select id="cx4" ${dis}></select></div>
    <div class="fld" data-only="receipt"><label for="cx5">Vendor</label><input id="cx5" list="vendDl" value="${esc(d.vendor)}" ${dis} placeholder="e.g. Ridgefield Supply" autocomplete="off"><datalist id="vendDl">${vend.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></div>
-   <div class="fld" data-only="receipt"><label for="cx5c">Paid with</label><select id="cx5c" ${dis}>${holders.map(e=>`<option value="${esc(e)}" ${e===d.card?'selected':''}>${esc(who(e))}'s TR card</option>`).join('')}</select></div>
+   <div class="fld" data-only="receipt"><span class="flab">Paid with</span><div class="cxfixed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v12H2zM2 10h20M6 15h4"/></svg>${esc(who(d.card))}'s TR Amex card</div></div>
    <div class="frow2"><div class="fld"><label for="cx6">Amount</label><input id="cx6" inputmode="decimal" value="${esc(fin(d.amt))}" ${dis} placeholder="0.00"></div><div class="fld"><label for="cx7">Date</label><input id="cx7" type="date" value="${esc(d.date||'')}" ${dis}></div></div>
    <div class="fld" data-only="invoice"><label for="cx8">Invoice #</label><input id="cx8" value="${esc(d.ref||'')}" ${dis}></div>
    <div class="budgetbox" id="cxb"></div>
-   <div class="fld"><label for="cx9">Description (optional)</label><input id="cx9" value="${esc(d.desc||'')}" ${dis} placeholder="e.g. 2x6 studs and LVLs for the addition"></div>
-   <div class="fld"><label>Copy of the receipt or invoice</label><div class="photo" id="cxp"></div>${ed?'<label class="btn sm up" style="margin-top:8px">Take photo or choose file<input type="file" hidden id="cxfile" multiple accept="image/*,.pdf"></label>':''}</div>
+   <div class="fld"><label for="cx9">Description (optional)</label><input id="cx9" value="${esc(d.desc||'')}" ${dis} placeholder="${d.type==='invoice'?'e.g. Rough framing, 2nd payment':'e.g. 2x6 studs and LVLs for the addition'}"></div>
+   <div class="fld"><span class="flab">Photo of the ${d.type==='invoice'?'invoice':'receipt'}</span><div class="cxup">${ed?`<label class="uptile"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></svg><span>Add photo<br>or file</span><input type="file" class="upin" id="cxfile" aria-label="Add a photo or file" multiple accept="image/*,.pdf"></label>`:''}<div class="photo" id="cxp"></div></div></div>
    ${c&&d.rep?`<p class="note">On weekly report #${esc(d.repNum||'')}${reports.get(d.rep)?' ('+esc(reports.get(d.rep).data.date||'')+')':''}.${canPost()?' You can still correct it; the saved report keeps what was sent.':' It can no longer be changed.'}</p>`:''}
    ${c?`<p class="sub">Entered by ${esc(who(c.created_by))}.</p>`:''}<p class="sub" id="cxerr" style="color:var(--ov)"></p>
-   <div class="acts">${c&&ed?'<button type="button" class="btn danger" id="cxdel" style="margin-right:auto">Delete</button>':''}<button type="button" class="btn" data-act="close">${ed?'Cancel':'Close'}</button>${ed?'<button class="btn pri" id="cxsave">Save</button>':''}</div></form>`);
+   <div class="acts">${c&&ed?'<button type="button" class="btn danger" id="cxdel" style="margin-right:auto">Delete</button>':''}<button type="button" class="btn" data-act="close">${ed?'Cancel':'Close'}</button>${ed?`<button class="btn${qboOn()&&!d.rep?'':' pri'}" id="cxsave">Save</button>${qboOn()&&!d.rep?'<button type="button" class="btn pri" id="cxsend">Save and send to QuickBooks</button>':''}`:''}</div></form>`);
   const box=$('#mbox');box.classList.add('wide');const err=t=>{$('#cxerr').textContent=t||''};
   const show=()=>{box.querySelectorAll('[data-only]').forEach(e=>e.hidden=e.dataset.only!==d.type);box.querySelectorAll('[data-ctype]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ctype===d.type))};
   const codeOpts=()=>{const sel=$('#cx2');if(!b){sel.innerHTML=`<option value="">${jid?'Loading…':'Choose a job first'}</option>`;return}
@@ -2238,7 +2258,8 @@ async function costDialog(id,preJob,preType){
       const drafts=jobCOs(jid).filter(x=>x.data.status!=='Approved'&&(x.data.lines||[]).some(l=>l.code===d.code&&+l.amt));
       if(alw){bx.className='budgetbox'+(clw?' bad':over&&a?' good':'');bx.innerHTML=clw+`${nm} is an allowance, so it can go over budget. ${over?`This invoice puts it <b>${money(r2(a-left))}</b> over the allowance; it will be flagged so the overage can be billed to the client.`:`<b>${money(left)}</b> left on the allowance${a?`, <b>${money(r2(left-a))}</b> after this invoice`:''}.`}`;return true}
       bx.className='budgetbox'+(over||clw?' bad':'');
-      bx.innerHTML=clw+(over?`<b>${money(a)}</b> is more than the <b>${money(Math.max(0,left))}</b> left on ${nm} in ${lab}, so this invoice can't be saved. ${drafts.length?`${drafts.map(x=>esc(coLabel(x))).join(', ')} on this cost code ${drafts.length===1?'is':'are'} still a draft. Once approved, pick it under Bills against.`:'Extra work needs an approved change order on this cost code before the sub can bill for it.'}`
+      const canCo=canEditJob(jobs.get(jid));
+      bx.innerHTML=clw+(over?`<p class="overhd"><b>You are trying to pay a sub more than the contracted amount.</b></p><p>This invoice is <b>${money(a)}</b>, but only <b>${money(Math.max(0,left))}</b> is left on ${nm} in ${lab}. Before it can be paid, you must either enter a <b>change order</b> for this work that is billable to the client, or create a <b>no charge internal change order</b> because TR is responsible for the missing costs.</p>${drafts.length?`<p>${drafts.map(x=>esc(coLabel(x))).join(', ')} on this cost code ${drafts.length===1?'is':'are'} still a draft. Once approved, pick it under Bills against.</p>`:''}${canCo?`<div class="overacts"><button type="button" class="btn sm pri" data-overco="client">New change order (billable)</button><button type="button" class="btn sm" data-overco="internal">New internal change order (no charge)</button></div><p class="sub">This invoice isn't saved. Enter it again once the change order is approved.</p>`:'<p class="sub">Ask the office to start the change order. Enter the invoice again once it\'s approved.</p>'}`
         :`<b>${money(left)}</b> left on ${nm} in ${lab}${a?`, <b>${money(r2(left-a))}</b> after this invoice`:''}. Whole cost code: ${money(r2(L2.used.tot))} spent of ${money(L2.budget)}.`);
       return !over}
     const after=r2(L2.left-a),over=after<-0.004;if(isAlwCode(d.code)){bx.className='budgetbox'+(clw?' bad':a&&over?' good':'');bx.innerHTML=clw+`${nm} is an allowance, so it can go over budget. ${a&&over?`This receipt puts it <b>${money(-after)}</b> over the allowance; it will be flagged so the overage can be billed to the client.`:`<b>${money(L2.left)}</b> left on the allowance${a?`, <b>${money(after)}</b> after this receipt`:''}.`}`;return true}
@@ -2246,34 +2267,43 @@ async function costDialog(id,preJob,preType){
     bx.innerHTML=clw+(!L2.budget?`${nm} has no budget on this job. The receipt can be saved, but it will show as over budget.`
       :`<b>${money(L2.left)}</b> left on ${nm} (${money(r2(L2.used.tot))} spent of ${money(L2.budget)}).${a?(over?` This receipt puts it <b>${money(-after)}</b> over budget. It can still be saved and will be flagged.`:` <b>${money(after)}</b> left after this receipt.`):''}`);
     return true};
-  const files=()=>{$('#cxp').innerHTML=[...(d.files||[]).map(f=>`<span>${fileLink(f)}${ed?` <button type="button" class="x" data-fdel="${esc(f.id)}" aria-label="Remove file">×</button>`:''}</span>`),...adds.map((f,i)=>`<span>${f.url?`<img src="${f.url}" alt="">`:''}${esc(f.file.name)} <span class="sub">${kb(f.file.size)}</span><button type="button" class="x" data-anew="${i}" aria-label="Remove file">×</button></span>`)].join('')||'<span class="sub">Nothing attached yet.</span>'};
+  const files=()=>{$('#cxp').innerHTML=[...(d.files||[]).map(f=>`<span>${fileLink(f)}${ed?` <button type="button" class="x" data-fdel="${esc(f.id)}" aria-label="Remove file">×</button>`:''}</span>`),...adds.map((f,i)=>`<span>${f.url?`<img src="${f.url}" alt="">`:''}${esc(f.file.name)} <span class="sub">${kb(f.file.size)}</span><button type="button" class="x" data-anew="${i}" aria-label="Remove file">×</button></span>`)].join('')||(ed?'':'<span class="sub">Nothing attached.</span>')};
   const loadJob=async()=>{b=null;codeOpts();check();if(!jid)return;const want=jid;let nb;try{nb=await budgetOf(jid)}catch{err('Could not load this job\'s budget. Close and try again.');return}if(want!==jid||!$('#cxf'))return;b=nb;codeOpts();subOpts();coOpts();check()};
   show();files();loadJob();
   box.querySelectorAll('[data-ctype]').forEach(x=>x.addEventListener('click',()=>{if(!ed)return;d.type=x.dataset.ctype;show();codeOpts();subOpts();coOpts();check()}));
-  $('#cx1').addEventListener('change',e=>{jid=e.target.value;d.code='';d.co='';loadJob()});
+  $('#cx1')&&$('#cx1').addEventListener('change',e=>{jid=e.target.value;d.code='';d.co='';loadJob()});
   $('#cx2').addEventListener('change',e=>{d.code=e.target.value;d.co='';subOpts();coOpts();check()});
   $('#cx3').addEventListener('change',e=>{d.sub=e.target.value});
   $('#cx4').addEventListener('change',e=>{d.co=e.target.value;check()});
   $('#cx6').addEventListener('input',check);
+  $('#cxb').addEventListener('click',e=>{const o=e.target.closest('[data-overco]');if(!o||!jid||!b)return;
+    const L2=costLeft(b,jid,d.code,id),left=d.co&&cos.get(d.co)?L2.coLeft(d.co):L2.baseLeft,a=num($('#cx6').value)||0,sn=subName($('#cx3').value)||'sub',ref=$('#cx8').value.trim();
+    closeModal();newCO(jid,o.dataset.overco,{code:d.code,amt:a-Math.max(0,left),title:`${sn} over budget on ${d.code}`,desc:`${sn}${ref?' invoice '+ref:''}: over the contracted amount`})});
   $('#cxfile')&&$('#cxfile').addEventListener('change',e=>{for(const f of e.target.files){if(f.size>20*1048576){err(`${f.name} is over the 20 MB limit`);continue}adds.push({file:f,url:/^image\//.test(f.type)?URL.createObjectURL(f):null})}e.target.value='';files()});
   $('#cxp').addEventListener('click',e=>{const a=e.target.closest('[data-fdel]'),n=e.target.closest('[data-anew]');if(a&&ed){d.files=(d.files||[]).filter(f=>f.id!==a.dataset.fdel);files()}else if(n){adds.splice(+n.dataset.anew,1);files()}});
-  $('#cxf').addEventListener('submit',async e=>{e.preventDefault();if(!ed)return;err('');
+  let sendNow=false;$('#cxsend')&&$('#cxsend').addEventListener('click',()=>{sendNow=true;$('#cxf').requestSubmit()});
+  $('#cxsave')&&$('#cxsave').addEventListener('click',()=>{sendNow=false});
+  $('#cxf').addEventListener('submit',async e=>{e.preventDefault();if(!ed)return;err('');const sendIt=sendNow;sendNow=false;
     d.amt=num($('#cx6').value);d.date=$('#cx7').value;d.vendor=$('#cx5').value.trim();d.ref=$('#cx8').value.trim();d.desc=$('#cx9').value.trim();
     if(!jid)return err('Pick the job.');if(!b)return err('The budget is still loading. Try again in a moment.');if(!d.code)return err('Pick the cost code.');if(!d.amt)return err('Enter the amount.');if(!d.date)return err('Enter the date.');
-    if(d.type==='invoice'){if(!d.sub)return err('Pick the subcontractor.');if(d.amt<0)return err('Enter a sub invoice as a positive amount.');if(!check())return err('This is over the remaining budget, so it can\'t be saved.');d.vendor=subName(d.sub)}
-    else{if(!d.vendor)return err('Enter the vendor.');d.sub='';d.co='';d.ref='';d.card=$('#cx5c').value}
+    if(d.type==='invoice'){if(!d.sub)return err('Pick the subcontractor.');if(d.amt<0)return err('Enter a sub invoice as a positive amount.');if(!check())return err('This is over the remaining budget, so it can\'t be saved.');d.vendor=subName(d.sub);delete d.card}
+    else{if(!d.vendor)return err('Enter the vendor.');d.sub='';d.co='';d.ref=''}
     if(!(d.files||[]).length&&!adds.length)return err(`Attach a photo or file of the ${d.type==='invoice'?'invoice':'receipt'}.`);
     const L2=costLeft(b,jid,d.code,id);d.over=d.amt>L2.left+0.004;
-    if(d.type==='receipt'&&d.over&&!isAlwCode(d.code)&&okOver!==d.code+'|'+d.amt){okOver=d.code+'|'+d.amt;$('#cxsave').textContent='Save anyway';return err(`Over budget: this receipt puts ${d.code} ${LINE[d.code]?LINE[d.code].name:''} ${money(r2(d.amt-L2.left))} over its budget. Tap Save anyway to keep it; it will be flagged red for the office.`)}
-    const btn=$('#cxsave');btn.disabled=true;const cid=c?c.id:uid('x');
+    if(d.type==='receipt'&&d.over&&!isAlwCode(d.code)&&okOver!==d.code+'|'+d.amt){okOver=d.code+'|'+d.amt;$('#cxsave').textContent='Save anyway';$('#cxsend')&&($('#cxsend').textContent='Save anyway and send');return err(`Over budget: this receipt puts ${d.code} ${LINE[d.code]?LINE[d.code].name:''} ${money(r2(d.amt-L2.left))} over its budget. Tap Save anyway to keep it; it will be flagged red for the office.`)}
+    const btn=$('#cxsave');btn.disabled=true;$('#cxsend')&&($('#cxsend').disabled=true);const cid=c?c.id:uid('x');
     while(adds.length){const f=adds[0];status(`Uploading ${f.file.name}…`);const path=`${jid}/costs/${cid}/${uid('f')}-${f.file.name.replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'_').slice(-80)}`;
       const up=await sb.storage.from('est-files').upload(path,f.file,{contentType:f.file.type||undefined,upsert:false});
-      if(up.error){btn.disabled=false;status('');files();return err(`Could not upload ${f.file.name}. Nothing was saved yet; try again.`)}
+      if(up.error){btn.disabled=false;$('#cxsend')&&($('#cxsend').disabled=false);status('');files();return err(`Could not upload ${f.file.name}. Nothing was saved yet; try again.`)}
       (d.files=d.files||[]).push({id:uid('f'),path:up.data&&up.data.path||path,name:f.file.name,size:f.file.size,at:Date.now(),by:me});adds.shift()}
     d.updatedBy=me;
     const r=c?await sb.from('est_costs').update({data:clone(d),updated_at:nowIso()}).eq('id',cid).select('*'):await sb.from('est_costs').insert({id:cid,job_id:jid,created_by:me,data:clone(d)}).select('*');
-    if(r.error||!r.data||!r.data.length){btn.disabled=false;files();status('Could not save the cost');return err('Could not save. Check your connection and try again.')}
-    costs.set(cid,r.data[0]);closeModal();status(`${COST_T[d.type]} saved to ${d.code}${d.over?' (over budget)':''}`);costRefresh()});
+    if(r.error||!r.data||!r.data.length){btn.disabled=false;$('#cxsend')&&($('#cxsend').disabled=false);files();status('Could not save the cost');return err('Could not save. Check your connection and try again.')}
+    costs.set(cid,r.data[0]);closeModal();status(`${COST_T[d.type]} saved to ${d.code}${d.over?' (over budget)':''}`);costRefresh();
+    if(sendIt&&qboOn()){status('Checking the budget…');const K=await sendCheck([costs.get(cid)]);
+      if(K.bad.length){status('Saved, not sent');modal(`<h2>Saved, but not sent to QuickBooks</h2><p>${sendCheckMsg(K.bad)}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return}
+      status('Sending to QuickBooks…');const B=await makeBatch([costs.get(cid)]);if(!B){status('Saved, but it could not be sent. Use Send to QuickBooks later.');return}
+      costRefresh();reportView(B.id,B.bad);qboSendReport(B.id)}});
   $('#cxdel')&&$('#cxdel').addEventListener('click',()=>{modal(`<h2>Delete this ${COST_T[d.type].toLowerCase()}?</h2><p>${money(+c.data.amt||0)} on ${esc(c.data.code)} comes off the job's actual costs. This can't be undone.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="cxdok">Delete</button></div>`);
     $('#cxdok').addEventListener('click',async()=>{closeModal();const r=await sb.from('est_costs').delete().eq('id',c.id).select('id');if(r.error||!r.data||!r.data.length)return status('Could not delete the cost');costs.delete(c.id);status('Cost deleted');costRefresh()})});
 }
@@ -2358,14 +2388,14 @@ function reportDialog(){
   $('#mbox').addEventListener('change',e=>{const id=e.target.dataset.rs;if(id){e.target.checked?sel.add(id):sel.delete(id);upd()}});
   $('#rpok').addEventListener('click',async()=>{const email=$('#rpem').value.trim();try{localStorage.setItem('cost_rep_email',email)}catch{}
     const pick=items.filter(c=>sel.has(c.id));if(!pick.length)return;$('#rpok').disabled=true;
-    const num=Math.max(0,...[...reports.values()].filter(r=>r.created_by===me).map(r=>+r.data.num||0))+1,id=uid('w');
-    const snap=pick.map(c=>{const j=jobs.get(c.job_id)||{data:{}},d=c.data,co=d.co&&cos.get(d.co);return{id:c.id,job:j.data.name||'',client:clientOf(j),date:d.date||'',type:d.type,who:costWho(c),ref:d.ref||'',code:d.code||'',codeName:LINE[d.code]?LINE[d.code].name:'',desc:d.desc||'',amt:r2(+d.amt||0),over:!!d.over,co:co?coLabel(co):'',files:(d.files||[]).length}});
-    const data={num,date:today(),by:me,byName:who(me),items:snap,total:r2(snap.reduce((a,x)=>a+x.amt,0)),emailTo:email};
+    let pick2=pick;if(qboOn()){status('Checking budgets and photos…');const K=await sendCheck(pick);pick2=K.ok;
+      if(K.bad.length){$('#rperr').innerHTML=sendCheckMsg(K.bad);K.bad.forEach(x=>{sel.delete(x.c.id);const cb=$(`[data-rs="${x.c.id}"]`);if(cb){cb.checked=false;cb.disabled=true}});upd();
+        if(!pick2.length){status('');return}
+        if(!$('#rpok').dataset.warned){$('#rpok').dataset.warned='1';$('#rpok').disabled=false;$('#rpok').textContent=`Send the other ${pick2.length}`;status('');return}}}
     status('Saving the report…');
-    const r=await sb.from('est_cost_reports').insert({id,created_by:me,data}).select('*');
-    if(r.error||!r.data||!r.data.length){$('#rpok').disabled=false;status('');return $('#rperr').textContent='Could not save the report. Check your connection and try again.'}
-    reports.set(id,r.data[0]);let bad=0;
-    for(const c of pick){const u=await sb.from('est_costs').update({data:{...clone(c.data),rep:id,repNum:num},updated_at:nowIso()}).eq('id',c.id).select('*');if(u.error||!u.data||!u.data.length)bad++;else costs.set(c.id,u.data[0])}
+    const B=await makeBatch(pick2,email);
+    if(!B){$('#rpok').disabled=false;status('');return $('#rperr').textContent='Could not save the report. Check your connection and try again.'}
+    const {id,num,bad}=B;
     status(Q?`Batch #${num} saved, sending to QuickBooks…`:`Weekly report #${num} saved`);closeModal();if(location.hash==='#costs'){ui.cstat='rep';renderCosts()}
     reportView(id,bad);if(qboOn())qboSendReport(id)});
 }
@@ -2384,6 +2414,27 @@ async function qboSendReport(id){const box=$('#qbRepOut'),btn=$('#qbRepSend');if
   out.innerHTML=`<p class="note ${bad.length?'warn':'qbok'}" role="status">${data.env==='sandbox'?'<b>QuickBooks test company:</b> ':''}${data.sent} sent${bad.length?`, ${bad.length} not sent:<br>${bad.map(x=>{const y=it.get(x.id)||{};return esc(`${y.who||''} ${money(+y.amt||0)}: ${x.error}`)}).join('<br>')}`:'.'}</p>`;
   costRefresh()}
 function bindQbRep(id){const b=$('#qbRepSend');b&&b.addEventListener('click',()=>qboSendReport(id))}
+/* saves a numbered batch (weekly report) of entries and locks them; used by Send to QuickBooks and by a single entry's "Save and send" */
+/* checked right before anything goes to QuickBooks (Todd's rules): every entry needs its photo, and a sub invoice
+   can't be more than what's left on its cost code (base contract or its change order) at the moment it's sent */
+async function sendCheck(pick){const ok=[],bad=[],bud={};
+  for(const c of pick){const d=c.data||{};
+    if(!(d.files||[]).length){bad.push({c,why:`no photo of the ${d.type==='invoice'?'invoice':'receipt'} is attached`});continue}
+    if(d.type==='invoice'){let b=bud[c.job_id];if(!b){try{b=bud[c.job_id]=await budgetOf(c.job_id)}catch{bad.push({c,why:'the job\'s budget couldn\'t be checked; try again'});continue}}
+      const L=costLeft(b,c.job_id,d.code,c.id),left=d.co&&cos.get(d.co)?L.coLeft(d.co):L.baseLeft;
+      if(!isAlwCode(d.code)&&(+d.amt||0)>left+0.004){bad.push({c,why:`you are trying to pay a sub more than the contracted amount: it's ${money(+d.amt||0)} but only ${money(Math.max(0,left))} is left on ${d.code}${d.co&&cos.get(d.co)?' in '+coLabel(cos.get(d.co)):''}. Enter a change order billable to the client, or a no charge internal change order if TR is responsible for the missing costs`});continue}}
+    ok.push(c)}
+  return {ok,bad}}
+const sendCheckMsg=bad=>`<b>Not sent:</b><br>${bad.map(x=>esc(`${costWho(x.c)} ${money(+x.c.data.amt||0)}: ${x.why}.`)).join('<br>')}<br>These stay as New entries until they're fixed.`;
+async function makeBatch(pick,email){
+  const num=Math.max(0,...[...reports.values()].filter(r=>r.created_by===me).map(r=>+r.data.num||0))+1,id=uid('w');
+  const snap=pick.map(c=>{const j=jobs.get(c.job_id)||{data:{}},d=c.data,co=d.co&&cos.get(d.co);return{id:c.id,job:j.data.name||'',client:clientOf(j),date:d.date||'',type:d.type,who:costWho(c),ref:d.ref||'',code:d.code||'',codeName:LINE[d.code]?LINE[d.code].name:'',desc:d.desc||'',amt:r2(+d.amt||0),over:!!d.over,co:co?coLabel(co):'',files:(d.files||[]).length}});
+  const data={num,date:today(),by:me,byName:who(me),items:snap,total:r2(snap.reduce((a,x)=>a+x.amt,0)),emailTo:email||''};
+  const r=await sb.from('est_cost_reports').insert({id,created_by:me,data}).select('*');
+  if(r.error||!r.data||!r.data.length)return null;
+  reports.set(id,r.data[0]);let bad=0;
+  for(const c of pick){const u=await sb.from('est_costs').update({data:{...clone(c.data),rep:id,repNum:num},updated_at:nowIso()}).eq('id',c.id).select('*');if(u.error||!u.data||!u.data.length)bad++;else costs.set(c.id,u.data[0])}
+  return {id,num,bad}}
 function reportView(id,bad){
   const r=reports.get(id);if(!r)return;const d=r.data,items=d.items||[];
   modal(`<h2>${qboOn()?'Sent to QuickBooks':'Weekly report'} #${esc(d.num)}</h2><p class="sub">${esc(d.byName||who(r.created_by))} · ${esc(d.date||'')} · ${items.length} entr${items.length===1?'y':'ies'} · <b>${money(+d.total||0)}</b></p>
