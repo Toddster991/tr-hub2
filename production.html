@@ -345,6 +345,7 @@ body.prod #nav,body.prod .navtog{display:none!important}
 .st-Sent{background:#e4ecf7;color:#1f3d66}.cosend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}.cosend .sub{max-width:560px}
 .pcl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.pcl b{display:block;font-weight:600}.pcl small{font-size:12px;color:var(--mut)}
 .paddcl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.paddcl input{flex:1 1 140px;min-height:40px}#pPortal>a.btn{margin-top:8px;text-decoration:none;display:inline-flex}
+body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .bar .modpill{background:#f3dfa0;color:#6b4b00}body.cfo .bar .modico{background:#9a6d00}body.cfo #nav,body.cfo .navtog{display:none!important}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -577,7 +578,8 @@ let companyAuto=null;
 const $=s=>document.querySelector(s),view=$('#view');
 /* the same app serves two TR Hub pages: estimating.html and production.html (which sets window.EST_MODE='production').
    Both read the same jobs, costs and change orders; only what's shown differs. */
-const PROD=window.EST_MODE==='production';
+const PROD=window.EST_MODE==='production',CFO=window.EST_MODE==='cfo';   // cfo.html: the CFO Dashboard (WIP), same live data
+if(CFO){document.body.classList.add('cfo');document.title='TR Hub · CFO Dashboard';const mp=$('.bar .modpill');if(mp)mp.innerHTML='<span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>CFO Dashboard'}
 if(PROD){document.body.classList.add('prod');document.title='TR Hub · Production';const mp=$('.bar .modpill');if(mp)mp.innerHTML='<span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></span>Production'}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[$,%\s]/g,''));return isFinite(n)?n:null};
@@ -1267,13 +1269,13 @@ async function newCO(jid,kind,pre){
 /* ---------- WIP report (Todd's WIP spreadsheet, summed over every active job) ----------
    Per job: Contract = signed contract; Change Orders = approved client COs (internal ones excluded); Revised = Contract + COs;
    Estimated Job Costs = projected final cost from Job costs (actual + est. to complete per code); Markup = Revised - Est. costs;
-   Margin = Markup / Revised; Est Cost to Complete = Job costs' est. to complete; Invoiced To Date = bookkeeper (job.data.billing.inv);
+   Margin = Markup / Revised; Est Cost to Complete = Job costs' est. to complete; Invoiced To Date = QuickBooks (qbo_links billing, read on open) else Billing-tab invoices else typed (job.data.billing.inv);
    Balance To Invoice = Revised - Invoiced; Working Capital = Balance To Invoice - Est Cost to Complete.
    Company: Credits and Debits (bookkeeper) and Monthly Overhead live in est_wip row 'main', readable only by people with WIP access.
    Total Working Capital = sum of Working Capital + Credits - Debits; Months of WC = Total / Monthly Overhead. */
 const WIP_DEF={credits:[{id:'c1',name:'Savings Account',amt:null},{id:'c2',name:'Checking Account 1',amt:null},{id:'c3',name:'Checking Account 2',amt:null}],
   debits:[{id:'d1',name:'Credit Card 1',amt:null},{id:'d2',name:'Credit Card 2',amt:null},{id:'d3',name:'Other',amt:null}],overhead:null,overheadNote:'Excludes design staff'};
-let wipData=null,wipReady=null,wipSaveT=null;
+let wipData=null,wipReady=null,wipSaveT=null,wipPulledAt=0;
 const wipSum=a=>r2((a||[]).reduce((s,x)=>s+(+x.amt||0),0));
 function wipSave(){status('Unsaved changes…');clearTimeout(wipSaveT);wipSaveT=setTimeout(async()=>{wipData.updatedBy=me;wipData.updatedOn=nowIso();
   const r=await sb.from('est_wip').upsert({id:'main',data:clone(wipData),updated_at:nowIso()}).select('id');status(r.error||!r.data||!r.data.length?'Could not save the WIP figures':'All changes saved')},600)}
@@ -1286,7 +1288,7 @@ async function wipRows(){
 }
 async function renderWip(){
   cur=null;jobView=null;coView=null;grid=null;
-  if(!canWip()){location.replace('#');return}
+  if(!canWip()){if(CFO){view.innerHTML=`<section class="band"><h1>CFO Dashboard</h1><p>The WIP report is only for people ticked for WIP on Estimating's Team page. Ask Todd to add you.</p></section>`;return}location.replace('#');return}
   view.innerHTML=`<section class="band">${homeTabs('wip')}<div class="lhead"><div><h1>WIP</h1><p class="sub">Work in progress and working capital across every active project with a signed contract. Blue fields are entered by the bookkeeper. Only people ticked for WIP on the Team page see this tab.</p></div><div class="topbtns"><button class="btn sm" id="wipcsv">Copy as CSV</button></div></div>
    <div class="tools"><label class="chk"><input type="checkbox" class="ck" id="wipall" ${ui.wipall?'checked':''}> Include sleeping clients</label>${canQboRead()&&[...qboLinks.values()].some(l=>l.kind==='job')?'<button type="button" class="btn sm" id="wipqb">Refresh invoiced from QuickBooks</button>':''}<span class="sub" id="wipmsg"></span></div>
    <div id="wipbox"><p class="sub">Loading every job's numbers…</p></div></section>`;
@@ -1296,6 +1298,8 @@ async function renderWip(){
   if(!wipData){const r=await sb.from('est_wip').select('data').eq('id','main').maybeSingle();
     if(r.error){if(location.hash==='#wip')$('#wipbox').innerHTML='<p class="note warn">The WIP figures aren\'t set up in the database yet. Run the updated setup SQL in Supabase, then reload.</p>';return}
     wipData={...clone(WIP_DEF),...((r.data&&r.data.data)||{})}}
+  if(canQboRead()&&[...qboLinks.values()].some(l=>l.kind==='job')&&Date.now()-wipPulledAt>15*60e3){wipPulledAt=Date.now();$('#wipmsg').textContent='Reading invoices from QuickBooks…';
+    qboPull('pull-all',{}).then(()=>{if(location.hash==='#wip')renderWip()}).catch(x=>{const m=$('#wipmsg');if(m)m.textContent='Could not read QuickBooks: '+(x.message||'')})}
   const rows=await wipRows();const box=$('#wipbox');if(!box||location.hash!=='#wip')return;
   const ed=canWip(),dis=ed?'':'disabled',T={contract:0,co:0,rev:0,est:0,mk:0,etc:0,inv:0,bal:0,wc:0};rows.forEach(r=>{for(const k in T)T[k]+=r[k]});
   const pct=v=>v==null?'—':(v*100).toFixed(1)+'%',red=v=>v<-0.004?' cst-over':'';
@@ -1304,7 +1308,7 @@ async function renderWip(){
     ${ed?`<button class="linkb" data-wadd="${k}">+ Add a line</button>`:''}<div class="wiptot"><span>Subtotal</span><b data-o="wip${k}">${money(k==='credits'?cr:db)}</b></div></div>`;
   box.innerHTML=`<div class="scroll"><table class="evatbl wiptbl"><thead><tr><th>Job Name</th><th class="r">Contract Amount</th><th class="r">Change Orders</th><th class="r">Revised Budget</th><th class="r">Estimated Job Costs</th><th class="r">Estimated Markup</th><th class="r">Expected Margin</th><th class="r">Est Cost to Complete</th><th class="r">Invoiced To Date</th><th class="r">Balance To Invoice</th><th class="r">Working Capital</th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td><a class="vlink" href="#" data-wjob="${esc(r.j.id)}">${esc(r.j.data.name||'Untitled job')}</a><small>${esc(clientOf(r.j))}${r.err?' · budget could not load':''}</small></td><td class="r num">${money(r.contract)}</td><td class="r num">${r.co?money(r.co):'—'}</td><td class="r num">${money(r.rev)}</td><td class="r num">${money(r.est)}</td><td class="r num${red(r.mk)}">${money(r.mk)}</td><td class="r num${red(r.mk)}">${pct(r.mg)}</td><td class="r num">${money(r.etc)}</td>
-     <td class="evc">${hasInvoices(r.j.id)?`<div class="r num" title="From issued invoices on the Billing tab">${money(r.inv)}</div>`:`<input class="cell r evin" data-winv="${esc(r.j.id)}" inputmode="decimal" value="${esc(fin((r.j.data.billing||{}).inv))}" ${dis} placeholder="0.00" aria-label="Invoiced to date for ${esc(r.j.data.name||'')}">`}</td><td class="r num" data-o="wbal:${esc(r.j.id)}">${money(r.bal)}</td><td class="r num${red(r.wc)}" data-o="wwc:${esc(r.j.id)}">${money(r.wc)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">No active projects with a signed contract yet.</td></tr>'}
+     <td class="evc">${qboBill(r.j.id)?`<div class="r num" title="From QuickBooks${qboBill(r.j.id).at?', read '+esc(new Date(qboBill(r.j.id).at).toLocaleString()):''}">${money(r.inv)}</div><small class="r">QuickBooks</small>`:hasInvoices(r.j.id)?`<div class="r num" title="From issued invoices on the Billing tab">${money(r.inv)}</div>`:`<input class="cell r evin" data-winv="${esc(r.j.id)}" inputmode="decimal" value="${esc(fin((r.j.data.billing||{}).inv))}" ${dis} placeholder="0.00" aria-label="Invoiced to date for ${esc(r.j.data.name||'')}">`}</td><td class="r num" data-o="wbal:${esc(r.j.id)}">${money(r.bal)}</td><td class="r num${red(r.wc)}" data-o="wwc:${esc(r.j.id)}">${money(r.wc)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">No active projects with a signed contract yet.</td></tr>'}
    </tbody><tfoot><tr><td>Total (${rows.length} job${rows.length===1?'':'s'})</td><td class="r num">${money(T.contract)}</td><td class="r num">${money(T.co)}</td><td class="r num">${money(T.rev)}</td><td class="r num">${money(T.est)}</td><td class="r num${red(T.mk)}">${money(T.mk)}</td><td class="r num${red(T.mk)}">${pct(T.rev?T.mk/T.rev:null)}</td><td class="r num">${money(T.etc)}</td><td class="r num" data-o="winv">${money(T.inv)}</td><td class="r num" data-o="wbal">${money(T.bal)}</td><td class="r num${red(T.wc)}" data-o="wwc">${money(T.wc)}</td></tr></tfoot></table></div>
    <div class="wipgrid">${acct('credits','Credits')}${acct('debits','Debits')}
     <div class="wipcard"><h3>Monthly overhead</h3><div class="wiprow"><input class="cell r evin" id="wipoh" inputmode="decimal" value="${esc(fin(wipData.overhead))}" ${dis} placeholder="0.00" aria-label="Monthly overhead"></div><input class="cell sub" id="wipohn" value="${esc(wipData.overheadNote||'')}" ${dis} placeholder="Note" aria-label="Overhead note"></div>
@@ -1826,6 +1830,7 @@ function bindAuto(){
     renderAuto();refreshTotals();queueSave('b')});
 }
 /* ---------- reports ---------- */
+const HUB_OLD_APP='https://toddster991.github.io/tr-hub/';   // the older schedule app (billing forecast, materials) until it moves into TR Hub 2
 const CO={name:'TR Design Build',addr:'134 Old Ridgefield Rd  •  Wilton, CT 06897-3048  •  203-664-1303'};
 /* TR logo: tr-logo.png next to this page in the tr-hub2 repo. Missing (or in Claude's preview) → the name in type, as before. */
 const LOGO_URL='tr-logo.png';let logoImg;   // undefined = not tried, null = none
@@ -2287,7 +2292,7 @@ let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card acc
 const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
-const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=ui.ajob&&jobs.get(ui.ajob);return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
+const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
@@ -2936,7 +2941,7 @@ async function route(){
   if(m){grid=null;if(listLoaded||cos.has(m[1]))renderCO(m[1]);else view.innerHTML='<section class="band"><p class="note">Loading change order…</p></section>';return}
   m=hsh.match(/^#j-([A-Za-z0-9-]+)$/);
   if(m){grid=null;if(!listLoaded){view.innerHTML='<section class="band"><p class="note">Loading…</p></section>';return}const lv=latestVer(m[1]);location.replace('#'+(lv?'v-'+lv.id:''));return}
-  grid=null;PROD?renderProdHome():renderList();
+  grid=null;if(CFO){if(canWip())location.replace('#wip');else view.innerHTML=`<section class="band"><h1>CFO Dashboard</h1><p>The WIP report is only for people ticked for WIP on Estimating's Team page. Ask Todd to add you.</p></section>`;return}PROD?renderProdHome():renderList();
 }
 addEventListener('hashchange',route);
 $('#navTog').addEventListener('click',()=>{const o=document.body.classList.toggle('navopen');$('#navTog').setAttribute('aria-expanded',o)});
@@ -3041,7 +3046,7 @@ async function onSession(session){
   const m=await sb.from('est_members').select('email,role').ilike('email',email).limit(1);
   if(m.error&&/est_members|relation|schema cache/i.test(m.error.message||'')){view.innerHTML='<section class="band"><p class="note warn">This database isn\'t set up yet. Run the estimating setup SQL in Supabase first.</p></section>';$('#signOut').hidden=false;return}
   if(m.error||!m.data||!m.data.length){authView('denied',email);$('#signOut').hidden=false;return}
-  const role=m.data[0].role;started=true;me=email;myRole=role;if(role==='supervisor'&&!PROD&&(!location.hash||location.hash==='#'))history.replaceState(null,'','#costs');isAdmin=role==='admin';canWrite=role==='admin'||role==='estimator';
+  const role=m.data[0].role;started=true;me=email;myRole=role;if(role==='supervisor'&&!PROD&&!CFO&&(!location.hash||location.hash==='#'))history.replaceState(null,'','#costs');isAdmin=role==='admin';canWrite=role==='admin'||role==='estimator';
   $('#signOut').hidden=false;$('#setPw').hidden=false;$('#whoami').textContent=`${email} (${roleName(role)})`;
   status('Loading…');view.innerHTML='<section class="band"><p class="note">Loading jobs…</p></section>';
   try{await loadAll()}catch(e){status('Could not load estimating data');view.innerHTML=`<section class="band"><p class="note warn">Couldn't load estimating data. If this is the first time, the estimating tables may not be set up in Supabase yet.</p></section>`;return}
