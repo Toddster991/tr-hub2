@@ -58,6 +58,11 @@ td.r,th.r{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-bo
 @media print{body *{visibility:hidden}.doc,.doc *{visibility:visible}.doc{position:absolute;left:0;top:0;width:100%;box-shadow:none;padding:0}.dacts,.sign{display:none!important}.docwrap{background:none;position:static}}
 @media (max-width:620px){.doc{padding:22px 18px}.dinfo{grid-template-columns:1fr 1fr}h1{font-size:34px}}
 </style>
+<style id="lacss">.lasheet h3{margin:16px 0 6px;font-size:15px}.lahd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}.lahd>div{background:#fbf3f7;border:1px solid #efd3e0;border-radius:8px;padding:4px 10px;display:flex;flex-direction:column;gap:0;line-height:1.25}
+.lahd span{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}.lahd b{font-size:13px}.lahd small{color:#6b7280;font-size:12px}.latbl{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}.latbl th,.latbl td{border:1px solid #ece6ea;padding:2px 6px;font-size:13px}
+.latbl thead th{background:#faf5f8;font-weight:600;text-align:center}.latbl .latask{text-align:left}.latbl .laowncol{width:23%}.latbl .laown,.latbl td.laownc{border-left:2px solid #d9bfcc}.latbl th.laown{text-align:left}.latbl td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.latbl .lawk{background:#f4e3ec}.latbl .lad{width:28px;min-width:28px;max-width:28px;padding:1px 0}.latbl .lad small{display:block;font-weight:400;color:#6b7280}.latbl .latoday{background:#fde68a}
+.latbl .lac{padding:0;width:28px;min-width:28px;max-width:28px;height:28px}.latbl .lac.on{background:#a8346b}.latbl .lawk0{border-left:2px solid #d9bfcc}.lagrid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.laleads{border-collapse:collapse;width:100%}.laleads th,.laleads td{border-bottom:1px solid #eee;padding:6px;text-align:left;font-size:13px}
+.lanotes{background:#fff;border:1px solid #ece6ea;border-radius:10px;padding:10px 12px;font-size:13px}.lawks{margin-bottom:10px}@media(max-width:800px){.lagrid2{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <header class="hb-top" id="hbTop"></header>
@@ -97,9 +102,9 @@ HUB.start(async ctx => {
     const invoiced = inv.reduce((a, i) => a + i.total, 0), open = inv.reduce((a, i) => a + i.balance, 0), paid = pay.reduce((a, p) => a + p.amount, 0);
     const tabs = S.jobs.length > 1 ? `<div class="jobtabs" role="group" aria-label="Your projects">${S.jobs.map(j => `<button type="button" data-job="${esc(j.id)}" aria-pressed="${j.id === pick}">${esc(j.name || 'Project')}</button>`).join('')}</div>` : '';
     const billNote = J.billingError ? `<p class="empty">Invoices and payments couldn't be loaded just now. Refresh to try again.</p>` : (!J.billing || !J.billing.linked) ? `<p class="empty">Invoices and payments will show here once billing starts.</p>` : '';
+    const looks = J.look || [];
     const TABS = [['fin', 'Financials'], ['co', 'Change orders'], ['sched', 'Schedule'], ['look', '3 week look ahead'], ['min', 'Meeting minutes'], ['pho', 'Photos'], ['sign', 'Sign offs']];
     const SOON = { sched: ['Schedule', 'Your project schedule: each phase and when it starts and finishes.', 'M4 6h9M7 12h10M10 18h10M4 3v18'],
-      look: ['3 week look ahead', 'What’s happening on your job over the next three weeks: crews, deliveries and inspections.', 'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15'],
       min: ['Meeting minutes', 'Notes and decisions from your project meetings.', 'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h6'],
       pho: ['Photos', 'Progress photos from your job, by date.', 'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
       sign: ['Sign offs', 'Review and sign off on your orders and selections: cabinets, windows, doors and more.', 'M3 17l3-1 11-11-2-2L4 14l-1 3zM14 5l2 2M3 21h18'] };
@@ -118,7 +123,8 @@ HUB.start(async ctx => {
         <span class="fr"><span class="fnum"><span>New project total value</span><b>${money(total)}</b></span><span class="fnum"><span>Paid to date</span><b>${money(paid)}</b></span><span class="fnum due"><span>Balance due now</span><b>${money(open)}</b></span><span class="fgo">Open financials →</span></span></button>
       <div class="tiles">
         <button type="button" class="tile2${pend.length ? ' hot' : ''}" data-tab="co"><span class="tb"><span class="tico">${ico(I.co)}</span><span class="ttag">${pend.length ? pend.length + ' waiting' : 'Approvals'}</span></span><span class="tbody"><b>Change orders</b><span>Review and approve change orders, and see the ones you've signed.</span><em>${pend.length ? `${pend.length} waiting for you` : `${cos.length} signed`}</em></span></button>
-        ${['sign', 'sched', 'look', 'min', 'pho'].map(k => `<button type="button" class="tile2 soonT" data-tab="${k}"><span class="tb"><span class="tico">${ico(SOON[k][2])}</span><span class="ttag">Coming soon</span></span><span class="tbody"><b>${SOON[k][0]}</b><span>${SOON[k][1]}</span><em>Not available yet</em></span></button>`).join('')}
+        <button type="button" class="tile2" data-tab="look"><span class="tb"><span class="tico">${ico(LAICO)}</span><span class="ttag">${looks.length ? 'Week ' + esc(String(looks[0].data.weekNo || '')) : 'Weekly'}</span></span><span class="tbody"><b>3 week look ahead</b><span>What’s happening on your job over the next three weeks: crews, deliveries and inspections.</span><em>${looks.length ? 'Updated for the week of ' + laWeek(looks[0].week_start) : 'Your supervisor posts it each week'}</em></span></button>
+        ${['sign', 'sched', 'min', 'pho'].map(k => `<button type="button" class="tile2 soonT" data-tab="${k}"><span class="tb"><span class="tico">${ico(SOON[k][2])}</span><span class="ttag">Coming soon</span></span><span class="tbody"><b>${SOON[k][0]}</b><span>${SOON[k][1]}</span><em>Not available yet</em></span></button>`).join('')}
       </div>`;
     else if (tab === 'fin') body = `${waiting}${!J.snap ? '<div class="card"><p class="empty">Your project summary is being set up. Check back soon.</p></div>' : ''}
       <div class="stats">
@@ -146,10 +152,17 @@ HUB.start(async ctx => {
       </tbody><tfoot><tr><td>All allowances</td><td class="r">${money(alw.reduce((a, x) => a + x.budget, 0))}</td><td class="r">${money(alw.reduce((a, x) => a + x.spent, 0))}</td><td class="r">${money(alw.reduce((a, x) => a + x.budget - x.spent, 0))}</td><td></td></tr></tfoot></table></div></div>` : ''}`;
     else if (tab === 'co') body = `<div class="card ${pend.length ? 'pending' : ''}"><h2>Waiting for your approval</h2>${pend.length ? pend.map(c => `<div class="pco"><div><b>${esc(c.label)} · ${esc(c.title || 'Change order')}</b><div class="sm">${money(c.price)}${c.days ? ` · adds ${c.days} working day${c.days === 1 ? '' : 's'} to the schedule` : ''}${c.sentOn ? ' · sent ' + d8(c.sentOn) : ''}</div></div><button type="button" class="btn dark" style="width:auto" data-review="${esc(c.id)}">Review and approve</button></div>`).join('') : '<p class="empty">Nothing is waiting for you right now. When TR Design Build sends you something to approve, it shows here.</p>'}</div>
       <div class="card"><h2>Signed</h2>${cos.length ? `<div class="scroll"><table><thead><tr><th>Change order</th><th>Approved</th><th class="r">Amount</th><th></th></tr></thead><tbody>${cos.map(c => `<tr><td>${esc(c.label)} · ${esc(c.title || 'Change order')}</td><td class="sm">${c.sig ? `Signed by ${esc(c.sig.name)}<div>${new Date(c.sig.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>` : d8(c.date)}</td><td class="r">${money(c.price)}</td><td class="r"><button type="button" class="lbtn" data-view="${esc(c.id)}">View</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No signed change orders yet.</p>'}</div>`;
+    else if (tab === 'look') { const w = looks.find(x => x.id === laPick) || looks[0];
+      body = looks.length ? `${looks.length > 1 ? `<div class="jobtabs lawks" role="group" aria-label="Pick a week">${looks.map(x => `<button type="button" data-law="${esc(x.id)}" aria-pressed="${x === w}">Week ${esc(String(x.data.weekNo || ''))} · ${laWeek(x.week_start)}</button>`).join('')}</div>` : ''}
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">${w === looks[0] ? 'This week’s look ahead' : 'Week of ' + laWeek(w.week_start)}</h2><button type="button" class="lbtn" id="laprint">Print</button></div>
+        <p class="muted" style="font-size:14px;margin:6px 0 14px">Shaded days are when each task is planned. Plans can shift with weather, inspections and deliveries; your supervisor updates this every week.</p>${laSheet(w)}</div>`
+        : '<div class="card soonbox"><h2>3 week look ahead</h2><p class="muted" style="margin:0 auto;max-width:460px">Your supervisor posts the plan for the next three weeks here once work is underway. Check back soon.</p></div>'; }
     else { const [t, d, ic] = SOON[tab]; body = `<div class="card soonbox"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8a949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg><h2>${t}</h2><p class="muted" style="margin:0 auto;max-width:460px">${d} This is coming soon.</p></div>`; }
     app.innerHTML = `${head}${body}<p class="muted" style="font-size:13px">Questions about your account? Contact TR Design Build at 203-664-1303.${J.env === 'sandbox' ? ' <b>(Test data.)</b>' : ''}</p>`;
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; try { history.replaceState(null, '', '#' + tab + (preview ? '' : '')); } catch (_) {} draw(); });
-    app.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { pick = b.dataset.job; draw(); });
+    app.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { pick = b.dataset.job; laPick = null; draw(); });
+    app.querySelectorAll('[data-law]').forEach(b => b.onclick = () => { laPick = b.dataset.law; draw(); });
+    { const lp = app.querySelector('#laprint'); if (lp) lp.onclick = () => laPrint(looks.find(x => x.id === laPick) || looks[0]); }
     app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => doc(cos.find(c => c.id === b.dataset.view), J, false));
     app.querySelectorAll('[data-review]').forEach(b => b.onclick = () => doc(pend.find(c => c.id === b.dataset.review), J, true));
     app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => pdf(J, b.dataset.pdf, b));
@@ -164,6 +177,25 @@ HUB.start(async ctx => {
     catch (e) { if (w) w.close(); alert(e.message); }
     btn.disabled = false; btn.textContent = t;
   }
+
+  // 3 week look ahead: the same sheet the supervisor sees, minus the internal notice ticks
+  let laPick = null;
+  const LAICO = 'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15';
+  const laDate = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const laYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const laAdd = (s, n) => { const d = laDate(s); d.setDate(d.getDate() + n); return laYmd(d); };
+  const laWeek = s => laDate(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  function laSheet(r) { const d = r.data, wk = d.weeks || 4, td = laYmd(new Date()), days = [];
+    for (let w = 0; w < wk; w++) for (let k = 0; k < 5; k++) days.push(laAdd(r.week_start, w * 7 + k));
+    const own = [...new Set((d.tasks || []).map(t => (t.owner || '').trim()).filter(Boolean))];
+    return `<div class="lasheet"><div class="lahd"><div><span>Supervisor</span><b>${esc(d.sup.name || '')}</b><small>${[d.sup.phone, d.sup.email].filter(Boolean).map(esc).join(' · ')}</small></div><div><span>Week ${esc(String(d.weekNo || ''))}</span><b>${laWeek(r.week_start)}</b><small>${wk} week look ahead</small></div></div>
+      <div class="scroll"><table class="latbl" style="min-width:${220+200+28 * days.length}px"><colgroup><col>${days.map(() => '<col style="width:28px">').join('')}<col class="laowncol"></colgroup><thead><tr><th rowspan="2" class="latask">Task</th>${Array.from({ length: wk }, (_, w) => `<th colspan="5" class="lawk">Week of ${laDate(laAdd(r.week_start, w * 7)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</th>`).join('')}<th rowspan="2" class="laown">Who</th></tr>
+      <tr>${days.map((x, i) => `<th class="lad${x === td ? ' latoday' : ''}${i % 5 === 0 ? ' lawk0' : ''}">${'MTWTF'[i % 5]}<small>${laDate(x).getDate()}</small></th>`).join('')}</tr></thead><tbody>
+      ${(d.tasks || []).map(t => `<tr><td>${esc(t.name)}</td>${days.map((x, i) => `<td class="lac${(t.days || []).includes(x) ? ' on' : ''}${i % 5 === 0 ? ' lawk0' : ''}"></td>`).join('')}<td class="sm laownc">${esc(t.owner || '')}</td></tr>`).join('') || `<tr><td colspan="${2 + days.length}" class="empty">Nothing scheduled this week.</td></tr>`}</tbody></table></div>
+      <div class="lagrid2"><div><h3>Orders and selections</h3>${(d.leads || []).length ? `<table class="laleads"><thead><tr><th>Item</th><th>Status</th><th>Date</th><th>Note</th></tr></thead><tbody>${d.leads.map(x => `<tr><td>${esc(x.item)}</td><td>${x.status ? `<span class="pill">${esc(x.status)}</span>` : ''}</td><td class="sm">${x.date ? laDate(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</td><td class="sm">${esc(x.note || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None listed.</p>'}</div>
+      <div>${d.notes ? `<h3>Notes</h3><div class="lanotes">${esc(d.notes).replace(/\n/g, '<br>')}</div>` : ''}</div></div></div>`; }
+  function laPrint(r) { if (!r) return; const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print.'); return; }
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>3 week look ahead · week ${esc(String(r.data.weekNo || ''))}</title><style>${document.getElementById('lacss').textContent}body{font:12px/1.35 Arial,sans-serif;color:#1f2933;margin:18px}@page{size:landscape;margin:10mm}.laprt{display:flex;align-items:center;gap:14px;margin-bottom:10px}</style></head><body><div class="laprt"><img src="./tr-logo.png" alt="TR Design Build" height="40"><div><b>3 week look ahead</b><br>${esc(r.data.project || '')}${r.data.address ? ' · ' + esc(r.data.address) : ''}</div></div>${laSheet(r)}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`); w.document.close(); }
 
   // a change order as a document: view a signed one, or review and approve one that's waiting
   function doc(c, J, signNow) {

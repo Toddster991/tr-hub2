@@ -357,6 +357,14 @@ body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .ba
 .budpl{display:grid;grid-template-columns:minmax(320px,1fr) minmax(340px,1fr);gap:16px;margin:6px 0 14px}.budinc,.budsumtbl{background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 16px}.budinc h3{margin:0 0 8px}
 .budmu{margin-top:10px;align-items:center;gap:8px}.budmu label{display:flex;flex-direction:column;font-size:13px}.budmu label small{color:#6b7280}.budsumtbl table{width:100%;border-collapse:collapse}.budsumtbl td{padding:5px 4px;font-variant-numeric:tabular-nums}
 .budsumtbl .bst td{border-top:1px solid var(--line,#ddd);font-weight:600}.budsumtbl .bni td{font-size:17px}.budsumtbl .bmo td{color:var(--accd);font-weight:600}@media(max-width:800px){.budpl{grid-template-columns:1fr}}
+/* look ahead */
+.laedit input.cell{width:100%;padding:2px 4px;min-height:0;font-size:13px}.laedit label.sub{font-size:11px}.laedit select.cell{padding:0 4px}.laed input.cell{width:100%;padding:3px 6px;min-height:0;font-size:13px}.laed td{vertical-align:middle;padding:1px 3px}.ladb{display:block;width:28px;height:28px;border:0;background:transparent;cursor:pointer;padding:0}.ladb:hover{background:#eef2e4}.ladb.on{background:#5f7f2e}
+.laed .lac{padding:0}.laleads input.cell,.laleads select.cell{width:100%}textarea.lanotes{width:100%;font:inherit}.lahist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.lahist a{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--line,#ddd);border-radius:999px;background:#fff;text-decoration:none;color:inherit;font-size:13px}
+.lahist a.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--accl,#e8efd8)}.lahist a:hover{background:#f4f1ea}.lahist .pill{font-size:11px;padding:0 6px}.lash{background:#f4d2e1;color:#a8346b}@media(max-width:900px){.lahd{grid-template-columns:1fr 1fr}.lagrid2{grid-template-columns:1fr}}
+.laed td{height:28px}.laed input.cell{height:25px;border-color:transparent;background:transparent}.laed input.cell:hover,.laed input.cell:focus{border-color:var(--line,#ccc);background:#fff}.laed input.ck{width:16px;height:16px;margin:0}
+.laedit input.cell{height:22px}.laweeks select{font:inherit;font-size:12px;padding:0 2px;height:20px;width:auto}.lamain .tools{margin:4px 0}.laleads td{padding:2px 4px}.laleads input.cell,.laleads select.cell{height:26px;padding:2px 6px}
+.laed .x,.laleads .x{height:22px;min-height:0;padding:0 6px;line-height:1}.lahrow{display:flex;gap:6px}.lahrow input{flex:1;min-width:0}
+.latbl.laed td{padding:0 3px;height:28px}.latbl.laed td.lac{padding:0}.laed input.cell{height:26px;box-sizing:border-box}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -2451,7 +2459,7 @@ let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card acc
 const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
-const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
+const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a><a class="tab" role="tab" href="#la" aria-selected="${on==='look'}">3 week look ahead</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
@@ -3033,6 +3041,121 @@ async function portalPeople(jid){const box=$('#pPeople');if(!box)return;const j=
       :await sb.from('hub_access').insert({email,name,grp:'client',role:'Client',modules:{},job_scope:'assigned',is_admin:false,active:true,job_ids:[jid]});
     if(w.error){msg.textContent='Could not add them: '+w.error.message;return}
     msg.innerHTML=`Done. ${esc(name||email)} can sign in at <b>toddster991.github.io/tr-hub2</b> with this email; they'll get a sign-in code by email the first time.`;$('#pclEmail').value='';$('#pclName').value='';portalPeople(jid)})}}
+/* ---------- 3 week look ahead (Production). One est_lookahead row per job per week (week_start = a Monday).
+   data = {weekNo,weeks,client,project,address,sup:{name,phone,email},tasks:[{id,name,owner,days:[ymd],n2,n1}],leads:[{id,item,status,date,note}],notes,shared,sharedAt,sharedBy}.
+   Only the newest week is edited; older weeks are the record. "Start next week" copies the newest forward. Clients see shared weeks on their portal. ---------- */
+const LA_LEADS=['Windows','Doors','Cabinetry','Plumbing fixtures','Wallpaper','Cabinetry color','Stone countertop','Paint colors','Cabinetry hardware'];
+const LA_STATUS=['','Needs selection','Selected','Ordered','Delivered','Installed'];
+const LA_ROWS=16;
+const laPad=d=>{d.tasks=d.tasks||[];while(d.tasks.length<LA_ROWS)d.tasks.push({id:uid('lt'),name:'',owner:'',days:[],n2:false,n1:false});return d};
+const LA_NOTES='Inspection order\n1 - Footings\n2 - Rough framing, electric, plumbing, HVAC\n3 - Insulation\n4 - Underground utilities\n5 - Final';
+const laYmd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const laDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const laMonday=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const laAdd=(s,n)=>{const d=laDate(s);d.setDate(d.getDate()+n);return laYmd(d)};
+const laDays=r=>{const out=[];for(let w=0;w<(r.data.weeks||4);w++)for(let k=0;k<5;k++)out.push(laAdd(r.week_start,w*7+k));return out};
+const laWeekLabel=s=>laDate(s).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+let laRows=new Map(),laJob=null,laSaveT=null,laOn=true;
+async function laLoad(jid,force){if(laJob===jid&&!force)return;const r=await sb.from('est_lookahead').select('id,job_id,week_start,data,created_by,updated_at').eq('job_id',jid).order('week_start',{ascending:false});
+  if(r.error){laOn=false;throw r.error}laOn=true;laRows=new Map((r.data||[]).map(x=>[x.id,x]));laJob=jid}
+const laList=()=>[...laRows.values()].sort((a,b)=>b.week_start.localeCompare(a.week_start));
+const laCanEdit=j=>!!j&&canCostJob(j)&&['admin','estimator','supervisor'].includes(myRole);
+function laSave(row){status('Unsaved changes…');clearTimeout(laSaveT);laSaveT=setTimeout(async()=>{row.data.updatedBy=me;row.data.updatedOn=nowIso();
+  const r=await sb.from('est_lookahead').upsert({id:row.id,job_id:row.job_id,week_start:row.week_start,data:clone(row.data),created_by:row.created_by||me,updated_at:nowIso()}).select('id');
+  status(r.error||!r.data||!r.data.length?'Could not save the look ahead':'All changes saved')},700)}
+async function laCreate(row){laRows.set(row.id,row);status('Saving…');
+  const r=await sb.from('est_lookahead').insert({id:row.id,job_id:row.job_id,week_start:row.week_start,data:clone(row.data),created_by:me,updated_at:nowIso()}).select('id');
+  if(r.error||!r.data||!r.data.length){laRows.delete(row.id);status('');modal(`<h2>Couldn't start that week</h2><p>${esc(r.error&&r.error.message||'The database refused it.')}</p><div class="acts"><button class="btn pri" data-act="close">OK</button></div>`);return false}
+  status('All changes saved');location.hash='#la/'+row.id;return true}
+function laFirst(j){const sup=superOf(j),sl=sup.toLowerCase(),em=Object.entries(members).find(([e,m])=>(m.name||'').trim().toLowerCase()===sl||e===sl),hp=hubPeople.find(p=>(p.name||'').trim().toLowerCase()===sl)||{};
+  return laPad({weekNo:1,weeks:4,client:clientOf(j),project:j.data.name||'',address:j.data.address||'',sup:{name:sup,email:em?em[0]:'',phone:hp.phone||hp.cell||hp.mobile||''},
+    tasks:[],leads:[1,2,3].map(()=>({id:uid('ll'),item:'',status:'',date:'',note:''})),notes:LA_NOTES,shared:false,createdBy:me,createdOn:nowIso()})}
+function laNext(prev,ws){const d=clone(prev.data),steps=Math.max(1,Math.round((laDate(ws)-laDate(prev.week_start))/864e5/7));
+  d.weekNo=(+d.weekNo||0)+steps;d.shared=false;delete d.sharedAt;delete d.sharedBy;d.rolledFrom=prev.id;d.createdBy=me;d.createdOn=nowIso();
+  d.tasks=(d.tasks||[]).filter(t=>!(t.days||[]).length||(t.days||[]).some(x=>x>=ws)).map(t=>({...t,days:(t.days||[]).filter(x=>x>=ws)}));   // finished tasks drop off; past days clear
+  return laPad(d)}
+/* the read-only sheet: used for older weeks, printing, and (copied in client.html) the client portal */
+function laSheet(r,opts={}){const d=r.data,days=laDays(r),wk=d.weeks||4,td=laYmd(new Date()),own=[...new Set((d.tasks||[]).map(t=>(t.owner||'').trim()).filter(Boolean))];
+  return `<div class="lasheet"><div class="lahd"><div><span>Client</span><b>${esc(d.client||'')}</b></div><div><span>Project</span><b>${esc(d.project||'')}</b>${d.address?`<small>${esc(d.address)}</small>`:''}</div>
+   <div><span>Supervisor</span><b>${esc(d.sup&&d.sup.name||'')}</b><small>${[d.sup&&d.sup.phone,d.sup&&d.sup.email].filter(Boolean).map(esc).join(' · ')}</small></div><div><span>Week ${esc(String(d.weekNo||''))}</span><b>${esc(laWeekLabel(r.week_start))}</b><small>${wk} week look ahead</small></div></div>
+   <div class="scroll"><table class="latbl" style="min-width:${260+240+28*days.length}px"><colgroup><col>${days.map(()=>'<col style="width:28px">').join('')}<col class="laowncol"></colgroup><thead><tr><th rowspan="2" class="latask">Task</th>${Array.from({length:wk},(_,w)=>`<th colspan="5" class="lawk">Week of ${esc(laDate(laAdd(r.week_start,w*7)).toLocaleDateString([],{month:'short',day:'numeric'}))}</th>`).join('')}<th rowspan="2" class="laown">Owner</th></tr>
+    <tr>${days.map((x,i)=>`<th class="lad${x===td?' latoday':''}${i%5===0?' lawk0':''}">${'MTWTF'[i%5]}<small>${laDate(x).getDate()}</small></th>`).join('')}</tr></thead><tbody>
+    ${(()=>{const ts=(d.tasks||[]).filter(t=>(t.name||'').trim());if(opts.internal)while(ts.length<LA_ROWS)ts.push({name:'',owner:'',days:[]});return ts})().map(t=>`<tr><td>${esc(t.name)}&nbsp;</td>${days.map((x,i)=>`<td class="lac${(t.days||[]).includes(x)?' on':''}${i%5===0?' lawk0':''}"></td>`).join('')}<td class="sub laownc">${esc(t.owner||'')}</td></tr>`).join('')||`<tr><td colspan="${2+days.length}" class="empty">No tasks this week.</td></tr>`}</tbody></table></div>
+   <div class="lagrid2"><div><h3>Long lead items</h3><table class="laleads"><thead><tr><th>Item</th><th>Status</th><th>Date</th><th>Note</th></tr></thead><tbody>${(d.leads||[]).filter(x=>(x.item||'').trim()).map(x=>`<tr><td>${esc(x.item)}</td><td>${x.status?`<span class="pill">${esc(x.status)}</span>`:''}</td><td>${x.date?esc(laDate(x.date).toLocaleDateString([],{month:'short',day:'numeric'})):''}</td><td class="sub">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table></div>
+    <div><h3>Notes</h3><div class="lanotes">${esc(d.notes||'').replace(/\n/g,'<br>')}</div></div></div></div>`}
+async function renderLook(id){
+  cur=null;jobView=null;coView=null;grid=null;
+  if(listLoaded&&needPick())return renderPicker('look');
+  const j=activeJob();if(!j){view.innerHTML=`<section class="band">${homeTabs('look')}<p class="sub">Loading…</p></section>`;return}
+  view.innerHTML=`<section class="band">${homeTabs('look')}<p class="sub">Loading the look aheads…</p></section>`;
+  try{await laLoad(j.id)}catch{view.innerHTML=`<section class="band">${homeTabs('look')}<p class="note warn">The 3 week look ahead isn't set up in the database yet. An admin needs to run hub2-lookahead-setup.sql in Supabase, then reload.</p></section>`;return}
+  if(!location.hash.startsWith('#la'))return;
+  const L=laList(),newest=L[0],r=(id&&laRows.get(id))||newest,ed=laCanEdit(j),live=!!r&&r===newest&&ed,mon=laYmd(laMonday());
+  const target=newest?(newest.week_start<mon?mon:laAdd(newest.week_start,7)):mon;
+  const hist=L.length?`<div class="lahist" role="list" aria-label="Weeks">${L.map(x=>`<a role="listitem" href="#la/${esc(x.id)}" class="${x===r?'on':''}"><b>Week ${esc(String(x.data.weekNo||''))}</b><span>${esc(laDate(x.week_start).toLocaleDateString([],{month:'short',day:'numeric'}))}</span>${x.data.shared?'<span class="pill lash">Shared</span>':x===newest?'<span class="pill">Draft</span>':'<span class="pill">Record</span>'}</a>`).join('')}</div>`:'';
+  let body='';
+  if(!r)body=`<div class="empty"><p>No look ahead for this job yet.</p>${ed?`<button class="btn pri" id="lafirst">Start the first look ahead (week of ${esc(laWeekLabel(mon))})</button><p class="sub">Client, project, address and the supervisor's details fill in from the job.</p>`:'<p class="sub">The job\'s supervisor starts it.</p>'}</div>`;
+  else if(!live)body=`${r!==newest?`<p class="note">This is the record for the week of ${esc(laWeekLabel(r.week_start))}. It can't be changed. <a href="#la">Go to the current week</a></p>`:''}${laSheet(r,{internal:true})}`;
+  else{laPad(r.data);const d=r.data,days=laDays(r),wk=d.weeks||4,td=laYmd(new Date());
+    const owners=[...new Set(['TR crew',...subs.map(s=>s.name),'Client','Town inspector'])];
+    body=`<div class="lahd laedit"><div><span>Client</span><input class="cell" data-lf="client" value="${esc(d.client||'')}" aria-label="Client"></div>
+      <div><span>Project</span><input class="cell" data-lf="project" value="${esc(d.project||'')}" aria-label="Project"><input class="cell sub" data-lf="address" value="${esc(d.address||'')}" placeholder="Address" aria-label="Address"></div>
+      <div><span>Supervisor</span><input class="cell" data-ls="name" value="${esc(d.sup&&d.sup.name||'')}" aria-label="Supervisor name"><div class="lahrow"><input class="cell sub" data-ls="phone" value="${esc(d.sup&&d.sup.phone||'')}" placeholder="Phone" inputmode="tel" aria-label="Supervisor phone"><input class="cell sub" data-ls="email" value="${esc(d.sup&&d.sup.email||'')}" placeholder="Email" aria-label="Supervisor email"></div></div>
+      <div><span>Week ${esc(String(d.weekNo||''))}</span><b>${esc(laWeekLabel(r.week_start))}</b><label class="sub laweeks">Show <select id="laweeks">${[3,4].map(n=>`<option ${n===wk?'selected':''}>${n}</option>`).join('')}</select> weeks</label></div></div>
+     <datalist id="laOwners">${owners.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+     <p class="sub">Type each task and its owner, then click the days it's on.</p>
+     <div class="scroll"><table class="latbl laed" style="min-width:${260+240+28*days.length+34}px"><colgroup><col>${days.map(()=>'<col style="width:28px">').join('')}<col class="laowncol"><col style="width:34px"></colgroup><thead><tr><th rowspan="2" class="latask">Task</th>${Array.from({length:wk},(_,w)=>`<th colspan="5" class="lawk">Week of ${esc(laDate(laAdd(r.week_start,w*7)).toLocaleDateString([],{month:'short',day:'numeric'}))}</th>`).join('')}<th rowspan="2" class="laown">Owner</th><th rowspan="2"></th></tr>
+      <tr>${days.map((x,i)=>`<th class="lad${x===td?' latoday':''}${i%5===0?' lawk0':''}">${'MTWTF'[i%5]}<small>${laDate(x).getDate()}</small></th>`).join('')}</tr></thead><tbody>
+      ${(d.tasks||[]).map(t=>`<tr><td><input class="cell" data-lt="${esc(t.id)}" data-tf="name" value="${esc(t.name||'')}" placeholder="Task" aria-label="Task"></td>
+        ${days.map((x,i)=>`<td class="lac${i%5===0?' lawk0':''}"><button type="button" class="ladb${(t.days||[]).includes(x)?' on':''}" data-lday="${esc(t.id)}" data-d="${x}" aria-pressed="${(t.days||[]).includes(x)}" aria-label="${esc(t.name||'Task')} on ${esc(laDate(x).toDateString())}"></button></td>`).join('')}<td class="laownc"><input class="cell" list="laOwners" data-lt="${esc(t.id)}" data-tf="owner" value="${esc(t.owner||'')}" placeholder="Owner" aria-label="Owner of ${esc(t.name||'task')}"></td>
+        <td><button class="x" data-ltdel="${esc(t.id)}" aria-label="Remove ${esc(t.name||'task')}">×</button></td></tr>`).join('')}</tbody></table></div>
+     <div class="tools"><button class="linkb" id="ltadd">+ Add a task</button></div>
+     <div class="lagrid2"><div><h3>Long lead items</h3><table class="laleads"><thead><tr><th>Item</th><th>Status</th><th>Date</th><th>Note</th><th></th></tr></thead><tbody>
+      ${(d.leads||[]).map(x=>`<tr><td><input class="cell" data-ll="${esc(x.id)}" data-lf2="item" value="${esc(x.item||'')}" placeholder="Item" aria-label="Item"></td><td><select class="cell" data-ll="${esc(x.id)}" data-lf2="status" aria-label="Status of ${esc(x.item||'item')}">${LA_STATUS.map(s=>`<option ${s===(x.status||'')?'selected':''} value="${esc(s)}">${esc(s||'—')}</option>`).join('')}</select></td>
+        <td><input type="date" class="cell" data-ll="${esc(x.id)}" data-lf2="date" value="${esc(x.date||'')}" aria-label="Date for ${esc(x.item||'item')}"></td><td><input class="cell" data-ll="${esc(x.id)}" data-lf2="note" value="${esc(x.note||'')}" placeholder="Vendor, lead time…" aria-label="Note for ${esc(x.item||'item')}"></td><td><button class="x" data-lldel="${esc(x.id)}" aria-label="Remove ${esc(x.item||'item')}">×</button></td></tr>`).join('')}</tbody></table><button class="linkb" id="lladd">+ Add an item</button></div>
+      <div><h3>Notes</h3><textarea class="cell lanotes" id="lanotes" rows="14" aria-label="Notes">${esc(d.notes||'')}</textarea></div></div>`}
+  const acts=r?`<div class="topbtns">${live?(r.data.shared?'<button class="btn sm" id="launshare">Stop sharing with client</button>':'<button class="btn pri sm" id="lashare">Share with client</button>'):''}<button class="btn sm" id="laprint">Print</button>${ed&&r===newest?`<button class="btn sm" id="lanext">Start the week of ${esc(laWeekLabel(target))}</button>`:''}</div>`:'';
+  view.innerHTML=`<section class="band">${homeTabs('look')}<div class="lhead"><div><h1>3 week look ahead</h1><p class="sub">${r?(r.data.shared?`Shared with the client${r.data.sharedAt?' on '+esc(new Date(r.data.sharedAt).toLocaleDateString()):''}. Changes show on their portal as you make them.`:live?'Draft: the client can\'t see this week until you share it.':'Saved record.'):'Crews, subs, deliveries and inspections for the next three weeks.'}</p></div>${acts}</div>
+   ${hist}<div class="lamain">${body}</div></section>`;
+  const d=r&&r.data;
+  $('#lafirst')&&($('#lafirst').onclick=e=>{e.target.disabled=true;laCreate({id:uid('la'),job_id:j.id,week_start:mon,data:laFirst(j),created_by:me})});
+  $('#lanext')&&($('#lanext').onclick=()=>{if(laList().some(x=>x.week_start===target)){status('That week already exists');return}
+    modal(`<h2>Start the week of ${esc(laWeekLabel(target))}?</h2><p>This copies week ${esc(String(newest.data.weekNo||''))} forward: tasks that are finished drop off, past days clear, and long lead items and notes carry over. Week ${esc(String(newest.data.weekNo||''))} stays as it is, as the record.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="lanextok">Start the new week</button></div>`);
+    $('#lanextok').onclick=()=>{closeModal();laCreate({id:uid('la'),job_id:j.id,week_start:target,data:laNext(newest,target),created_by:me})}});
+  $('#laprint')&&($('#laprint').onclick=()=>laPrint(r));
+  $('#lashare')&&($('#lashare').onclick=()=>{d.shared=true;d.sharedAt=nowIso();d.sharedBy=me;laSave(r);setTimeout(renderLook,0,r.id)});
+  $('#launshare')&&($('#launshare').onclick=()=>{d.shared=false;laSave(r);setTimeout(renderLook,0,r.id)});
+  if(!live)return;
+  const T=id=>d.tasks.find(t=>t.id===id),LL=id=>d.leads.find(x=>x.id===id);
+  view.oninput=e=>{const t=e.target;
+    if(t.dataset.lf){d[t.dataset.lf]=t.value;laSave(r);return}
+    if(t.dataset.ls){d.sup=d.sup||{};d.sup[t.dataset.ls]=t.value;laSave(r);return}
+    if(t.id==='lanotes'){d.notes=t.value;laSave(r);return}
+    if(t.dataset.lt&&(t.dataset.tf==='name'||t.dataset.tf==='owner')){const x=T(t.dataset.lt);if(x){x[t.dataset.tf]=t.value;laSave(r)}return}
+    if(t.dataset.ll&&t.dataset.lf2!=='status'){const x=LL(t.dataset.ll);if(x){x[t.dataset.lf2]=t.value;laSave(r)}return}};
+  view.onchange=e=>{const t=e.target;
+    if(t.id==='laweeks'){d.weeks=+t.value;laSave(r);setTimeout(renderLook,0,r.id);return}
+    if(t.dataset.lt&&(t.dataset.tf==='n2'||t.dataset.tf==='n1')){const x=T(t.dataset.lt);if(x){x[t.dataset.tf]=t.checked;laSave(r)}return}
+    if(t.dataset.ll&&t.dataset.lf2==='status'){const x=LL(t.dataset.ll);if(x){x.status=t.value;laSave(r)}return}};
+  view.onclick=e=>{const t=e.target;
+    const b=t.closest('[data-lday]');if(b){const x=T(b.dataset.lday);if(!x)return;const dd=b.dataset.d,on=(x.days||[]).includes(dd);x.days=on?x.days.filter(y=>y!==dd):[...(x.days||[]),dd].sort();b.classList.toggle('on',!on);b.setAttribute('aria-pressed',String(!on));laSave(r);return}
+    if(t.id==='ltadd'){d.tasks.push({id:uid('lt'),name:'',owner:'',days:[],n2:false,n1:false});laSave(r);renderLook(r.id);return}
+    if(t.dataset.ltdel){d.tasks=d.tasks.filter(x=>x.id!==t.dataset.ltdel);laSave(r);renderLook(r.id);return}
+    if(t.id==='lladd'){d.leads.push({id:uid('ll'),item:'',status:'',date:'',note:''});laSave(r);renderLook(r.id);return}
+    if(t.dataset.lldel){d.leads=d.leads.filter(x=>x.id!==t.dataset.lldel);laSave(r);renderLook(r.id);return}};
+}
+function laPrint(r){const w=window.open('','_blank');if(!w){status('Allow pop-ups to print');return}
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>3 week look ahead · ${esc(r.data.project||'')} · week ${esc(String(r.data.weekNo||''))}</title><style>${LA_CSS}body{font:12px/1.35 Arial,sans-serif;color:#1f2933;margin:18px}@page{size:landscape;margin:10mm}</style></head><body>
+   <div class="laprt"><img src="./tr-logo.png" alt="TR Design Build" height="40"><div><b>3 week look ahead</b><br><span>134 Old Ridgefield Rd, Wilton, CT 06897</span></div></div>${laSheet(r,{internal:true})}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
+document.head.insertAdjacentHTML('beforeend','<style id="lacss"></style>');
+const LA_CSS=`.lasheet h3{margin:14px 0 6px;font-size:14px}.lahd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.lahd>div{background:#fff;border:1px solid #e3ddd0;border-radius:8px;padding:4px 10px;display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.25}
+.lahd span{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}.lahd b{font-size:13px}.lahd small{color:#6b7280;font-size:11px}.latbl{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}.latbl th,.latbl td{border:1px solid #e5e1d8;padding:2px 6px;font-size:12px}
+.latbl thead th{background:#f7f3ea;font-weight:600;text-align:center}.latbl .latask{text-align:left}.latbl .laowncol{width:23%}.latbl .laown{border-left:2px solid #c9c1ad;text-align:left}.latbl td.laownc{border-left:2px solid #c9c1ad}.latbl td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.latbl .lawk{background:#eef2e4}.latbl .lad{width:28px;min-width:28px;max-width:28px;padding:1px 0}.latbl .lad small{display:block;font-weight:400;color:#6b7280}.latbl .latoday{background:#fde68a}
+.latbl .lac{padding:0;width:28px;min-width:28px;max-width:28px;height:28px}.latbl .lac.on{background:#5f7f2e}.latbl .lawk0{border-left:2px solid #c9c1ad}.latbl .lan{width:36px;text-align:center}.lagrid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.laleads{border-collapse:collapse;width:100%;background:#fff}.laleads th,.laleads td{border-bottom:1px solid #eee;padding:5px 6px;text-align:left;font-size:12px}.lanotes{white-space:normal;background:#fff;border:1px solid #e3ddd0;border-radius:10px;padding:10px 12px;font-size:12px}
+.laprt{display:flex;align-items:center;gap:14px;margin-bottom:10px}.laprt span{color:#6b7280;font-size:11px}`;
+document.getElementById('lacss').textContent=LA_CSS;
+
 /* ---------- Production home (production.html) ---------- */
 const P_ICON={cost:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',co:'M7 7h11l-3-3M17 17H6l3 3',look:'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15',min:'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h6',log:'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4M8 13h5M8 17h8',pho:'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',sch:'M4 6h9M7 12h10M10 18h10M4 3v18',jc:'M4 20V10M10 20V4M16 20v-7M22 20H2'};
 const pIco=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P_ICON[k]}"/></svg>`;
@@ -3041,7 +3164,7 @@ function renderProdHome(){
   if(listLoaded&&needPick())return renderPicker('home');portalSync(ui.ajob);
   const jid=ui.ajob,j=jobs.get(jid),mine=costJobs().sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||''))),n=costsReady?myNew().length:0;
   const jcos=jid?jobCOs(jid):[],drafts=jcos.filter(c=>c.data.status!=='Approved'),appr=jcos.filter(c=>c.data.status==='Approved'),openAll=mine.reduce((a,x)=>a+jobCOs(x.id).filter(c=>c.data.status!=='Approved').length,0);
-  const can=!!j&&canCostJob(j),soon=[['look','3 week look ahead','What\'s coming in the next three weeks: crews, subs, deliveries and inspections to line up.'],['min','Weekly meeting minutes','Notes, decisions and action items from the weekly job meeting.'],['log','Daily job log','Who was on site, weather, work done and any problems, one entry per day.'],['pho','Progress photos','Photos from the field by job and date, ready to share with the client.'],['sch','Schedule','The job\'s phases and dates. Feeds the company forecast once the job is signed.']];
+  const can=!!j&&canCostJob(j),soon=[['min','Weekly meeting minutes','Notes, decisions and action items from the weekly job meeting.'],['log','Daily job log','Who was on site, weather, work done and any problems, one entry per day.'],['pho','Progress photos','Photos from the field by job and date, ready to share with the client.'],['sch','Schedule','The job\'s phases and dates. Feeds the company forecast once the job is signed.']];
   view.innerHTML=`<section class="band">${homeTabs('home')}
    <div class="phead"><div><h1>Production</h1><p class="sub">${esc(new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</p></div>
     <div class="pstats"><div><span>${supOnly()?'Your jobs':'Active jobs'}</span><b>${mine.length}</b><small>${supOnly()?'you supervise':'signed and in production'}</small></div><div><span>Entries to send</span><b>${n}</b><small>not in QuickBooks yet</small></div><div><span>Open change orders</span><b>${openAll}</b><small>not approved yet</small></div></div></div>
@@ -3053,6 +3176,7 @@ function renderProdHome(){
       <div class="pover" id="pOver">${j?'Checking the budget…':''}</div></div></div>
     <div class="ptiles">
      <a class="ptile" href="#cos"><div class="ptop"><span class="pico">${pIco('co')}</span><span class="ptag">Client</span></div><div class="pbody"><b>Change orders</b><span>Price extra work for the client, or move money between codes with an internal change order.</span><em>${drafts.length} draft${drafts.length===1?'':'s'} · ${appr.length} approved</em></div></a>
+     <a class="ptile" href="#la"><div class="ptop"><span class="pico">${pIco('look')}</span><span class="ptag">Client</span></div><div class="pbody"><b>3 week look ahead</b><span>What's coming in the next three weeks: crews, subs, deliveries and inspections. Shared with the client on their portal.</span><em>Made fresh each week</em></div></a>
      ${soon.map(([k,t,d])=>`<div class="ptile psoon" aria-disabled="true"><div class="ptop"><span class="pico">${pIco(k)}</span><span class="ptag">Coming next</span></div><div class="pbody"><b>${t}</b><span>${d}</span><em>Not built yet</em></div></div>`).join('')}
     </div></div>
     <aside class="pside"><div class="pcard"><h2 class="ph2">Needs attention</h2><div id="pAtt"><p class="sub">Checking…</p></div></div>
@@ -3092,6 +3216,7 @@ async function route(){
   if(hsh==='#jc'){renderJobCostsHome();return}
   if(hsh==='#wip'){renderWip();return}
   if(hsh==='#budget'){renderBudget();return}
+  {const la=hsh.match(/^#la(?:\/([A-Za-z0-9-]+))?$/);if(la){renderLook(la[1]);return}}
   if(hsh==='#bill'){renderBilling();return}
   {const mi=hsh.match(/^#inv-([A-Za-z0-9-]+)$/);if(mi){grid=null;if(listLoaded||invs.has(mi[1]))renderInvoice(mi[1]);else view.innerHTML='<section class="band"><p class="note">Loading invoice…</p></section>';return}}
   if(hsh==='#subs'||hsh==='#codes'){grid=null;cur=null;jobView=null;hsh==='#subs'?renderSubs():renderCodes();return}
