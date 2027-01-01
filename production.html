@@ -3360,7 +3360,10 @@ async function renderDailyLog(id){
   const hist=L.length?`<div class="lahist" role="list" aria-label="Days">${L.slice(0,30).map(x=>`<a role="listitem" href="#dl/${esc(x.id)}" class="${x===r?'on':''}"><b>${esc(laDate(x.log_date).toLocaleDateString([],{weekday:'short'}))}</b><span>${esc(laDate(x.log_date).toLocaleDateString([],{month:'short',day:'numeric'}))}</span>${x.data.weather?`<span class="dlmini">${wxIco((WX[x.data.weather.code]||[])[1],16)}${x.data.weather.hi}°</span>`:''}</a>`).join('')}</div>`:'';
   let body='';
   if(!r)body=`<div class="empty"><p>No daily logs for this job yet.</p>${ed?`<button class="btn pri" id="dlnew1">Start today's log</button><p class="sub">Job, date, supervisor and the weather fill in by themselves.</p>`:''}</div>`;
-  else{const d=r.data,dis=ed?'':'disabled',subsL=[...new Set(['TR crew',...subs.map(s=>s.name)])];
+  else{const d=r.data,dis=ed?'':'disabled';
+    {const cur2={client:clientOf(j),project:j.data.name||'',address:j.data.address||'',sup:superOf(j)};
+     if(d.client!==cur2.client||d.project!==cur2.project||d.address!==cur2.address||(d.sup&&d.sup.name||'')!==cur2.sup){d.client=cur2.client;d.project=cur2.project;d.address=cur2.address;d.sup={name:cur2.sup};if(ed)dlSave(r)}}
+    const subsL=[...new Set(['TR crew',...subs.map(s=>s.name)])];
     body=`<datalist id="dlSubs">${subsL.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
      <div class="dlhead"><div><span>Job</span><p>${esc(d.client)} / ${esc(d.project)}</p><small>${esc(d.address||'')}</small></div><div><span>Date</span><p>${esc(laDate(r.log_date).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</p></div><div><span>Supervisor</span><p>${esc(d.sup&&d.sup.name||'')}</p></div></div>
      <div class="dlsec"><h3>Weather</h3><div id="dlwxbox">${dlWxCard(d.weather,ed)}</div></div>
@@ -3379,7 +3382,7 @@ async function renderDailyLog(id){
     const ins=await sb.from('est_dailylog').insert({id:row.id,job_id:row.job_id,log_date:day,data:clone(row.data),created_by:me,updated_at:nowIso()}).select('id');
     if(ins.error||!ins.data||!ins.data.length){dlRows.delete(row.id);status('Could not start the log');return}
     status('All changes saved');location.hash='#dl/'+row.id;
-    try{row.data.weather=await dlWeather(row.data.address,day);await dlSaveNow(row);if(location.hash==='#dl/'+row.id)renderDailyLog(row.id)}catch(x){status(x.message||'Weather lookup failed')}};
+    try{row.data.weather=await dlWeather(j.data.address||row.data.address,day);await dlSaveNow(row);if(location.hash==='#dl/'+row.id)renderDailyLog(row.id)}catch(x){status(x.message||'Weather lookup failed')}};
   $('#dlnew1')&&($('#dlnew1').onclick=e=>{e.target.disabled=true;mk(td)});
   $('#dlnew')&&($('#dlnew').onclick=()=>{modal(`<h2>New daily log</h2><div class="fld"><label for="dlday">Date</label><input type="date" id="dlday" value="${esc(td)}" max="${esc(td)}"></div><p class="sub">If there's already a log for that day, it opens instead.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="dldayok">Start the log</button></div>`);
     $('#dldayok').onclick=()=>{const v=$('#dlday').value;if(!v)return;closeModal();mk(v)}});
@@ -3399,7 +3402,7 @@ async function renderDailyLog(id){
     if(t.dataset.dlfdel){const f=d.files[+t.dataset.dlfdel];modal(`<h2>Remove ${esc(f.name)}?</h2><p>It comes off this daily log.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="dlfdelok">Remove</button></div>`);
       $('#dlfdelok').onclick=()=>{d.files.splice(+t.dataset.dlfdel,1);closeModal();dlSave(r);renderDailyLog(r.id)};return}
     if(t.id==='dlwxgo'){t.disabled=true;$('#dlwxbox').insertAdjacentHTML('beforeend','<p class="sub">Looking up the weather…</p>');
-      try{d.weather=await dlWeather(d.address,r.log_date);await dlSaveNow(r)}catch(x){status(x.message||'Weather lookup failed')}renderDailyLog(r.id);return}};
+      try{d.weather=await dlWeather(j.data.address||d.address,r.log_date);await dlSaveNow(r)}catch(x){status(x.message||'Weather lookup failed')}renderDailyLog(r.id);return}};
   $('#dlfile')&&($('#dlfile').onchange=async e=>{const files=[...e.target.files];e.target.value='';
     for(const f of files){if(f.size>20*1048576){status(`${f.name} is over the 20 MB limit`);continue}status(`Uploading ${f.name}…`);
       const path=`${j.id}/log/${r.id}/${uid('f')}-${f.name.replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'_').slice(-80)}`;
