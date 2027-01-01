@@ -1630,7 +1630,10 @@ async function openEst(id){
 function signedReminder(){const j=jobs.get(cur&&cur.jobId);if(!j)return;const q=qboOn()&&canQbo(),sent=q&&qboLink('contract',j.id);
   modal(`<h2>Ready for the bookkeeper</h2><p><b>${esc(clientOf(j))} / ${esc(j.data.name||'')}</b> is now a signed contract. ${sent?'It\'s already in QuickBooks.':q?'Send it to QuickBooks so the bookkeeper can start billing.':qboOn()?'Let the bookkeeper know it\'s ready to send to QuickBooks.':'Let the bookkeeper know it\'s ready.'}</p><div id="srOut" aria-live="polite"></div>
    <div class="acts"><button class="btn" data-act="close">${q&&!sent?'Later':'OK'}</button>${q&&!sent?'<button class="btn pri" id="srSend">Send to QuickBooks</button>':''}</div>`);
-  $('#srSend')&&$('#srSend').addEventListener('click',async e=>{const m=await qboSend('push-job',{job_id:j.id},e.target,$('#srOut'));if(!m)return;$('#srOut').innerHTML=m;e.target.hidden=true;const c=$('.qbcard');if(c&&cur&&cur.jobId===j.id)c.outerHTML=qboJobCard(j)})}
+  $('#srSend')&&$('#srSend').addEventListener('click',async e=>{const m=await qboSend('push-job',{job_id:j.id},e.target,$('#srOut'));if(!m)return;
+    // done: swap the "ready" words for a plain confirmation so it doesn't read as sent and not sent at once
+    $('#mbox h2').textContent='Sent to QuickBooks';const p=$('#mbox p');if(p)p.innerHTML=`<b>${esc(clientOf(j))} / ${esc(j.data.name||'')}</b> is in QuickBooks. The bookkeeper can start billing it.`;
+    $('#srOut').innerHTML=m;e.target.hidden=true;const cl=$('#mbox [data-act="close"]');if(cl){cl.textContent='Done';cl.classList.add('pri')}const c=$('.qbcard');if(c&&cur&&cur.jobId===j.id)c.outerHTML=qboJobCard(j)})}
 function renderEst(){
   cur.k=null;   // change orders (and their columns) live with Production now; the estimate page shows the base contract only
   if(ui.tab==='co'||ui.tab==='cost')ui.tab='est';if(ui.tab==='alw')ui.tab='est';
