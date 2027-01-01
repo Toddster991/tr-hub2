@@ -2835,9 +2835,12 @@ function renderTeam(){
    What a client may see about their job, written by the office's hub: the contract price, approved change orders
    (client ones only), change orders sent to them to approve, and each allowance's budget against what's been spent.
    Never costs, markups, subs or internal change orders. Invoices and payments come live from QuickBooks in the portal. */
-const portalLast=new Map(),portalT=new Map();
-function portalSync(jid){if(!jid||!me||inClaude)return;clearTimeout(portalT.get(jid));portalT.set(jid,setTimeout(()=>portalWrite(jid).catch(()=>{}),1500))}
-async function portalWrite(jid){const j=jobs.get(jid),k=contractOf(jid);if(!j||!k.sv)return;
+const portalLast=new Map(),portalT=new Map(),portalState=new Map();   // portalState: jid → {ok, at, msg} for the Client portal card
+function portalSync(jid){if(!jid||!me||inClaude)return;clearTimeout(portalT.get(jid));portalT.set(jid,setTimeout(()=>portalWrite(jid).catch(e=>portalNote(jid,false,e&&e.message||String(e))),1500))}
+function portalNote(jid,ok,msg){portalState.set(jid,{ok,at:new Date(),msg});const el=$('#pSnap');if(el&&ui.ajob===jid)el.innerHTML=portalSnapHtml(jid)}
+function portalSnapHtml(jid){const st=portalState.get(jid);if(!st)return '<span class="sub">Client summary: checking…</span>';
+  return st.ok?`<span class="sub">Client summary saved ${esc(st.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${st.msg?' · '+esc(st.msg):''}.</span>`:`<span class="cst-over">Client summary couldn't be saved: ${esc(st.msg)}</span>`}
+async function portalWrite(jid,force){const j=jobs.get(jid),k=contractOf(jid);if(!j)return;if(!k.sv)return portalNote(jid,false,'this job has no signed contract yet');
   const coOut=c=>({id:c.id,label:coLabel(c),title:c.data.title||'',desc:c.data.desc||'',days:coDays(c),
     lines:(c.data.lines||[]).filter(l=>l.code&&+l.amt).map(l=>({name:LINE[l.code]?LINE[l.code].name:'',desc:l.desc||''}))});
   const cl=jobCOs(jid).filter(c=>!isInt(c));
@@ -2845,8 +2848,10 @@ async function portalWrite(jid){const j=jobs.get(jid),k=contractOf(jid);if(!j||!
   const pending=cl.filter(c=>c.data.status==='Sent'&&c.data.sent).map(c=>({...coOut(c),price:r2(+c.data.sent.price||0),sentOn:(c.data.sent.at||'').slice(0,10)}));
   let allowances=[];try{const b=await budgetOf(jid);allowances=Object.keys(b.codes).filter(isAlwCode).sort().map(code=>{const L=costLeft(b,jid,code);return{code,name:LINE[code]?LINE[code].name:code,budget:r2(L.budget),spent:r2(L.used.tot)}}).filter(a=>a.budget||a.spent)}catch{}
   const data={job:{name:j.data.name||'',client:clientOf(j),address:j.data.address||''},contract:{label:k.sv.head.label||'',price:r2(k.base)},cos,pending,allowances};
-  const key=JSON.stringify(data);if(portalLast.get(jid)===key)return;
-  const r=await sb.from('est_portal').upsert({job_id:jid,data:{...data,by:me},updated_at:nowIso()});if(!r.error)portalLast.set(jid,key)}
+  const key=JSON.stringify(data);if(!force&&portalLast.get(jid)===key)return portalNote(jid,true,'');
+  const r=await sb.from('est_portal').upsert({job_id:jid,data:{...data,by:me},updated_at:nowIso()},{onConflict:'job_id'});
+  if(r.error){console.warn('client summary',r.error);return portalNote(jid,false,/est_portal|relation|schema cache/i.test(r.error.message)?'the est_portal table isn\'t there. Run hub2-portal-setup.sql in Supabase.':r.error.message)}
+  portalLast.set(jid,key);portalNote(jid,true,`${money(data.contract.price)} contract, ${cos.length} approved change order${cos.length===1?'':'s'}`)}
 /* client logins for a job (hub_access grp 'client'); only hub admins can add or remove them */
 async function portalPeople(jid){const box=$('#pPeople');if(!box)return;const j=jobs.get(jid),ids=[jid,j&&j.data.hubJob].filter(Boolean);
   const r=await sb.from('hub_access').select('email,name,grp,active,job_ids').eq('grp','client');
@@ -2888,13 +2893,14 @@ function renderProdHome(){
     <aside class="pside"><div class="pcard"><h2 class="ph2">Needs attention</h2><div id="pAtt"><p class="sub">Checking…</p></div></div>
      ${j&&isAdmin?`<div class="pcard" id="pPortal"><h2 class="ph2">Client portal</h2><p class="sub">Who can sign in and see this job's account summary.</p><div id="pPeople"><p class="sub">Loading…</p></div>
       <form id="pAddCl" class="paddcl"><input id="pclName" placeholder="Client name" aria-label="Client name" autocomplete="off"><input id="pclEmail" type="email" placeholder="client@email.com" aria-label="Client email" autocomplete="off"><button class="btn sm pri">Give access</button></form><p class="sub" id="pclMsg"></p>
-      <a class="btn sm" href="./client.html?job=${esc(jid)}" target="_blank" rel="noopener">Preview what the client sees ↗</a></div>`:''}
+      <p id="pSnap">${portalSnapHtml(jid)}</p><div class="pbtns"><button type="button" class="btn sm" id="pSnapGo">Update client summary</button><a class="btn sm" href="./client.html?job=${esc(jid)}" target="_blank" rel="noopener">Preview what the client sees ↗</a></div></div>`:''}
      <div class="pcard"><h2 class="ph2">${supOnly()?'Your jobs':'Active jobs'}</h2><p class="sub">${supOnly()?'Jobs where you\'re the supervisor':'Signed contracts in production'}</p>
       ${mine.map(x=>`<button type="button" class="pjob${x.id===jid?' on':''}" data-pjob="${esc(x.id)}"><span><b>${esc(x.data.name||'Untitled job')}</b><small>${esc(clientOf(x))}${superOf(x)?' · '+esc(superOf(x)):''}</small></span>${x.id===jid?'<i>Working on</i>':''}</button>`).join('')||'<p class="sub">No signed jobs list you as the supervisor yet.</p>'}</div></aside></div>
    <p class="sub pfoot">${supOnly()?'You see the jobs you\'re assigned to.':'Supervisors see only the jobs they\'re assigned to; admins and the office see every active job.'} Everything here reads the same job record as Estimating.</p></section>`;
   view.querySelectorAll('[data-pcx]').forEach(b=>b.addEventListener('click',()=>costDialog(null,jid,b.dataset.pcx)));
   view.querySelectorAll('[data-pjob]').forEach(b=>b.addEventListener('click',()=>{setAJob(b.dataset.pjob);renderProdHome()}));
   if($('#pPortal'))portalPeople(jid);
+  $('#pSnapGo')&&$('#pSnapGo').addEventListener('click',()=>{$('#pSnap').innerHTML='<span class="sub">Saving…</span>';portalWrite(jid,true).catch(e=>portalNote(jid,false,e.message||String(e)))});
   (async()=>{let over=[];if(j&&costsReady){try{const b=await budgetOf(jid);over=Object.keys(b.codes).filter(c=>!isAlwCode(c)&&costLeft(b,jid,c).left<-0.004)}catch{}}
     if(ui.ajob!==jid||!$('#pOver'))return;
     $('#pOver').innerHTML=j?`Codes over budget: <b class="${over.length?'cst-over':''}">${over.length}</b>${over.length?` <span class="sub">(${over.map(esc).join(', ')})</span>`:''}`:'';
