@@ -380,6 +380,7 @@ body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .ba
 .dlfico{display:flex;align-items:center;justify-content:center;height:92px;border-radius:6px;background:#eef3fa;color:var(--acc);font-weight:700}.dlfile small{display:block;margin-top:4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlfile .x{position:absolute;top:2px;right:2px;background:#fff;height:22px;padding:0 6px;border-radius:6px}
 .dlup{width:132px;height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--accl,#cbdcf1);border-radius:10px;color:var(--acc);cursor:pointer;font-size:13px;text-align:center;background:#fafcff}.dlup:hover{background:var(--accb,#e4ecf7)}
 .dlmini{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:#4b5563}@media(max-width:900px){.dlgrid,.dlhead{grid-template-columns:1fr}}
+.dlwxfb{display:block;color:#a05a00;font-size:12px;margin-top:2px;max-width:420px}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -1934,7 +1935,7 @@ function bindEst(){
   const showTab=tb=>{ui.tab=tb;view.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tb));$('#tAuto').hidden=tb!=='auto';$('#tRep').hidden=tb!=='rep';$('#tCO').hidden=tb!=='co';$('#tAlw').hidden=tb!=='alw';$('#tEst').hidden=tb!=='est';$('#tCost').hidden=tb!=='cost';if(tb==='alw')renderAlw();else if(tb==='auto')renderAuto();else if(tb==='rep')renderRep();else if(tb==='co')renderCOTab();else if(tb==='cost')renderCostTab();else refreshTotals()};
   view.querySelectorAll('[data-tab]').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
   view.querySelectorAll('[data-gotab]').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.gotab)));
-  {const j=jobs.get(cur.jobId);view.querySelectorAll('.ehead [data-j]').forEach(el=>el.addEventListener('input',()=>{if(!canEditJob(j))return;j.data[el.dataset.j]=el.dataset.j==='supervisor'?el.value.trimStart():el.value;
+  {const j=jobs.get(cur.jobId);view.querySelectorAll('.ehead [data-j], .ehead2 [data-j]').forEach(el=>el.addEventListener('input',()=>{if(!canEditJob(j))return;j.data[el.dataset.j]=el.dataset.j==='supervisor'?el.value.trimStart():el.value;
     if(el.dataset.j==='hubJob'&&!(j.data.supervisor||'').trim()){const h=hubJobs.find(x=>x.id===el.value);if(h&&h.supervisor){j.data.supervisor=h.supervisor;const si=$('#vjs');if(si)si.value=h.supervisor}}
     queueJobSave(j)}))}
   bindAuto();bindRep();bindAlw();
@@ -3321,21 +3322,30 @@ const WXI={sun:'<circle cx="12" cy="12" r="4.5" fill="#f5b400"/><path d="M12 2v3
   snow:'<path d="M6 15h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.2 3.2 0 0 0 6 15z" fill="#e3e9f0" stroke="#8a9bb0" stroke-width="1.2"/><path d="M8 19h.01M12 20h.01M16 19h.01M10 22h.01M14 22h.01" stroke="#6b8fbf" stroke-width="2.6" stroke-linecap="round"/>',
   storm:'<path d="M6 14h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.2 3.2 0 0 0 6 14z" fill="#aab6c4" stroke="#6b7a8c" stroke-width="1.2"/><path d="M12 15l-2 4h3l-2 4" stroke="#f5b400" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 const wxIco=(k,sz)=>`<svg width="${sz||44}" height="${sz||44}" viewBox="0 0 24 24" aria-hidden="true">${WXI[k]||WXI.cloud}</svg>`;
-const dlTown=a=>{const p=String(a||'').split(',').map(x=>x.trim()).filter(Boolean);return p.length>=2?{town:p[p.length-2],st:(p[p.length-1].match(/\b([A-Z]{2})\b/)||[])[1]||''}:{town:p[0]||'',st:''}};
+/* town and state from "street, town, ST 06840": the last part holds the state when it has a 2-letter code, else the last part is the town */
+const dlTown=a=>{const p=String(a||'').split(',').map(x=>x.trim()).filter(Boolean);if(!p.length)return {town:'',st:''};
+  let last=p[p.length-1].replace(/\s*\d{5}(?:-\d{4})?$/,'').trim(),st='';
+  const full=Object.entries(ST).find(([,v])=>last.toLowerCase().endsWith(v.toLowerCase())),m=last.match(/^(.*?)\s*\b([A-Z]{2})$/);
+  if(full){st=full[0];last=last.slice(0,last.length-full[1].length).trim()}else if(m){st=m[2];last=m[1].trim()}
+  if(last){if(p.length>=2||!/\d/.test(last))return {town:last,st};return st?{town:last.split(/\s+/).pop(),st}:{town:'',st:''}}
+  if(p.length>=2&&!/\d/.test(p[p.length-2]))return {town:p[p.length-2],st};
+  return {town:'',st}};
 const ST={CT:'Connecticut',NY:'New York',NJ:'New Jersey',MA:'Massachusetts',RI:'Rhode Island'};
-async function dlWeather(address,day){const {town,st}=dlTown(address);if(!town)throw new Error('The job needs an address (town, state) to look up the weather.');
-  const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(town)}&count=10&language=en&format=json&countryCode=US`).then(r=>r.json());
-  const hit=(g.results||[]).find(x=>!st||x.admin1===ST[st]||x.admin1===st)||(g.results||[])[0];if(!hit)throw new Error(`Couldn't find ${town} to look up the weather.`);
+const DL_OFFICE={name:'Wilton',admin1:'Connecticut',latitude:41.1954,longitude:-73.4379};   // TR's office: used when the job's town can't be found
+async function dlFind(town,st){if(!town)return null;try{const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(town)}&count=10&language=en&format=json&countryCode=US`).then(r=>r.json());
+  const rs=(g.results||[]).filter(x=>x.country_code?x.country_code==='US':true);return rs.find(x=>st&&(x.admin1===ST[st]||x.admin1===st))||rs.find(x=>Object.values(ST).includes(x.admin1))||rs[0]||null}catch{return null}}
+async function dlWeather(address,day){const {town,st}=dlTown(address);let hit=await dlFind(town,st),fb=false;
+  if(!hit){hit=DL_OFFICE;fb=true}
   const now=day===laYmd(new Date()),old=(Date.now()-laDate(day).getTime())/864e5>80;
   const base=old?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast';
   const q=`latitude=${hit.latitude}&longitude=${hit.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&start_date=${day}&end_date=${day}${now?'&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m':''}`;
   const w=await fetch(`${base}?${q.replace(',precipitation_probability_max',old?'':',precipitation_probability_max')}`).then(r=>r.json());if(w.error)throw new Error(w.reason||'Weather lookup failed');
   const dd=w.daily||{},c=w.current||null,code=c?c.weather_code:(dd.weather_code||[])[0];
-  return {at:nowIso(),place:`${hit.name}, ${st||hit.admin1||''}`,isNow:!!c,code,desc:(WX[code]||['—'])[0],temp:c?Math.round(c.temperature_2m):null,hi:Math.round((dd.temperature_2m_max||[])[0]),lo:Math.round((dd.temperature_2m_min||[])[0]),
+  return {at:nowIso(),place:fb?'Wilton, CT (TR office)':`${hit.name}, ${st||Object.keys(ST).find(k=>ST[k]===hit.admin1)||hit.admin1||''}`,fallback:fb?(town?`Couldn't find "${town}"`:'The job has no town in its address'):'',isNow:!!c,code,desc:(WX[code]||['—'])[0],temp:c?Math.round(c.temperature_2m):null,hi:Math.round((dd.temperature_2m_max||[])[0]),lo:Math.round((dd.temperature_2m_min||[])[0]),
     wind:Math.round(c?c.wind_speed_10m:(dd.wind_speed_10m_max||[])[0]),hum:c?Math.round(c.relative_humidity_2m):null,precip:+((dd.precipitation_sum||[])[0]||0).toFixed(2),prob:(dd.precipitation_probability_max||[])[0]??null}}
 function dlWxCard(w,ed){if(!w)return `<div class="dlwx dlwx0"><p class="sub">No weather stamp yet.</p>${ed?'<button type="button" class="btn sm" id="dlwxgo">Add the weather</button>':''}</div>`;
   const k=(WX[w.code]||[])[1]||'cloud';
-  return `<div class="dlwx">${wxIco(k,52)}<div class="dlwxt"><b>${esc(w.desc)}</b><span>${esc(w.place)}${w.isNow?' · at '+esc(new Date(w.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):' · day summary'}</span></div>
+  return `<div class="dlwx">${wxIco(k,52)}<div class="dlwxt"><b>${esc(w.desc)}</b><span>${esc(w.place)}${w.isNow?' · at '+esc(new Date(w.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):' · day summary'}</span>${w.fallback?`<small class="dlwxfb">${esc(w.fallback)}, so this is the office's weather. Fix the job's address (town, state) in Estimating.</small>`:''}</div>
    <div class="dlwxn">${w.temp!=null?`<b>${w.temp}°F</b>`:''}<span>High ${w.hi}° · Low ${w.lo}°</span></div>
    <div class="dlwxd"><span>Wind <b>${w.wind} mph</b></span>${w.hum!=null?`<span>Humidity <b>${w.hum}%</b></span>`:''}<span>Rain <b>${w.precip}"</b>${w.prob!=null?` (${w.prob}% chance)`:''}</span></div>${ed?'<button type="button" class="linkb" id="dlwxgo">Update</button>':''}</div>`}
 function dlNew(j,day){return {client:clientOf(j),project:j.data.name||'',address:j.data.address||'',sup:{name:superOf(j)},weather:null,trades:[{id:uid('dt'),name:'',count:'',note:''}],deliveries:[{id:uid('dd'),item:'',from:'',note:''}],notes:'',general:'',files:[],createdBy:me,createdOn:nowIso()}}
@@ -3389,7 +3399,7 @@ async function renderDailyLog(id){
     if(t.dataset.dlfdel){const f=d.files[+t.dataset.dlfdel];modal(`<h2>Remove ${esc(f.name)}?</h2><p>It comes off this daily log.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="dlfdelok">Remove</button></div>`);
       $('#dlfdelok').onclick=()=>{d.files.splice(+t.dataset.dlfdel,1);closeModal();dlSave(r);renderDailyLog(r.id)};return}
     if(t.id==='dlwxgo'){t.disabled=true;$('#dlwxbox').insertAdjacentHTML('beforeend','<p class="sub">Looking up the weather…</p>');
-      try{d.weather=await dlWeather(d.address,r.log_date);await dlSaveNow(r);renderDailyLog(r.id)}catch(x){status(x.message||'Weather lookup failed');t.disabled=false}return}};
+      try{d.weather=await dlWeather(d.address,r.log_date);await dlSaveNow(r)}catch(x){status(x.message||'Weather lookup failed')}renderDailyLog(r.id);return}};
   $('#dlfile')&&($('#dlfile').onchange=async e=>{const files=[...e.target.files];e.target.value='';
     for(const f of files){if(f.size>20*1048576){status(`${f.name} is over the 20 MB limit`);continue}status(`Uploading ${f.name}…`);
       const path=`${j.id}/log/${r.id}/${uid('f')}-${f.name.replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'_').slice(-80)}`;
