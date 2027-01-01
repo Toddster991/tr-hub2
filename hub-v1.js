@@ -22,7 +22,7 @@
   // live: opens something today. The schedule app (HUB.SCHEDULE_APP) covers schedule, billing, materials and hours for now.
   HUB.MODULES = [
     {k:'design', name:'Design Schedule', col:'Design', tag:'Design', bg:'#dde8c6', fg:'#5f7f2e', desc:'The schedule board, design steps and to-dos for every job.', href:HUB.SCHEDULE_APP, live:true, how:'Opens the schedule app'},
-    {k:'cfo', name:'CFO Dashboard', col:'CFO', tag:'Finance', bg:'#f3dfa0', fg:'#9a6d00', desc:'Billing forecast and supervisor workload across every job.', href:HUB.SCHEDULE_APP, live:true, how:'Opens the Billing tab of the schedule app'},
+    {k:'cfo', name:'CFO Dashboard', col:'CFO', tag:'Finance', bg:'#f3dfa0', fg:'#9a6d00', desc:'WIP and working capital across every signed job, live from Estimating, Production and QuickBooks.', href:'cfo.html', live:true, how:'Opens the CFO Dashboard (WIP) in TR Hub'},
     {k:'pm', name:'PM Dashboard', col:'PM', tag:'Production', bg:'#f6dcc0', fg:'#a8561c', desc:'Every active job: budget used, projected cost and next phase.', live:false},
     {k:'est', name:'Estimating', col:'Estimating', tag:'Sales', bg:'#c3e5dc', fg:'#2b7d6b', desc:'Estimates, allowances, change orders and job costs.', href:'estimating.html', live:true, how:'Opens Estimating'},
     {k:'acc', name:'Accounting', col:'Accounting', tag:'Office', bg:'#d3dae1', fg:'#3d5368', desc:'Time cards and hours today. Billing and weekly cost reports next.', href:HUB.SCHEDULE_APP, live:true, how:'Opens the Hours tab of the schedule app'},
