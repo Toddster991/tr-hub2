@@ -381,6 +381,39 @@ body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .ba
 .dlup{width:132px;height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--accl,#cbdcf1);border-radius:10px;color:var(--acc);cursor:pointer;font-size:13px;text-align:center;background:#fafcff}.dlup:hover{background:var(--accb,#e4ecf7)}
 .dlmini{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:#4b5563}@media(max-width:900px){.dlgrid,.dlhead{grid-template-columns:1fr}}
 .dlwxfb{display:block;color:#a05a00;font-size:12px;margin-top:2px;max-width:420px}
+/* schedule */
+.schstart{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:10px 0}.schstart .fld{margin:0;text-align:left}
+.schstats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 12px}.schstats>div{background:#fff;border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 14px;position:relative}.schstats span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);font-weight:700}
+.schstats b{display:block;font-size:19px;margin-top:2px}.schstats small{color:#6b7280;font-size:12px}.schstats input[type=date]{position:absolute;top:6px;right:8px;width:22px;opacity:.55;border:0;background:transparent;cursor:pointer}.schlate{color:#a3420f}
+.prog{height:8px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc)}
+.schco{background:#fff8e1;border:1px solid #f1e2b0;border-radius:10px;padding:8px 14px;margin:0 0 12px;font-size:13.5px}.schco>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 0}.schco select{max-width:260px}
+.views{display:inline-flex;background:#fff;border:1px solid #cfcac0;border-radius:9px;overflow:hidden}.views button{padding:6px 15px;font:inherit;font-weight:600;font-size:13.5px;color:#59636e;border:0;border-right:1px solid #e5e1d8;background:#fff;cursor:pointer}.views button:last-child{border-right:0}.views button.on{background:var(--acc);color:#fff}.views.sm button{padding:4px 11px;font-size:12.5px}
+.schwrap{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}.schwrap.withp{grid-template-columns:minmax(0,1fr) 340px}.schhint{margin-top:10px;font-size:12.5px}
+.schfil{display:flex;gap:7px;align-items:center;margin:0 0 8px;font-size:13px;color:#6b7280}.chip{border:1px solid #cfcac0;background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;color:#374151;cursor:pointer}.chip.on{background:var(--accd);color:#fff;border-color:var(--accd)}.schkey{margin-left:auto}
+.crit{font-size:10px;font-weight:700;color:#a3420f;border:1px solid #f0c3a8;border-radius:4px;padding:0 4px;white-space:nowrap}
+.schlist{background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;overflow:hidden}.schcols,.schrow{display:grid;grid-template-columns:26px minmax(200px,1fr) 160px 70px 70px 48px minmax(120px,.7fr) 104px;gap:10px;align-items:center;padding:0 14px}
+.schcols{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;font-weight:700;height:32px;background:#f7f8fa;border-bottom:1px solid #e8ebef}.r{text-align:right}
+.schph{display:grid;grid-template-columns:12px 1fr 220px 150px;gap:12px;align-items:center;padding:7px 14px;background:#f3f6fb;border-top:1px solid #dfe6f0;border-bottom:1px solid #e8ebef}.schph .dot{width:12px;height:12px;border-radius:3px}.schph small{color:#6b7280}
+.schphn{font:inherit;font-weight:700;font-size:15px;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 4px;width:auto;max-width:260px}.schphn:hover,.schphn:focus{border-color:#cfcac0;background:#fff}.schph .pb{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280}.schph .pb .prog{flex:1;margin:0}
+.schrow{min-height:38px;border-bottom:1px solid #f0f2f5;font-size:13.5px;cursor:pointer}.schrow:hover{background:#fafbfd}.schrow.sel{background:#eef3fa;box-shadow:inset 3px 0 0 var(--acc)}.schrow.done .tname{color:#8a939e;text-decoration:line-through}.schrow .own{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151}.schrow .dep{font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.schrow .dep b{color:var(--acc)}.schrow input.ck{width:17px;height:17px;margin:0}
+.schcot{color:#a05a00;font-size:11px}.schtoday{padding:2px 40px;background:#fff8e1;border-bottom:1px solid #f1e2b0;font-size:11.5px;font-weight:700;color:#9a6d00;letter-spacing:.03em}.schaddrow{padding:4px 14px 6px 50px;border-bottom:1px solid #f0f2f5}
+.st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;display:inline-block;white-space:nowrap}.st.ok{background:#dcebc9;color:#3f5f1a}.st.now{background:#cbdcf1;color:#1f3d66}.st.late{background:#fde2d2;color:#a3420f}.st.up{background:#eef0f3;color:#59636e}.st.ms{background:#f3e3ff;color:#6b2fa3}
+.schcalbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}.schcalbar h2{margin:0 8px;font-size:20px;min-width:150px}.schleg{margin-left:auto;display:flex;gap:12px;font-size:12px;color:#4b5563;flex-wrap:wrap}.schleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.schcal{background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;overflow:hidden}.scdow{display:grid;grid-template-columns:repeat(5,1fr) .55fr .55fr;background:#f7f8fa;border-bottom:1px solid #e8ebef}.scdow span{padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#6b7280}
+.scwk{position:relative;display:grid;grid-template-columns:repeat(5,1fr) .55fr .55fr;border-bottom:1px solid #eceff3}.scday{border-right:1px solid #f0f2f5;padding:4px 7px;font-size:12px;color:#4b5563}.scday.we{background:#f8f8f6;color:#a0a6ad}.scday.out{color:#c3c8ce}.scday.today{background:#fff8e1}.scday.today b{background:#9a6d00;color:#fff;border-radius:999px;padding:0 6px}
+.scmeet{display:block;margin-top:2px;font-size:10.5px;color:#3a6aa8;font-weight:700}.sclanes{position:absolute;left:0;right:0;top:30px;display:grid;grid-template-columns:repeat(5,1fr) .55fr .55fr;grid-auto-rows:24px;row-gap:4px;padding:0 3px;pointer-events:none}
+.scev{pointer-events:auto;cursor:pointer;margin:0 2px;border-radius:5px;padding:0 7px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;border-left:4px solid;color:#1f2933}.scev small{font-weight:500;color:#4b5563}.scev.done{opacity:.55;text-decoration:line-through}.scev.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.scev.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.scev.ms{background:#f3e3ff;border-color:#8b4fc4;color:#5a2391}.scev.late{box-shadow:inset 0 0 0 2px #e8824a}.scev.sel{outline:3px solid var(--acc);outline-offset:1px}
+.gwrap{display:grid;background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;overflow:hidden}.glh{height:48px;border-bottom:1px solid #e8ebef;background:#f7f8fa;display:grid;grid-template-columns:1fr 140px 42px;align-items:end;padding:0 12px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;font-weight:700;gap:8px}
+.glr{height:30px;display:grid;grid-template-columns:1fr 140px 42px;gap:8px;align-items:center;padding:0 12px 0 26px;border-bottom:1px solid #f0f1f3;font-size:13px;cursor:pointer}.glr.ph{padding-left:12px;grid-template-columns:12px 1fr;background:#f7f9fc;cursor:default}.glr .dot{width:11px;height:11px;border-radius:3px}.glr.sel{background:#eef3fa}
+.glr .tn,.glr .lw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glr .lw{color:#4b5563;font-size:12px}.glr .ld{text-align:right}.glr.dn .tn{color:#8a939e;text-decoration:line-through}.cr{font-style:normal;font-size:9.5px;font-weight:700;color:#a3420f;border:1px solid #f0c3a8;border-radius:3px;padding:0 3px;margin-left:4px}
+.gtl{border-left:1px solid #e8ebef;min-width:0}.gscroll{overflow-x:auto}.gth{position:relative;height:48px;border-bottom:1px solid #e8ebef;background:#f7f8fa}.gm{position:absolute;top:4px;font-size:12px;font-weight:700;color:#374151;padding-left:6px;border-left:1px solid #dcd8cf;white-space:nowrap;overflow:hidden}.gw{position:absolute;top:27px;font-size:10.5px;color:#6b7280;padding-left:3px;border-left:1px solid #e6e3dc;white-space:nowrap;overflow:hidden}
+.gtoday{position:absolute;top:26px;background:#9a6d00;color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px}.gb{cursor:pointer}
+.schpanel{background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 16px;position:sticky;top:12px}.sphd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.schpanel .fld{margin:0 0 8px}.schpanel .fld label{font-size:12.5px;color:#4b5563}.schpanel input.cell,.schpanel select.cell,.schpanel textarea{width:100%}
+.sprow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.schpanel .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);font-weight:700;margin:10px 0 4px}
+.spf{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #f0f2f5}.spfn{font-size:13px}.spfn small{display:block;color:#6b7280;font-size:11.5px}.lagbox{display:flex;align-items:center;gap:4px}.lagbox b{min-width:28px;text-align:center;color:var(--acc)}.lagbox .btn{padding:1px 8px}
+.splink{margin:6px 0}.explain{background:#f3f7fc;border-radius:8px;padding:7px 10px;font-size:12px;color:#374151;margin:6px 0 8px}.spdates{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:2px 0 8px;align-items:center}.chain{font-size:12.5px;margin:0;padding-left:18px}.spacts{display:flex;gap:6px;margin-top:10px}
+@media(max-width:1100px){.schwrap.withp{grid-template-columns:1fr}.schstats{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -2475,7 +2508,7 @@ let qboCards={};   // est_settings 'qbocards' = {map:{email: QuickBooks card acc
 const cardName=em=>{em=(em||'').toLowerCase();return (qboCards[em]||'').trim()||`TR Card - ${(members[em]&&members[em].name)||em.split('@')[0]}`};
 const wipHas=e=>wipList?wipList.includes(String(e).toLowerCase()):!!(members[e]&&members[e].role==='admin');
 const canWip=()=>inClaude?isAdmin:wipHas(me);
-const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a><a class="tab" role="tab" href="#la" aria-selected="${on==='look'}">3 week look ahead</a><a class="tab" role="tab" href="#mn" aria-selected="${on==='min'}">Meeting minutes</a><a class="tab" role="tab" href="#dl" aria-selected="${on==='log'}">Daily log</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
+const homeTabs=on=>{const n=costsReady?myNew().length:0,aj=!CFO&&ui.ajob&&jobs.get(ui.ajob);if(CFO)return `<div class="tabs hometabs" role="tablist"><a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a><a class="tab" role="tab" href="#budget" aria-selected="${on==='budget'}">Budget</a><a class="tab tabp" role="tab" href="${esc(HUB_OLD_APP)}" target="_blank" rel="noopener" title="The billing forecast and supervisor workload, in the older schedule app">Billing forecast ↗</a><a class="tab tabp" role="tab" href="./estimating.html">Estimating ↗</a><a class="tab tabp" role="tab" href="./production.html">Production ↗</a></div>`;return `${aj?`<div class="ajob"><div><span>Working on</span><b>${esc(clientOf(aj))} / ${esc(aj.data.name||'Untitled job')}</b>${aj.data.address?`<small>${esc(aj.data.address)}</small>`:''}</div><button class="btn" data-ajswitch>Switch job</button></div>`:''}<div class="tabs hometabs" role="tablist">${PROD?`<a class="tab" role="tab" href="#" aria-selected="${on==='home'}">Home</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a><a class="tab" role="tab" href="#jc" aria-selected="${on==='jc'}">Estimated vs actual</a><a class="tab" role="tab" href="#cos" aria-selected="${on==='co'}">Change orders</a><a class="tab" role="tab" href="#la" aria-selected="${on==='look'}">3 week look ahead</a><a class="tab" role="tab" href="#mn" aria-selected="${on==='min'}">Meeting minutes</a><a class="tab" role="tab" href="#dl" aria-selected="${on==='log'}">Daily log</a><a class="tab" role="tab" href="#sc" aria-selected="${on==='sch'}">Schedule</a></div>`:`<a class="tab" role="tab" href="#" aria-selected="${on==='est'}">Estimates</a><a class="tab" role="tab" href="#costs" aria-selected="${on==='cost'}">Enter costs${n?` <i class="cnt">${n} new</i>`:''}</a>${supOnly()?'':`<a class="tab" role="tab" href="#bill" aria-selected="${on==='bill'}">Billing</a>`}${canWip()?`<a class="tab" role="tab" href="#wip" aria-selected="${on==='wip'}">WIP</a>`:''}<a class="tab tabp" role="tab" href="./production.html" title="Job costs, change orders and the field work live on the Production page">Production ↗</a></div>`}`};
 async function costDialog(id,preJob,preType){
   const c=id?costs.get(id):null;if(id&&!c)return;
   const d=c?clone(c.data):{type:preType==='invoice'?'invoice':'receipt',code:'',amt:null,date:today(),vendor:'',sub:'',ref:'',desc:'',co:'',files:[],status:'new'};
@@ -3104,6 +3137,7 @@ async function renderLook(id){
   if(listLoaded&&needPick())return renderPicker('look');
   const j=activeJob();if(!j){view.innerHTML=`<section class="band">${homeTabs('look')}<p class="sub">Loading…</p></section>`;return}
   view.innerHTML=`<section class="band">${homeTabs('look')}<p class="sub">Loading the look aheads…</p></section>`;
+  try{await schLoad(j.id)}catch{}
   try{await laLoad(j.id)}catch{view.innerHTML=`<section class="band">${homeTabs('look')}<p class="note warn">The 3 week look ahead isn't set up in the database yet. An admin needs to run hub2-lookahead-setup.sql in Supabase, then reload.</p></section>`;return}
   if(!location.hash.startsWith('#la'))return;
   const L=laList(),newest=L[0],r=(id&&laRows.get(id))||newest,ed=laCanEdit(j),live=!!r&&r===newest&&ed,mon=laYmd(laMonday());
@@ -3119,7 +3153,7 @@ async function renderLook(id){
       <div><span>Supervisor</span><input class="cell" data-ls="name" value="${esc(d.sup&&d.sup.name||'')}" aria-label="Supervisor name"><div class="lahrow"><input class="cell sub" data-ls="phone" value="${esc(d.sup&&d.sup.phone||'')}" placeholder="Phone" inputmode="tel" aria-label="Supervisor phone"><input class="cell sub" data-ls="email" value="${esc(d.sup&&d.sup.email||'')}" placeholder="Email" aria-label="Supervisor email"></div></div>
       <div><span>Week ${esc(String(d.weekNo||''))}</span><b>${esc(laWeekLabel(r.week_start))}</b><label class="sub laweeks">Show <select id="laweeks">${[3,4].map(n=>`<option ${n===wk?'selected':''}>${n}</option>`).join('')}</select> weeks</label></div></div>
      <datalist id="laOwners">${owners.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
-     <p class="sub">Type each task and its owner, then click the days it's on.</p>
+     <p class="sub">Type each task and its owner, then click the days it's on.${schJob===j.id&&schRow&&(schRow.data.tasks||[]).length?' <button type="button" class="btn sm" id="lafill">Fill from the schedule</button>':''}</p>
      <div class="scroll"><table class="latbl laed" style="min-width:${260+240+28*days.length+34}px"><colgroup><col>${days.map(()=>'<col style="width:28px">').join('')}<col class="laowncol"><col style="width:34px"></colgroup><thead><tr><th rowspan="2" class="latask">Task</th>${Array.from({length:wk},(_,w)=>`<th colspan="5" class="lawk">Week of ${esc(laDate(laAdd(r.week_start,w*7)).toLocaleDateString([],{month:'short',day:'numeric'}))}</th>`).join('')}<th rowspan="2" class="laown">Owner</th><th rowspan="2"></th></tr>
       <tr>${days.map((x,i)=>`<th class="lad${x===td?' latoday':''}${i%5===0?' lawk0':''}">${'MTWTF'[i%5]}<small>${laDate(x).getDate()}</small></th>`).join('')}</tr></thead><tbody>
       ${(d.tasks||[]).map(t=>`<tr><td><input class="cell" data-lt="${esc(t.id)}" data-tf="name" value="${esc(t.name||'')}" placeholder="Task" aria-label="Task"></td>
@@ -3155,6 +3189,11 @@ async function renderLook(id){
     if(t.dataset.ll&&t.dataset.lf2==='status'){const x=LL(t.dataset.ll);if(x){x.status=t.value;laSave(r)}return}};
   view.onclick=e=>{const t=e.target;
     const b=t.closest('[data-lday]');if(b){const x=T(b.dataset.lday);if(!x)return;const dd=b.dataset.d,on=(x.days||[]).includes(dd);x.days=on?x.days.filter(y=>y!==dd):[...(x.days||[]),dd].sort();b.classList.toggle('on',!on);b.setAttribute('aria-pressed',String(!on));laSave(r);return}
+    if(t.id==='lafill'){const sc=schRow.data,SP=schPlan(sc),days=laDays(r),w0=days[0],w1=days[days.length-1];let n=0;
+      for(const st of sc.tasks){const q=SP.by.get(st.id);if(q.finish<w0||q.start>w1)continue;const on=days.filter(x=>x>=q.start&&x<=q.finish);if(!on.length)continue;
+        let row=d.tasks.find(x=>x.sid===st.id)||d.tasks.find(x=>!(x.name||'').trim()&&!(x.days||[]).length);if(!row){row={id:uid('lt'),name:'',owner:'',days:[]};d.tasks.push(row)}
+        row.sid=st.id;row.name=(st.ms?'◆ ':'')+st.name;row.owner=row.owner||st.who||'';row.days=on;n++}
+      laPad(d);laSave(r);renderLook(r.id);status(n?`Filled ${n} task${n===1?'':'s'} from the schedule`:'Nothing on the schedule for these weeks');return}
     if(t.id==='ltadd'){d.tasks.push({id:uid('lt'),name:'',owner:'',days:[],n2:false,n1:false});laSave(r);renderLook(r.id);return}
     if(t.dataset.ltdel){d.tasks=d.tasks.filter(x=>x.id!==t.dataset.ltdel);laSave(r);renderLook(r.id);return}
     if(t.id==='lladd'){d.leads.push({id:uid('ll'),item:'',status:'',date:'',note:''});laSave(r);renderLook(r.id);return}
@@ -3222,13 +3261,15 @@ async function renderMinutes(id){
   view.innerHTML=`<section class="band">${homeTabs('min')}<p class="sub">Loading the meeting minutes…</p></section>`;
   try{await mnLoad(j.id)}catch{view.innerHTML=`<section class="band">${homeTabs('min')}<p class="note warn">Meeting minutes aren't set up in the database yet. An admin needs to run hub2-minutes-setup.sql in Supabase, then reload.</p></section>`;return}
   try{await laLoad(j.id)}catch{}
+  try{await schLoad(j.id)}catch{}
   if(!location.hash.startsWith('#mn'))return;
   const L=mnList(),newest=L[0],r=(id&&mnRows.get(id))||newest,ed=laCanEdit(j),live=!!r&&r===newest&&ed,td=laYmd(new Date());
   const hist=L.length?`<div class="lahist" role="list" aria-label="Meetings">${L.map(x=>`<a role="listitem" href="#mn/${esc(x.id)}" class="${x===r?'on':''}"><b>Meeting ${esc(String(x.data.meetNo||''))}</b><span>${esc(laDate(x.meet_date).toLocaleDateString([],{month:'short',day:'numeric'}))}</span>${x.data.shared?'<span class="pill lash">Shared</span>':x===newest?'<span class="pill">Draft</span>':'<span class="pill">Record</span>'}</a>`).join('')}</div>`:'';
   let body='';
   if(!r)body=`<div class="empty"><p>No meeting minutes for this job yet.</p>${ed?`<button class="btn pri" id="mnfirst">Start the first meeting</button><p class="sub">Job location, supervisor, client and the job's change orders fill in from the job.</p>`:'<p class="sub">The job\'s supervisor starts them.</p>'}</div>`;
   else if(!live)body=`${r!==newest?`<p class="note">This is the formal record of meeting ${esc(String(r.data.meetNo||''))} on ${esc(mnDay(r.meet_date))}. It can't be changed. <a href="#mn">Go to the latest meeting</a></p>`:''}${mnDoc(r)}`;
-  else{const d=r.data,it=d.items||[],la=d.laId&&laRows.get(d.laId);
+  else{const d=r.data,it=d.items||[],la=d.laId&&laRows.get(d.laId),schF=schJob===j.id?schFinishOf():null;
+    if(schF&&!d.finishManual&&d.finish!==schF){d.finish=schF;mnSave(r)}
     const row=x=>`<div class="mnitem"><input class="cell mntext" data-mi="${esc(x.id)}" data-mf="text" value="${esc(x.text||'')}" placeholder="Item" aria-label="Item"><input class="cell" data-mi="${esc(x.id)}" data-mf="who" value="${esc(x.who||'')}" placeholder="Who" list="mnWho" aria-label="Who"><input type="date" class="cell" data-mi="${esc(x.id)}" data-mf="due" value="${esc(x.due||'')}" aria-label="Due date">
       <button type="button" class="btn sm" data-mdec="${esc(x.id)}">Decided…</button><button class="x" data-mdel="${esc(x.id)}" aria-label="Remove item">×</button></div>`;
     const done=it.filter(x=>mnSec(r,x)==='done'),old=it.filter(x=>mnSec(r,x)==='old'),nw=it.filter(x=>mnSec(r,x)==='new');
@@ -3238,7 +3279,7 @@ async function renderMinutes(id){
       <div><span>Meeting ${esc(String(d.meetNo||''))}</span><div class="lahrow"><input type="date" class="cell" id="mndate" value="${esc(r.meet_date)}" aria-label="Meeting date"><input type="time" class="cell" data-mh="time" value="${esc(d.time||'')}" aria-label="Meeting time"></div></div></div>
      <div class="mnatted"><span>Attendees</span>${(d.attendees||[]).map(a=>`<span class="mnchip"><input class="cell" data-ma="${esc(a.id)}" data-maf="name" value="${esc(a.name||'')}" placeholder="Name" aria-label="Attendee name"><input class="cell sub" data-ma="${esc(a.id)}" data-maf="role" value="${esc(a.role||'')}" placeholder="Role" aria-label="Attendee role"><button class="x" data-madel="${esc(a.id)}" aria-label="Remove ${esc(a.name||'attendee')}">×</button></span>`).join('')}<button class="linkb" id="maadd">+ Add attendee</button></div>
      <ol class="mnag mned">
-      <li><h3>Expected finish date</h3><input type="date" class="cell mnfinin" data-mh="finish" value="${esc(d.finish||'')}" aria-label="Expected finish date"></li>
+      <li><h3>Expected finish date</h3><input type="date" class="cell mnfinin" id="mnfin" value="${esc(d.finish||'')}" aria-label="Expected finish date"> <span class="sub">${schF?(d.finishManual?`Entered by hand. <button type="button" class="linkb" id="mnfinsch">Use the schedule's date (${esc(sFmt(schF,{month:'short',day:'numeric',year:'numeric'}))})</button>`:'From the schedule.'):''}</span></li>
       <li><h3>Change order reviews</h3>${(d.cos||[]).length?`<table class="mntbl"><thead><tr><th>Change order</th><th>Status</th><th class="r">Amount</th><th>Notes</th></tr></thead><tbody>${d.cos.map(c=>`<tr><td>${esc(c.label)} · ${esc(c.title||'')}${c.days?`<div class="sub">Adds ${c.days} working day${c.days===1?'':'s'}</div>`:''}</td><td>${esc(c.status)}</td><td class="r">${money(c.price)}</td><td><input class="cell" data-mc="${esc(c.id)}" value="${esc(c.note||'')}" placeholder="Discussion" aria-label="Notes on ${esc(c.label)}"></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No client change orders on this job.</p>'}<button class="linkb" id="mncos">Refresh from the job's change orders</button></li>
       <li><h3>Completed decisions</h3>${done.length?`<ul class="mnlist mndone">${done.map(x=>`<li><b>${esc(x.text)}</b> <span class="pill mnok">Decided ${esc(x.decidedOn?laDate(x.decidedOn).toLocaleDateString([],{month:'short',day:'numeric'}):'')}</span>${x.who?`<span class="sub"> · ${esc(x.who)}</span>`:''}${x.decision?`<div class="mndec">${esc(x.decision)}</div>`:''}${x.decidedOn===r.meet_date?` <button class="linkb" data-mundo="${esc(x.id)}">Undo</button>`:''}</li>`).join('')}</ul>`:'<p class="sub">Nothing decided yet. Mark an item Decided and it moves here, and repeats at every meeting after.</p>'}</li>
       <li><h3>Unfinished business</h3>${old.length?old.map(row).join(''):'<p class="sub">Nothing carried over.</p>'}</li>
@@ -3271,9 +3312,11 @@ async function renderMinutes(id){
     if(t.dataset.mc){const c=(d.cos||[]).find(y=>y.id===t.dataset.mc);if(c){c.note=t.value;mnSave(r)}return}};
   view.onchange=async e=>{const t=e.target;
     if(t.id==='mncopies'){d.copies=t.checked;mnSave(r);return}
+    if(t.id==='mnfin'){d.finish=t.value;d.finishManual=true;mnSave(r);renderMinutes(r.id);return}
     if(t.id==='mndate'){const v=t.value;if(!v||v===r.meet_date)return;{const pv=mnList().find(x=>x!==r&&x.meet_date<r.meet_date);if(pv&&v<=pv.meet_date){status(`Pick a date after meeting ${pv.data.meetNo||''} (${mnDay(pv.meet_date)})`);t.value=r.meet_date;return}}if(mnList().some(x=>x!==r&&x.meet_date===v)){status('There are already minutes for that day');t.value=r.meet_date;return}
       (d.items||[]).forEach(x=>{if(x.raisedOn===r.meet_date)x.raisedOn=v;if(x.decidedOn===r.meet_date)x.decidedOn=v});r.meet_date=v;await mnSaveNow(r);renderMinutes(r.id)}};
   view.onclick=async e=>{const t=e.target;
+    if(t.id==='mnfinsch'){d.finishManual=false;d.finish=schFinishOf()||d.finish;mnSave(r);renderMinutes(r.id);return}
     if(t.id==='mnadd'){d.items.push({id:uid('mi'),text:'',who:'',due:'',status:'open',decision:'',raisedOn:r.meet_date});mnSave(r);renderMinutes(r.id);return}
     if(t.dataset.mdel){d.items=d.items.filter(x=>x.id!==t.dataset.mdel);mnSave(r);renderMinutes(r.id);return}
     if(t.id==='maadd'){d.attendees.push({id:uid('ma'),name:'',role:''});mnSave(r);renderMinutes(r.id);return}
@@ -3411,6 +3454,214 @@ async function renderDailyLog(id){
     await dlSaveNow(r);renderDailyLog(r.id)});
 }
 
+/* ---------- schedule engine: working days Mon–Fri; a task starts the working day after what it follows finishes, plus its lag ---------- */
+const sYmd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const sDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const sWork=s=>{const w=sDate(s).getDay();return w!==0&&w!==6};
+const sToWork=s=>{let d=sDate(s);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return sYmd(d)};
+/* move k working days from a working day s (k may be negative; 0 = s itself) */
+const sShift=(s,k)=>{let d=sDate(sToWork(s)),n=Math.abs(k),st=k<0?-1:1;while(n>0){d.setDate(d.getDate()+st);if(d.getDay()!==0&&d.getDay()!==6)n--}return sYmd(d)};
+/* working days from a to b, counting both ends (0 if b < a) */
+const sCount=(a,b)=>{if(b<a)return 0;let n=0,d=sDate(a);const e=sDate(b);while(d<=e){if(d.getDay()!==0&&d.getDay()!==6)n++;d.setDate(d.getDate()+1)}return n};
+function schPlan(sc){const T=sc.tasks||[],by=new Map(T.map(t=>[t.id,t])),out=new Map(),state=new Map(),start0=sToWork(sc.start);
+  const visit=t=>{if(out.has(t.id))return out.get(t.id);if(state.get(t.id)==='v')return null;state.set(t.id,'v');
+    let s=start0;const preds=(t.after||[]).filter(a=>by.has(a.id));
+    if(preds.length){let best=null;for(const a of preds){const p=visit(by.get(a.id));if(!p)continue;const c=sShift(p.finish,1+(+a.lag||0));if(!best||c>best)best=c}if(best)s=best<start0?start0:best}
+    if(t.notBefore&&sToWork(t.notBefore)>s)s=sToWork(t.notBefore);
+    const dur=t.ms?1:Math.max(1,+t.dur||1);let f=sShift(s,dur-1);
+    if(t.done&&t.doneOn){f=sToWork(t.doneOn)<s?t.doneOn:sToWork(t.doneOn);if(f<s)s=f}
+    const r={start:s,finish:f,dur:t.ms?0:sCount(s,f)};out.set(t.id,r);state.set(t.id,'d');return r};
+  T.forEach(visit);
+  // critical path: tasks with no slack before the job's finish (done tasks are never critical)
+  const fin=T.reduce((m,t)=>{const r=out.get(t.id);return r&&r.finish>m?r.finish:m},start0);const succ=new Map();T.forEach(t=>(t.after||[]).forEach(a=>{if(by.has(a.id))(succ.get(a.id)||succ.set(a.id,[]).get(a.id)).push({t,lag:+a.lag||0})}));
+  const lf=new Map(),vis=new Set();const late=t=>{if(lf.has(t.id))return lf.get(t.id);if(vis.has(t.id))return fin;vis.add(t.id);let L=fin;for(const {t:s2,lag} of succ.get(t.id)||[]){const ls=sShift(late(s2),-((out.get(s2.id).dur||1)-1));const c=sShift(ls,-(1+lag));if(c<L)L=c}lf.set(t.id,L);return L};
+  T.forEach(t=>{const r=out.get(t.id);if(!r)return;r.lateFinish=late(t);r.crit=!t.done&&r.finish>=r.lateFinish});
+  return {by:out,finish:fin,start:start0}}
+/* would linking t to follow p make a loop? */
+const schLoops=(sc,tid,pid)=>{const by=new Map((sc.tasks||[]).map(t=>[t.id,t])),seen=new Set(),stack=[pid];while(stack.length){const x=stack.pop();if(x===tid)return true;if(seen.has(x))continue;seen.add(x);(by.get(x)&&by.get(x).after||[]).forEach(a=>stack.push(a.id))}return false};
+
+/* ---------- Production schedule: one est_schedule row per job. data = {start,phases:[{id,name,color}],tasks:[{id,phase,name,who,dur,ms,after:[{id,lag}],notBefore,done,doneOn,coId,note}],shared,snap}.
+   Three views (list, calendar, Gantt) of the same tasks; click a task to edit it in the panel. ---------- */
+const SCH_COLORS=[['#c98a73','#f6e2db'],['#5b87bd','#dde9f6'],['#7ea35a','#e3efd6'],['#c9a33a','#faf0cf'],['#8b6bbf','#ece4f7'],['#4f9a95','#dcefed'],['#c4708f','#f6e0e8']];
+const SCH_TPL=[['Preconstruction',[['Permit in hand',0,'Town'],['Pre-construction meeting',0,'TR + client'],['Site protection and setup',2,'TR crew']]],
+  ['Demo & framing',[['Demolition',5,''],['Framing changes and blocking',8,'TR crew'],['Windows and exterior doors',5,'TR crew',-3],['Framing inspection',0,'Town']]],
+  ['Mechanical rough-in',[['Plumbing rough',8,'',0,'Framing inspection'],['HVAC rough',5,'',0,'Framing inspection'],['Electrical rough',8,'',0,'Framing inspection'],['Low voltage / AV rough',3,'',0,'Electrical rough'],['Rough inspection',0,'Town',0,'Plumbing rough|HVAC rough|Low voltage / AV rough']]],
+  ['Insulation & drywall',[['Insulation',3,''],['Insulation inspection',0,'Town'],['Hang, tape and finish drywall',13,''],['Prime walls',3,'']]],
+  ['Finishes',[['Cabinet install',10,''],['Countertop template to install',10,'',0,'Cabinet install'],['Tile',8,'',0,'Prime walls'],['Interior trim and doors',10,'TR crew',0,'Cabinet install'],['Flooring',8,'',0,'Interior trim and doors'],['Paint',10,'',0,'Flooring'],['Plumbing finish',3,'',0,'Countertop template to install|Tile'],['Electrical finish',3,'',0,'Paint'],['HVAC finish',2,'',0,'Paint']]],
+  ['Closeout',[['Final clean',2,'',0,'Plumbing finish|Electrical finish|HVAC finish'],['Final inspections',0,'Town'],['Punch list',5,'TR crew'],['Substantial completion',0,'TR + client']]]];
+function schTemplate(start){const phases=[],tasks=[],byName={};let prev=null;
+  SCH_TPL.forEach(([pn,ts],pi)=>{const ph={id:uid('sp'),name:pn,color:pi%SCH_COLORS.length};phases.push(ph);
+    ts.forEach(([n,d,who,lag,after])=>{const t={id:uid('st'),phase:ph.id,name:n,who:who||'',dur:d||1,ms:d===0,after:[]};
+      if(after)after.split('|').forEach(a=>byName[a]&&t.after.push({id:byName[a],lag:0}));else if(prev)t.after.push({id:prev,lag:lag||0});
+      if(after&&lag)t.after.forEach(a=>a.lag=lag);tasks.push(t);byName[n]=t.id;prev=t.id})});
+  return {start,phases,tasks,shared:false,createdBy:me,createdOn:nowIso()}}
+let schRow=null,schJob=null,schSaveT=null;
+async function schLoad(jid,force){if(schJob===jid&&!force)return schRow;const r=await sb.from('est_schedule').select('job_id,data,updated_at').eq('job_id',jid).maybeSingle();if(r.error)throw r.error;schRow=r.data||null;schJob=jid;return schRow}
+const schColor=(sc,pid)=>{const p=(sc.phases||[]).find(x=>x.id===pid);return SCH_COLORS[(p?p.color:0)%SCH_COLORS.length]};
+function schSnap(sc){const P=schPlan(sc),td=sYmd(new Date());
+  return {start:P.start,finish:P.finish,at:nowIso(),pct:schPct(sc),phases:(sc.phases||[]).map(p=>{const ts=sc.tasks.filter(t=>t.phase===p.id);if(!ts.length)return null;const rs=ts.map(t=>P.by.get(t.id));
+    return {name:p.name,color:SCH_COLORS[p.color%SCH_COLORS.length][0],start:rs.reduce((m,r)=>r.start<m?r.start:m,rs[0].start),finish:rs.reduce((m,r)=>r.finish>m?r.finish:m,rs[0].finish),pct:Math.round(100*ts.filter(t=>t.done).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)/Math.max(1,ts.reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)))}}).filter(Boolean),
+    milestones:sc.tasks.filter(t=>t.ms).map(t=>({name:t.name,date:P.by.get(t.id).start,done:!!t.done}))}}
+const schPct=sc=>{const all=(sc.tasks||[]).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0);return all?Math.round(100*(sc.tasks||[]).filter(t=>t.done).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)/all):0};
+function schSave(){status('Unsaved changes…');clearTimeout(schSaveT);schSaveT=setTimeout(schSaveNow,600)}
+async function schSaveNow(){clearTimeout(schSaveT);if(!schRow)return;const d=schRow.data;d.updatedBy=me;d.updatedOn=nowIso();try{d.snap=schSnap(d)}catch{}
+  const r=await sb.from('est_schedule').upsert({job_id:schRow.job_id,data:clone(d),updated_at:nowIso()}).select('job_id');status(r.error||!r.data||!r.data.length?'Could not save the schedule':'All changes saved');return !r.error}
+const schFinishOf=()=>{try{return schRow&&schRow.data&&(schRow.data.tasks||[]).length?schPlan(schRow.data).finish:null}catch{return null}};
+const sFmt=(s,o)=>sDate(s).toLocaleDateString([],o||{month:'short',day:'numeric'});
+function renderSchedule(){
+  cur=null;jobView=null;coView=null;grid=null;
+  if(listLoaded&&needPick())return renderPicker('sch');
+  const j=activeJob();if(!j){view.innerHTML=`<section class="band">${homeTabs('sch')}<p class="sub">Loading…</p></section>`;return}
+  view.innerHTML=`<section class="band">${homeTabs('sch')}<p class="sub">Loading the schedule…</p></section>`;
+  schLoad(j.id,schJob!==j.id).then(()=>{if(location.hash.startsWith('#sc'))schDraw(j)}).catch(()=>{view.innerHTML=`<section class="band">${homeTabs('sch')}<p class="note warn">The schedule isn't set up in the database yet. An admin needs to run hub2-schedule-setup.sql in Supabase, then reload.</p></section>`})}
+function schDraw(j){
+  const ed=laCanEdit(j),td=sYmd(new Date());
+  if(!schRow){view.innerHTML=`<section class="band">${homeTabs('sch')}<div class="lhead"><div><h1>Schedule</h1><p class="sub">Phases and tasks in working days. Each task starts the working day after what it follows, plus or minus its lag.</p></div></div>
+    <div class="empty"><p>No schedule for this job yet.</p>${ed?`<div class="schstart"><div class="fld"><label for="schst">Start date</label><input type="date" id="schst" value="${esc(sToWork(td))}"></div><button class="btn pri" id="schgo">Start from TR's template</button><button class="btn" id="schblank">Start blank</button></div><p class="sub">The template has TR's usual phases and tasks with typical working days, already linked. Change anything after.</p>`:''}</div></section>`;
+    const mk=async blank=>{const st=$('#schst').value||td;const data=blank?{start:st,phases:[{id:uid('sp'),name:'Phase 1',color:0}],tasks:[],shared:false,createdBy:me,createdOn:nowIso()}:schTemplate(st);
+      if(blank)data.tasks.push({id:uid('st'),phase:data.phases[0].id,name:'First task',who:'',dur:5,after:[]});
+      schRow={job_id:j.id,data};const ok=await schSaveNow();if(!ok){schRow=null;return}schDraw(j)};
+    $('#schgo')&&($('#schgo').onclick=()=>mk(false));$('#schblank')&&($('#schblank').onclick=()=>mk(true));return}
+  const sc=schRow.data;sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];
+  const P=schPlan(sc),v=ui.schView||'list',byId=new Map(sc.tasks.map(t=>[t.id,t]));
+  const late=sc.tasks.filter(t=>!t.done&&P.by.get(t.id).finish<td),coDays=sc.tasks.filter(t=>t.coId).reduce((s,t)=>s+(+t.dur||0),0);
+  const stats=`<div class="schstats"><div><span>Start</span><b>${esc(sFmt(P.start,{month:'short',day:'numeric',year:'numeric'}))}</b>${ed?`<input type="date" id="schstart" value="${esc(sc.start)}" aria-label="Job start date">`:''}</div>
+    <div><span>Expected finish</span><b>${esc(sFmt(P.finish,{month:'short',day:'numeric',year:'numeric'}))}</b><small>${coDays?`incl. ${coDays} day${coDays===1?'':'s'} from change orders`:'from the schedule'}</small></div>
+    <div><span>Working days</span><b>${sCount(P.start,P.finish)}</b><small>${sCount(P.start,td<P.finish?td:P.finish)} gone · ${td<P.finish?sCount(td,P.finish)-(sWork(td)?1:0):0} to go</small></div>
+    <div><span>Complete</span><b>${schPct(sc)}%</b><div class="prog"><i style="width:${schPct(sc)}%"></i></div></div>
+    <div><span>Behind</span><b class="${late.length?'schlate':''}">${late.length?`${late.length} task${late.length===1?'':'s'}`:'None'}</b><small>${late.length?esc(late.slice(0,2).map(t=>t.name).join(', ')):'all on time'}</small></div></div>`;
+  const cosNeed=jobCOs(j.id).filter(c=>!isInt(c)&&c.data.status==='Approved'&&(+c.data.days||0)>0&&!sc.tasks.some(t=>t.coId===c.id));
+  const coBan=ed&&cosNeed.length?`<div class="schco">${cosNeed.map(c=>`<div><b>${esc(coLabel(c))}</b> ${esc(c.data.title||'')} adds <b>${c.data.days} working day${c.data.days===1?'':'s'}</b>. Put it in the schedule after <select data-coafter="${esc(c.id)}">${sc.tasks.filter(t=>!t.done).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select> <button class="btn sm pri" data-coadd="${esc(c.id)}">Add to schedule</button></div>`).join('')}</div>`:'';
+  const views=`<div class="views" role="group">${[['list','List'],['cal','Calendar'],['gantt','Gantt']].map(([k,l])=>`<button type="button" data-sv="${k}" aria-pressed="${v===k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`;
+  let body=v==='cal'?schCal(sc,P,td):v==='gantt'?schGantt(sc,P,td):schList(sc,P,td,ed);
+  const sel=ui.schSel&&byId.get(ui.schSel);
+  view.innerHTML=`<section class="band">${homeTabs('sch')}<div class="lhead"><div><h1>Schedule</h1><p class="sub">${sc.shared?'Shared with the client (phases, milestones and the finish date).':'Not shared with the client yet.'}${sc.updatedOn?` Last updated ${esc(new Date(sc.updatedOn).toLocaleDateString())}${sc.updatedBy?' by '+esc(who(sc.updatedBy)):''}.`:''}</p></div>
+    <div class="topbtns">${views}${ed?(sc.shared?'<button class="btn sm" id="schunshare">Stop sharing</button>':'<button class="btn sm" id="schshare">Share with client</button>'):''}<button class="btn sm" id="schprint">Print</button>${ed?'<button class="btn pri sm" id="schadd">+ Add task</button>':''}</div></div>
+    ${stats}${coBan}<div class="schwrap${sel?' withp':''}"><div class="schmain">${body}</div>${sel?schPanel(sc,P,sel,ed):''}</div>
+    <p class="sub schhint">Working days are Monday to Friday. ${ed?'Click a task to change it. Moving a task slides everything that follows it.':''}</p></section>`;
+  // wiring
+  view.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ui.schView=b.dataset.sv;schDraw(j)});
+  view.querySelectorAll('[data-st]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('[data-stdone]'))return;ui.schSel=el.dataset.st;schDraw(j)}));
+  view.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{ui.schFilter=b.dataset.sf;schDraw(j)});
+  view.querySelectorAll('[data-scm]').forEach(b=>b.onclick=()=>{const m=b.dataset.scm;if(m==='t')ui.schMonth=null;else{const base=ui.schMonth||td.slice(0,7)+'-01',d=sDate(base);d.setMonth(d.getMonth()+(+m));ui.schMonth=sYmd(d)}schDraw(j)});
+  view.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{ui.schZoom=b.dataset.sz;schDraw(j)});
+  $('#schprint').onclick=()=>schPrint(j,sc,P);
+  if(!ed)return;
+  $('#schstart')&&($('#schstart').onchange=e=>{if(!e.target.value)return;sc.start=e.target.value;schSave();schDraw(j)});
+  $('#schshare')&&($('#schshare').onclick=async()=>{sc.shared=true;sc.sharedAt=nowIso();await schSaveNow();schDraw(j)});
+  $('#schunshare')&&($('#schunshare').onclick=async()=>{sc.shared=false;await schSaveNow();schDraw(j)});
+  $('#schadd').onclick=()=>{const ph=(sel&&sel.phase)||(sc.tasks.find(t=>!t.done)||{}).phase||(sc.phases[0]&&sc.phases[0].id);const last=[...sc.tasks].reverse().find(t=>t.phase===ph);
+    const t={id:uid('st'),phase:ph,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};const i=last?sc.tasks.indexOf(last)+1:sc.tasks.length;sc.tasks.splice(i,0,t);ui.schSel=t.id;schSave();schDraw(j)};
+  view.querySelectorAll('[data-phadd]').forEach(b=>b.onclick=()=>{const ph=b.dataset.phadd,last=[...sc.tasks].reverse().find(t=>t.phase===ph);const t={id:uid('st'),phase:ph,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};sc.tasks.splice(last?sc.tasks.indexOf(last)+1:sc.tasks.length,0,t);ui.schSel=t.id;schSave();schDraw(j)});
+  $('#schphadd')&&($('#schphadd').onclick=()=>{sc.phases.push({id:uid('sp'),name:'New phase',color:sc.phases.length%SCH_COLORS.length});const p=sc.phases[sc.phases.length-1],last=sc.tasks[sc.tasks.length-1];const t={id:uid('st'),phase:p.id,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};sc.tasks.push(t);ui.schSel=t.id;schSave();schDraw(j)});
+  view.querySelectorAll('[data-phname]').forEach(inp=>inp.addEventListener('change',()=>{const p=sc.phases.find(x=>x.id===inp.dataset.phname);if(p){p.name=inp.value.trim()||p.name;schSave()}}));
+  view.querySelectorAll('[data-stdone]').forEach(cb=>cb.addEventListener('change',e=>{e.stopPropagation();const t=byId.get(cb.dataset.stdone);if(!t)return;t.done=cb.checked;t.doneOn=cb.checked?(P.by.get(t.id).finish<td?P.by.get(t.id).finish:td):'';schSave();schDraw(j)}));
+  view.querySelectorAll('[data-coadd]').forEach(b=>b.onclick=()=>{const c=cos.get(b.dataset.coadd),aft=view.querySelector(`[data-coafter="${b.dataset.coadd}"]`).value,at=byId.get(aft);if(!c||!at)return;
+    const t={id:uid('st'),phase:at.phase,name:`${coLabel(c)} ${c.data.title||'change order'}`,who:'',dur:+c.data.days,coId:c.id,after:[{id:at.id,lag:0}]};
+    sc.tasks.forEach(x=>(x.after||[]).forEach(a=>{if(a.id===at.id)a.id=t.id}));sc.tasks.splice(sc.tasks.indexOf(at)+1,0,t);ui.schSel=t.id;schSave();schDraw(j)});
+  if(sel)schPanelWire(j,sc,P,sel);
+}
+function schStatus(t,r,td){if(t.done)return t.ms?'<span class="st ok">Passed</span>':'<span class="st ok">Done</span>';if(r.finish<td)return `<span class="st late">${sCount(r.finish,td)-(sWork(td)?1:0)||1} day${(sCount(r.finish,td)-(sWork(td)?1:0)||1)===1?'':'s'} late</span>`;if(r.start<=td)return '<span class="st now">In progress</span>';if(t.ms)return '<span class="st ms">Milestone</span>';return '<span class="st up">Upcoming</span>'}
+function schList(sc,P,td,ed){const f=ui.schFilter||'all',wkEnd=sShift(td,5),wk3=sShift(td,15),byId=new Map(sc.tasks.map(t=>[t.id,t]));
+  const show=t=>{const r=P.by.get(t.id);return f==='all'||(f==='week'&&r.start<=wkEnd&&r.finish>=td)||(f==='3w'&&r.start<=wk3&&r.finish>=td)||(f==='late'&&!t.done&&r.finish<td)||(f==='ms'&&t.ms)};
+  let todayShown=false;
+  const rows=sc.phases.map(p=>{const ts=sc.tasks.filter(t=>t.phase===p.id);const vis=ts.filter(show);if(!vis.length&&f!=='all')return '';const [c1]=SCH_COLORS[p.color%SCH_COLORS.length];
+    const rs=ts.map(t=>P.by.get(t.id)),ps=rs.length?rs.reduce((m,r)=>r.start<m?r.start:m,rs[0].start):'',pf=rs.length?rs.reduce((m,r)=>r.finish>m?r.finish:m,rs[0].finish):'',pd=ts.reduce((s,t)=>s+(t.ms?0:+t.dur||1),0),pdn=ts.filter(t=>t.done).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0),pct=pd?Math.round(100*pdn/pd):0;
+    return `<div class="schph"><span class="dot" style="background:${c1}"></span><div>${ed?`<input class="schphn" data-phname="${esc(p.id)}" value="${esc(p.name)}" aria-label="Phase name">`:`<b>${esc(p.name)}</b>`}${ps?`<small> · ${esc(sFmt(ps))} – ${esc(sFmt(pf))}</small>`:''}</div><div class="pb"><div class="prog"><i style="width:${pct}%;background:${c1}"></i></div>${pct}%</div><small class="r">${ts.length} task${ts.length===1?'':'s'} · ${pd} days</small></div>
+    ${vis.map(t=>{const r=P.by.get(t.id);let tl='';if(!todayShown&&r.start>td&&f==='all'){todayShown=true;tl=`<div class="schtoday">TODAY · ${esc(sFmt(td,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</div>`}
+      return `${tl}<div class="schrow${t.done?' done':''}${ui.schSel===t.id?' sel':''}" data-st="${esc(t.id)}"><span>${ed?`<input type="checkbox" class="ck" data-stdone="${esc(t.id)}" ${t.done?'checked':''} aria-label="${esc(t.name)} done">`:t.done?'✓':''}</span>
+        <div class="tn"><span class="tname">${t.ms?'◆ ':''}${esc(t.name)}</span>${t.coId?' <small class="schcot">change order</small>':''}${r.crit?' <span class="crit">CRITICAL</span>':''}</div><span class="own">${esc(t.who||'')}</span><span>${esc(sFmt(r.start))}</span><span>${esc(sFmt(r.finish))}</span><span class="r">${t.ms?'—':r.dur}</span>
+        <span class="dep">${(t.after||[]).filter(a=>byId.has(a.id)).map(a=>esc(byId.get(a.id).name)+(a.lag?` <b>${a.lag>0?'+':'−'}${Math.abs(a.lag)}d</b>`:'')).join(', ')||'—'}</span><span>${schStatus(t,r,td)}</span></div>`}).join('')}
+    ${ed&&f==='all'?`<div class="schaddrow"><button class="linkb" data-phadd="${esc(p.id)}">+ Add a task to ${esc(p.name)}</button></div>`:''}`}).join('');
+  return `<div class="schfil">Show: ${[['all','All'],['week','This week'],['3w','Next 3 weeks'],['late','Late'],['ms','Milestones']].map(([k,l])=>`<button type="button" class="chip${f===k?' on':''}" data-sf="${k}">${l}</button>`).join('')}<span class="schkey"><span class="crit">CRITICAL</span> = a slip moves the finish date</span></div>
+   <div class="schlist"><div class="schcols"><span></span><span>Task</span><span>Who</span><span>Start</span><span>Finish</span><span class="r">Days</span><span>After</span><span>Status</span></div>${rows||'<p class="empty">Nothing matches.</p>'}</div>${ed&&f==='all'?'<div class="tools"><button class="linkb" id="schphadd">+ Add a phase</button></div>':''}`}
+function schCal(sc,P,td){const base=ui.schMonth||td.slice(0,7)+'-01',m0=sDate(base),first=new Date(m0.getFullYear(),m0.getMonth(),1),last=new Date(m0.getFullYear(),m0.getMonth()+1,0);
+  const gs=new Date(first);gs.setDate(gs.getDate()-((gs.getDay()+6)%7));const weeks=[];for(let d=new Date(gs);d<=last;d.setDate(d.getDate()+7))weeks.push(sYmd(d));
+  const meet=(mnJob===schJob?mnList():[]).map(x=>x.meet_date);
+  const wk=ws=>{const days=[...Array(7)].map((_,i)=>{const d=sDate(ws);d.setDate(d.getDate()+i);return sYmd(d)}),we=days[6];
+    const items=sc.tasks.map(t=>({t,r:P.by.get(t.id)})).filter(x=>x.r.start<=we&&x.r.finish>=ws).sort((a,b)=>a.r.start.localeCompare(b.r.start)||b.r.dur-a.r.dur);
+    const lanes=[];const placed=items.map(x=>{const a=Math.max(0,days.indexOf(x.r.start<ws?ws:x.r.start)),b=days.indexOf(x.r.finish>we?we:x.r.finish);let li=0;while(lanes[li]&&lanes[li]>=a)li++;lanes[li]=b;return {...x,a,b,li}});
+    const [c1,c2]=[0,0];
+    return `<div class="scwk" style="min-height:${Math.max(120,34+lanes.length*28)}px">${days.map((d,i)=>`<div class="scday${i>4?' we':''}${d.slice(0,7)!==sYmd(first).slice(0,7)?' out':''}${d===td?' today':''}"><b>${sDate(d).getDate()}</b>${meet.includes(d)?'<span class="scmeet">Meeting</span>':''}</div>`).join('')}
+      <div class="sclanes">${placed.map(x=>{const [k1,k2]=schColor(sc,x.t.phase),cl=x.r.start<ws,cr=x.r.finish>we,lt=!x.t.done&&x.r.finish<td;
+        return `<div class="scev${x.t.ms?' ms':''}${x.t.done?' done':''}${lt?' late':''}${cl?' cl':''}${cr?' cr':''}${ui.schSel===x.t.id?' sel':''}" data-st="${esc(x.t.id)}" style="grid-column:${x.a+1}/${x.b+2};grid-row:${x.li+1};${x.t.ms?'':`background:${k2};border-color:${k1}`}" title="${esc(x.t.name)} · ${esc(sFmt(x.r.start))}–${esc(sFmt(x.r.finish))}">${x.t.ms?'◆ ':''}${esc(x.t.name)}${x.t.who&&!x.t.ms?` <small>${esc(x.t.who)}</small>`:''}${cr?' →':''}</div>`}).join('')}</div></div>`};
+  return `<div class="schcalbar"><button class="btn sm" data-scm="-1" aria-label="Previous month">‹</button><button class="btn sm" data-scm="1" aria-label="Next month">›</button><h2>${esc(first.toLocaleDateString([],{month:'long',year:'numeric'}))}</h2><button class="btn sm" data-scm="t">Today</button>
+    <div class="schleg">${sc.phases.map(p=>`<span><i style="background:${SCH_COLORS[p.color%SCH_COLORS.length][0]}"></i>${esc(p.name)}</span>`).join('')}<span><i style="background:#8b4fc4"></i>◆ Milestone</span></div></div>
+   <div class="schcal"><div class="scdow">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}</div>${weeks.map(wk).join('')}</div>`}
+function schGantt(sc,P,td){const z=ui.schZoom||'w',W=z==='d'?26:z==='m'?4:11,RH=30,LW=460;
+  const o=sDate(sShift(P.start,-3));o.setDate(o.getDate()-((o.getDay()+6)%7));const e=sDate(P.finish);e.setDate(e.getDate()+14);const origin=sYmd(o),days=Math.round((e-o)/864e5)+1;
+  const X=s=>Math.round((sDate(s)-o)/864e5)*W;const rows=[];let y=0;const pos={};
+  sc.phases.forEach(p=>{const ts=sc.tasks.filter(t=>t.phase===p.id);if(!ts.length)return;rows.push({p,y});y+=RH;ts.forEach(t=>{rows.push({t,y});pos[t.id]=y;y+=RH})});const H=y;
+  const bg=[],bars=[],arr=[],lab=[];
+  for(let i=0;i<days;i++){const d=new Date(o);d.setDate(d.getDate()+i);if(z!=='m'&&(d.getDay()===0||d.getDay()===6))bg.push(`<rect x="${i*W}" y="0" width="${W}" height="${H}" fill="#f5f5f2"/>`);if(d.getDay()===1&&z!=='m')bg.push(`<line x1="${i*W}" y1="0" x2="${i*W}" y2="${H}" stroke="#e6e3dc"/>`);if(d.getDate()===1)bg.push(`<line x1="${i*W}" y1="0" x2="${i*W}" y2="${H}" stroke="#d6d1c6"/>`)}
+  rows.forEach(r=>bg.push(`<line x1="0" y1="${r.y+RH}" x2="${days*W}" y2="${r.y+RH}" stroke="#f0f1f3"/>`));
+  rows.forEach(r=>{if(r.p){const ts=sc.tasks.filter(t=>t.phase===r.p.id),rs=ts.map(t=>P.by.get(t.id)),s=rs.reduce((m,q)=>q.start<m?q.start:m,rs[0].start),f=rs.reduce((m,q)=>q.finish>m?q.finish:m,rs[0].finish),[c1]=SCH_COLORS[r.p.color%SCH_COLORS.length],x=X(s),w=X(f)+W-x;
+      bars.push(`<rect x="${x}" y="${r.y+11}" width="${w}" height="8" rx="2" fill="${c1}" opacity=".85"/><path d="M${x} ${r.y+19} l0 5 l5 -5z M${x+w} ${r.y+19} l0 5 l-5 -5z" fill="${c1}"/>`);return}
+    const t=r.t,q=P.by.get(t.id),[c1,c2]=schColor(sc,t.phase),x=X(q.start),w=X(q.finish)+W-x,cy=r.y+RH/2,lt=!t.done&&q.finish<td;
+    if(t.ms){const cx=x+W/2;bars.push(`<path data-st="${esc(t.id)}" class="gb" d="M${cx} ${cy-8} L${cx+8} ${cy} L${cx} ${cy+8} L${cx-8} ${cy}z" fill="${t.done?'#b9a2cf':'#8b4fc4'}" stroke="${q.crit?'#e8824a':'none'}" stroke-width="2"/>`);lab.push(`<text x="${cx+13}" y="${cy+4}" font-size="11.5" fill="#5a2391" font-weight="600">${esc(t.name)}${t.done?' ✓':''}</text>`)}
+    else{bars.push(`<rect data-st="${esc(t.id)}" class="gb" x="${x+1}" y="${r.y+7}" width="${Math.max(3,w-2)}" height="${RH-14}" rx="4" fill="${c2}" stroke="${q.crit||lt?'#e8824a':c1}" stroke-width="${q.crit||lt?2:1.2}" opacity="${t.done?.6:1}"/>${t.done?`<rect x="${x+1}" y="${r.y+7}" width="${Math.max(3,w-2)}" height="${RH-14}" rx="4" fill="${c1}" opacity=".45" pointer-events="none"/>`:''}`);
+      lab.push(`<text x="${x+w+6}" y="${cy+4}" font-size="11.5" fill="#374151">${esc(t.who||'')}${lt?' · late':''}</text>`)}
+    (t.after||[]).forEach(a=>{if(pos[a.id]==null)return;const pt=sc.tasks.find(k=>k.id===a.id),pq=P.by.get(a.id),px=X(pq.finish)+(pt.ms?W/2+8:W),py=pos[a.id]+RH/2,sx=t.ms?x+W/2-9:x,col=q.crit&&pq.crit?'#e8824a':'#8a9bb0';
+      const d=sx>=px+8?`M${px} ${py} H${px+5} V${cy} H${sx-2}`:`M${px} ${py} H${px+5} V${pos[a.id]+RH-2} H${sx-8} V${cy} H${sx-2}`;
+      arr.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${sx-2} ${cy} l-5 -3.5 v7z" fill="${col}"/>`);
+      if(a.lag){const lx=sx>px?(px+sx)/2:sx-22;arr.push(`<rect x="${lx-15}" y="${cy-17}" width="30" height="14" rx="7" fill="#fff" stroke="#9db8dd"/><text x="${lx}" y="${cy-7}" font-size="10" text-anchor="middle" fill="#3a6aa8" font-weight="700">${a.lag>0?'+':'−'}${Math.abs(a.lag)}d</text>`)}})});
+  const tx=X(td)+W/2,hd=[];
+  for(let i=0;i<days;i++){const d=new Date(o);d.setDate(d.getDate()+i);if(d.getDate()===1||i===0){const nm=new Date(d.getFullYear(),d.getMonth()+1,1),wd=Math.min(days-i,Math.round((nm-d)/864e5))*W;if(wd>120)hd.push(`<div class="gm" style="left:${i*W}px;width:${wd}px">${esc(d.toLocaleDateString([],{month:'long',year:'numeric'}))}</div>`)}
+    if(z==='d'&&d.getDay()!==0&&d.getDay()!==6)hd.push(`<div class="gw" style="left:${i*W}px;width:${W}px;text-align:center">${'SMTWTFS'[d.getDay()]}${d.getDate()}</div>`);else if(z==='w'&&d.getDay()===1)hd.push(`<div class="gw" style="left:${i*W}px;width:${7*W}px">${esc(d.toLocaleDateString([],{month:'short',day:'numeric'}))}</div>`)}
+  const left=rows.map(r=>r.p?`<div class="glr ph"><span class="dot" style="background:${SCH_COLORS[r.p.color%SCH_COLORS.length][0]}"></span><b>${esc(r.p.name)}</b></div>`:`<div class="glr${r.t.done?' dn':''}${ui.schSel===r.t.id?' sel':''}" data-st="${esc(r.t.id)}"><span class="tn">${r.t.ms?'◆ ':''}${esc(r.t.name)}${P.by.get(r.t.id).crit?' <i class="cr">CRIT</i>':''}</span><span class="lw">${esc(r.t.who||'')}</span><span class="ld">${r.t.ms?'—':P.by.get(r.t.id).dur}</span></div>`).join('');
+  return `<div class="schcalbar"><span class="views sm">${[['d','Days'],['w','Weeks'],['m','Months']].map(([k,l])=>`<button type="button" data-sz="${k}" class="${z===k?'on':''}" aria-pressed="${z===k}">${l}</button>`).join('')}</span><div class="schleg"><span><i style="background:#fff;border:2px solid #e8824a"></i>Critical path</span><span><i style="background:#8b4fc4"></i>◆ Milestone</span><span style="color:#3a6aa8;font-weight:700">+3d / −3d</span><span>lag</span></div></div>
+   <div class="gwrap" style="grid-template-columns:${LW}px 1fr"><div><div class="glh"><span>Task</span><span>Who</span><span class="r">Days</span></div>${left}</div>
+   <div class="gtl"><div class="gscroll"><div class="gth" style="width:${days*W+220}px">${hd.join('')}${td>=origin?`<div class="gtoday" style="left:${tx-24}px">Today</div>`:''}</div>
+   <svg width="${days*W+220}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="Barlow,Segoe UI,Arial,sans-serif">${bg.join('')}${arr.join('')}${bars.join('')}${lab.join('')}${td>=origin?`<line x1="${tx}" y1="0" x2="${tx}" y2="${H}" stroke="#c98b00" stroke-width="2" stroke-dasharray="4 3"/>`:''}</svg></div></div></div>`}
+function schPanel(sc,P,t,ed){const r=P.by.get(t.id),byId=new Map(sc.tasks.map(x=>[x.id,x])),dis=ed?'':'disabled';
+  const chain=[];{const seen=new Set([t.id]),q=[t.id];while(q.length){const id=q.shift();sc.tasks.forEach(x=>{if(!seen.has(x.id)&&(x.after||[]).some(a=>a.id===id)){seen.add(x.id);chain.push(x);q.push(x.id)}})}}
+  chain.sort((a,b)=>P.by.get(a.id).start.localeCompare(P.by.get(b.id).start));
+  const opts=sc.tasks.filter(x=>x.id!==t.id&&!(t.after||[]).some(a=>a.id===x.id));
+  return `<aside class="schpanel" aria-label="Task details"><div class="sphd"><span class="st ${t.ms?'ms':t.done?'ok':'up'}">${t.ms?'Milestone':t.done?'Done':'Task'}</span><button class="x" id="spclose" aria-label="Close">×</button></div>
+   <div class="fld"><label for="spn">Task</label><input id="spn" class="cell" value="${esc(t.name)}" ${dis}></div>
+   <div class="fld"><label for="spw">Who</label><input id="spw" class="cell" list="schWho" value="${esc(t.who||'')}" placeholder="Sub, TR crew, town…" ${dis}></div>
+   <div class="sprow"><div class="fld"><label for="spph">Phase</label><select id="spph" class="cell" ${dis}>${sc.phases.map(p=>`<option value="${esc(p.id)}" ${p.id===t.phase?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label><input type="checkbox" id="spms" ${t.ms?'checked':''} ${dis}> Milestone ◆</label></div></div>
+   <div class="k">Follows</div>
+   ${(t.after||[]).map(a=>{const p=byId.get(a.id);if(!p)return '';return `<div class="spf"><div class="spfn">${esc(p.name)}<small>finishes ${esc(sFmt(P.by.get(p.id).finish,{weekday:'short',month:'short',day:'numeric'}))}</small></div>
+     <div class="lagbox"><button type="button" class="btn sm" data-lagm="${esc(a.id)}" ${dis} aria-label="Less lag">−</button><b>${a.lag>0?'+':a.lag<0?'−':''}${Math.abs(+a.lag||0)}</b><button type="button" class="btn sm" data-lagp="${esc(a.id)}" ${dis} aria-label="More lag">+</button></div>${ed?`<button class="x" data-unlink="${esc(a.id)}" aria-label="Stop following ${esc(p.name)}">×</button>`:''}</div>`}).join('')||'<p class="sub" style="margin:2px 0 6px">Doesn\'t follow anything: starts on its own date.</p>'}
+   ${ed?`<div class="splink"><select id="splink" class="cell"><option value="">+ Add a task it follows…</option>${opts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>`:''}
+   <div class="explain"><b>Lag</b> in working days: <b>0</b> starts the next working day after; <b>+3</b> waits 3 more days; <b>−2</b> starts 2 days before it finishes.</div>
+   <div class="sprow">${(t.after||[]).length?'':`<div class="fld"><label for="spnb">Start on</label><input type="date" id="spnb" class="cell" value="${esc(t.notBefore||r.start)}" ${dis}></div>`}
+    ${t.ms?'':`<div class="fld"><label for="spd">Working days</label><input id="spd" class="cell" inputmode="numeric" value="${esc(String(t.dur||1))}" ${dis}></div>`}</div>
+   <p class="spdates"><span>Start <b>${esc(sFmt(r.start,{weekday:'short',month:'short',day:'numeric'}))}</b></span><span>Finish <b>${esc(sFmt(r.finish,{weekday:'short',month:'short',day:'numeric'}))}</b></span>${r.crit?'<span class="crit">CRITICAL</span>':''}</p>
+   <div class="sprow"><div class="fld"><label><input type="checkbox" id="spdone" ${t.done?'checked':''} ${dis}> Done</label></div>${t.done?`<div class="fld"><label for="spdon">Finished on</label><input type="date" id="spdon" class="cell" value="${esc(t.doneOn||r.finish)}" ${dis}></div>`:''}</div>
+   <div class="fld"><label for="spnote">Note</label><textarea id="spnote" class="cell" rows="2" ${dis}>${esc(t.note||'')}</textarea></div>
+   ${chain.length?`<div class="k">When this moves, these move too</div><ol class="chain">${chain.slice(0,5).map(x=>`<li>${esc(x.name)} · ${esc(sFmt(P.by.get(x.id).start))}${P.by.get(x.id).finish!==P.by.get(x.id).start?'–'+esc(sFmt(P.by.get(x.id).finish)):''}</li>`).join('')}${chain.length>5?`<li>…and ${chain.length-5} more, through ${esc(sFmt(P.finish))}</li>`:''}</ol>`:''}
+   ${ed?`<div class="spacts"><button class="btn sm" id="spup">Move up</button><button class="btn sm" id="spdn">Move down</button><button class="btn sm danger" id="spdel">Delete</button></div>`:''}
+   <datalist id="schWho">${[...new Set(['TR crew','Town inspector','TR + client',...subs.map(s=>s.name)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></aside>`}
+function schPanelWire(j,sc,P,t){const redraw=()=>{schSave();schDraw(j)},td=sYmd(new Date());
+  $('#spclose').onclick=()=>{ui.schSel=null;schDraw(j)};
+  const v=id=>$(id);
+  v('#spn')&&v('#spn').addEventListener('change',e=>{t.name=e.target.value.trim()||t.name;redraw()});
+  v('#spw')&&v('#spw').addEventListener('change',e=>{t.who=e.target.value.trim();redraw()});
+  v('#spph')&&v('#spph').addEventListener('change',e=>{t.phase=e.target.value;redraw()});
+  v('#spms')&&v('#spms').addEventListener('change',e=>{t.ms=e.target.checked;if(!t.ms&&!(+t.dur>0))t.dur=1;redraw()});
+  v('#spd')&&v('#spd').addEventListener('change',e=>{const n=parseInt(e.target.value);if(n>0){t.dur=n;redraw()}else e.target.value=t.dur});
+  v('#spnb')&&v('#spnb').addEventListener('change',e=>{t.notBefore=e.target.value||'';redraw()});
+  v('#spdone')&&v('#spdone').addEventListener('change',e=>{t.done=e.target.checked;const f=P.by.get(t.id).finish;t.doneOn=t.done?(f<td?f:td):'';redraw()});
+  v('#spdon')&&v('#spdon').addEventListener('change',e=>{if(e.target.value){t.doneOn=e.target.value;redraw()}});
+  v('#spnote')&&v('#spnote').addEventListener('input',e=>{t.note=e.target.value;schSave()});
+  view.querySelectorAll('[data-lagm],[data-lagp]').forEach(b=>b.onclick=()=>{const a=(t.after||[]).find(x=>x.id===(b.dataset.lagm||b.dataset.lagp));if(!a)return;a.lag=(+a.lag||0)+(b.dataset.lagm?-1:1);redraw()});
+  view.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=()=>{const keep=P.by.get(t.id).start;t.after=(t.after||[]).filter(a=>a.id!==b.dataset.unlink);if(!t.after.length)t.notBefore=keep;redraw()});
+  v('#splink')&&v('#splink').addEventListener('change',e=>{const pid=e.target.value;if(!pid)return;if(schLoops(sc,t.id,pid)){status('That would make a loop: that task already comes after this one');e.target.value='';return}(t.after=t.after||[]).push({id:pid,lag:0});delete t.notBefore;redraw()});
+  v('#spup')&&(v('#spup').onclick=()=>{const i=sc.tasks.indexOf(t);let k=i-1;while(k>=0&&sc.tasks[k].phase!==t.phase)k--;if(k>=0){sc.tasks.splice(i,1);sc.tasks.splice(k,0,t);redraw()}});
+  v('#spdn')&&(v('#spdn').onclick=()=>{const i=sc.tasks.indexOf(t);let k=i+1;while(k<sc.tasks.length&&sc.tasks[k].phase!==t.phase)k++;if(k<sc.tasks.length){sc.tasks.splice(i,1);sc.tasks.splice(k,0,t);redraw()}});
+  v('#spdel')&&(v('#spdel').onclick=()=>{const kids=sc.tasks.filter(x=>(x.after||[]).some(a=>a.id===t.id));
+    modal(`<h2>Delete “${esc(t.name)}”?</h2><p>${kids.length?`${kids.length} task${kids.length===1?'':'s'} follow it (${esc(kids.slice(0,3).map(x=>x.name).join(', '))}). They'll follow what it followed instead, so the chain stays connected.`:'Nothing follows it.'}</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="spdelok">Delete</button></div>`);
+    $('#spdelok').onclick=()=>{kids.forEach(x=>{x.after=x.after.filter(a=>a.id!==t.id);(t.after||[]).forEach(a=>{if(!x.after.some(b=>b.id===a.id))x.after.push({...a})});if(!x.after.length)x.notBefore=P.by.get(x.id).start});sc.tasks=sc.tasks.filter(x=>x!==t);ui.schSel=null;closeModal();redraw()}});
+}
+function schPrint(j,sc,P){const w=window.open('','_blank');if(!w){status('Allow pop-ups to print');return}const byId=new Map(sc.tasks.map(t=>[t.id,t])),td=sYmd(new Date());
+  const rows=sc.phases.map(p=>{const ts=sc.tasks.filter(t=>t.phase===p.id);if(!ts.length)return '';return `<tr class="ph"><td colspan="6" style="border-left:5px solid ${SCH_COLORS[p.color%SCH_COLORS.length][0]}">${esc(p.name)}</td></tr>`+ts.map(t=>{const r=P.by.get(t.id);return `<tr${t.done?' class="dn"':''}><td>${t.done?'✓ ':''}${t.ms?'◆ ':''}${esc(t.name)}</td><td>${esc(t.who||'')}</td><td>${esc(sFmt(r.start))}</td><td>${esc(sFmt(r.finish))}</td><td class="r">${t.ms?'—':r.dur}</td><td>${(t.after||[]).filter(a=>byId.has(a.id)).map(a=>esc(byId.get(a.id).name)+(a.lag?` (${a.lag>0?'+':'−'}${Math.abs(a.lag)}d)`:'')).join(', ')}</td></tr>`}).join('')}).join('');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Schedule · ${esc(j.data.name||'')}</title><style>body{font:12px/1.35 Arial,sans-serif;color:#1f2933;margin:18px}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e5e7eb;padding:4px 6px;text-align:left}th{font-size:10.5px;text-transform:uppercase;color:#3a6aa8}.r{text-align:right}tr.ph td{background:#f3f6fb;font-weight:700;padding-top:7px}tr.dn td{color:#8a939e}.hd{display:flex;align-items:center;gap:16px;border-bottom:3px solid #3a6aa8;padding-bottom:10px;margin-bottom:10px}.hd h2{margin:0;color:#1f3d66}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>
+   <div class="hd"><img src="./tr-logo.png" height="42" alt="TR Design Build"><div><h2>Schedule</h2>${esc(clientOf(j))} / ${esc(j.data.name||'')}${j.data.address?' · '+esc(j.data.address):''}</div><div style="margin-left:auto;text-align:right">Start <b>${esc(sFmt(P.start,{month:'short',day:'numeric',year:'numeric'}))}</b><br>Expected finish <b>${esc(sFmt(P.finish,{month:'short',day:'numeric',year:'numeric'}))}</b><br>${schPct(sc)}% complete · printed ${esc(sFmt(td,{month:'short',day:'numeric',year:'numeric'}))}</div></div>
+   <table><thead><tr><th>Task</th><th>Who</th><th>Start</th><th>Finish</th><th class="r">Days</th><th>After</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
+
 /* ---------- Production home (production.html) ---------- */
 const P_ICON={cost:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',co:'M7 7h11l-3-3M17 17H6l3 3',look:'M3 5h18v15H3zM3 10h18M9 5v15M15 5v15',min:'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h6',log:'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4M8 13h5M8 17h8',pho:'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',sch:'M4 6h9M7 12h10M10 18h10M4 3v18',jc:'M4 20V10M10 20V4M16 20v-7M22 20H2'};
 const pIco=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P_ICON[k]}"/></svg>`;
@@ -3419,7 +3670,7 @@ function renderProdHome(){
   if(listLoaded&&needPick())return renderPicker('home');portalSync(ui.ajob);
   const jid=ui.ajob,j=jobs.get(jid),mine=costJobs().sort((a,b)=>byName(clientOf(a)+' '+(a.data.name||''),clientOf(b)+' '+(b.data.name||''))),n=costsReady?myNew().length:0;
   const jcos=jid?jobCOs(jid):[],drafts=jcos.filter(c=>c.data.status!=='Approved'),appr=jcos.filter(c=>c.data.status==='Approved'),openAll=mine.reduce((a,x)=>a+jobCOs(x.id).filter(c=>c.data.status!=='Approved').length,0);
-  const can=!!j&&canCostJob(j),soon=[['pho','Progress photos','Photos from the field by job and date, ready to share with the client.'],['sch','Schedule','The job\'s phases and dates. Feeds the company forecast once the job is signed.']];
+  const can=!!j&&canCostJob(j),soon=[['pho','Progress photos','Photos from the field by job and date, ready to share with the client.']];
   view.innerHTML=`<section class="band">${homeTabs('home')}
    <div class="phead"><div><h1>Production</h1><p class="sub">${esc(new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</p></div>
     <div class="pstats"><div><span>${supOnly()?'Your jobs':'Active jobs'}</span><b>${mine.length}</b><small>${supOnly()?'you supervise':'signed and in production'}</small></div><div><span>Entries to send</span><b>${n}</b><small>not in QuickBooks yet</small></div><div><span>Open change orders</span><b>${openAll}</b><small>not approved yet</small></div></div></div>
@@ -3434,6 +3685,7 @@ function renderProdHome(){
      <a class="ptile" href="#la"><div class="ptop"><span class="pico">${pIco('look')}</span><span class="ptag">Client</span></div><div class="pbody"><b>3 week look ahead</b><span>What's coming in the next three weeks: crews, subs, deliveries and inspections. Shared with the client on their portal.</span><em>Made fresh each week</em></div></a>
      <a class="ptile" href="#mn"><div class="ptop"><span class="pico">${pIco('min')}</span><span class="ptag">Client</span></div><div class="pbody"><b>Weekly meeting minutes</b><span>Your meeting agenda: finish date, change orders, decisions, unfinished and new business, and the look ahead. Shared with the client.</span><em>A new set for every meeting</em></div></a>
      <a class="ptile" href="#dl"><div class="ptop"><span class="pico">${pIco('log')}</span><span class="ptag">Field</span></div><div class="pbody"><b>Daily job log</b><span>Weather, trades on site, deliveries, notes and photos, one log per day.</span><em>Weather fills in by itself</em></div></a>
+     <a class="ptile" href="#sc"><div class="ptop"><span class="pico">${pIco('sch')}</span><span class="ptag">Client</span></div><div class="pbody"><b>Schedule</b><span>Phases and tasks as a list, calendar or Gantt chart. Sets the finish date and feeds the look ahead and meeting minutes.</span><em>Linked tasks slide together</em></div></a>
      ${soon.map(([k,t,d])=>`<div class="ptile psoon" aria-disabled="true"><div class="ptop"><span class="pico">${pIco(k)}</span><span class="ptag">Coming next</span></div><div class="pbody"><b>${t}</b><span>${d}</span><em>Not built yet</em></div></div>`).join('')}
     </div></div>
     <aside class="pside"><div class="pcard"><h2 class="ph2">Needs attention</h2><div id="pAtt"><p class="sub">Checking…</p></div></div>
@@ -3476,6 +3728,7 @@ async function route(){
   {const la=hsh.match(/^#la(?:\/([A-Za-z0-9-]+))?$/);if(la){renderLook(la[1]);return}}
   {const mn=hsh.match(/^#mn(?:\/([A-Za-z0-9-]+))?$/);if(mn){renderMinutes(mn[1]);return}}
   {const dl=hsh.match(/^#dl(?:\/([A-Za-z0-9-]+))?$/);if(dl){renderDailyLog(dl[1]);return}}
+  if(hsh==='#sc'){renderSchedule();return}
   if(hsh==='#bill'){renderBilling();return}
   {const mi=hsh.match(/^#inv-([A-Za-z0-9-]+)$/);if(mi){grid=null;if(listLoaded||invs.has(mi[1]))renderInvoice(mi[1]);else view.innerHTML='<section class="band"><p class="note">Loading invoice…</p></section>';return}}
   if(hsh==='#subs'||hsh==='#codes'){grid=null;cur=null;jobView=null;hsh==='#subs'?renderSubs():renderCodes();return}
