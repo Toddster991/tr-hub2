@@ -413,6 +413,11 @@ body.cfo{--acc:#9a6d00;--accd:#6b4b00;--accl:#f3dfa0;--accb:#faf0cf}body.cfo .ba
 .spf{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #f0f2f5}.spfn{font-size:13px}.spfn small{display:block;color:#6b7280;font-size:11.5px}.lagbox{display:flex;align-items:center;gap:4px}.lagbox b{min-width:28px;text-align:center;color:var(--acc)}.lagbox .btn{padding:1px 8px}
 .splink{margin:6px 0}.explain{background:#f3f7fc;border-radius:8px;padding:7px 10px;font-size:12px;color:#374151;margin:6px 0 8px}.spdates{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:2px 0 8px;align-items:center}.chain{font-size:12.5px;margin:0;padding-left:18px}.spacts{display:flex;gap:6px;margin-top:10px}
 @media(max-width:1100px){.schwrap.withp{grid-template-columns:1fr}.schstats{grid-template-columns:repeat(2,1fr)}}
+.schdelall{color:#b42318;margin-left:12px}
+.schtabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.schtab{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfcac0;background:#fff;border-radius:9px;padding:5px 12px;font:inherit;font-weight:600;font-size:13.5px;color:#374151;cursor:pointer}
+.schtab small{font-weight:500;color:#6b7280;font-size:12px}.schtab.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--accl,#cbdcf1);color:var(--ink,#1f2933)}.schpri{background:var(--acc);color:#fff;border-radius:999px;font-size:10.5px;padding:1px 7px}.schtabacts{margin-left:auto;display:flex;gap:10px;align-items:center}
+.schcl{background:#a8346b;color:#fff;border-radius:999px;font-size:10.5px;padding:1px 7px}.schbuf.schok b{color:#3f7a1f}.schwarn b{color:#b06a00}.schbuf.schlate b{color:#b42318}.schstats .schhide{display:none}
+.scslack{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px 24px;font-size:13px;color:#4b5563}.scslack input{width:46px;text-align:right}
 </style></head><body>
 <div class="bar"><button type="button" class="navtog" id="navTog" aria-controls="nav" aria-expanded="false">☰ Clients</button><a class="hubhome" href="./" title="Back to TR Hub">TR Hub</a><span class="hubsep">/</span><span class="modpill"><span class="modico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h6M9 15h3"></path></svg></span>Estimating</span><div class="st" id="st">Loading…</div><div class="who" id="whoami"></div><button class="out" id="setPw" hidden>Set password</button><button class="out" id="signOut" hidden>Sign out</button></div>
 <div class="shell"><nav id="nav" aria-label="Clients, projects and versions" hidden></nav><main id="view"></main></div>
@@ -3152,7 +3157,7 @@ async function renderLook(id){
       <div><span>Supervisor</span><input class="cell" data-ls="name" value="${esc(d.sup&&d.sup.name||'')}" aria-label="Supervisor name"><div class="lahrow"><input class="cell sub" data-ls="phone" value="${esc(d.sup&&d.sup.phone||'')}" placeholder="Phone" inputmode="tel" aria-label="Supervisor phone"><input class="cell sub" data-ls="email" value="${esc(d.sup&&d.sup.email||'')}" placeholder="Email" aria-label="Supervisor email"></div></div>
       <div><span>Week ${esc(String(d.weekNo||''))}</span><b>${esc(laWeekLabel(r.week_start))}</b><label class="sub laweeks">Show <select id="laweeks">${[3,4].map(n=>`<option ${n===wk?'selected':''}>${n}</option>`).join('')}</select> weeks</label></div></div>
      <datalist id="laOwners">${owners.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
-     <p class="sub">Type each task and its owner, then click the days it's on.${schJob===j.id&&schRow&&(schRow.data.tasks||[]).length?' <button type="button" class="btn sm" id="lafill">Fill from the schedule</button>':''}</p>
+     <p class="sub">Type each task and its owner, then click the days it's on.${schJob===j.id&&schPrimary()&&(schPrimary().tasks||[]).length?' <button type="button" class="btn sm" id="lafill">Fill from the schedule</button>':''}</p>
      <div class="scroll"><table class="latbl laed" style="min-width:${260+240+28*days.length+34}px"><colgroup><col>${days.map(()=>'<col style="width:28px">').join('')}<col class="laowncol"><col style="width:34px"></colgroup><thead><tr><th rowspan="2" class="latask">Task</th>${Array.from({length:wk},(_,w)=>`<th colspan="5" class="lawk">Week of ${esc(laDate(laAdd(r.week_start,w*7)).toLocaleDateString([],{month:'short',day:'numeric'}))}</th>`).join('')}<th rowspan="2" class="laown">Owner</th><th rowspan="2"></th></tr>
       <tr>${days.map((x,i)=>`<th class="lad${x===td?' latoday':''}${i%5===0?' lawk0':''}">${'MTWTF'[i%5]}<small>${laDate(x).getDate()}</small></th>`).join('')}</tr></thead><tbody>
       ${(d.tasks||[]).map(t=>`<tr><td><input class="cell" data-lt="${esc(t.id)}" data-tf="name" value="${esc(t.name||'')}" placeholder="Task" aria-label="Task"></td>
@@ -3188,7 +3193,7 @@ async function renderLook(id){
     if(t.dataset.ll&&t.dataset.lf2==='status'){const x=LL(t.dataset.ll);if(x){x.status=t.value;laSave(r)}return}};
   view.onclick=e=>{const t=e.target;
     const b=t.closest('[data-lday]');if(b){const x=T(b.dataset.lday);if(!x)return;const dd=b.dataset.d,on=(x.days||[]).includes(dd);x.days=on?x.days.filter(y=>y!==dd):[...(x.days||[]),dd].sort();b.classList.toggle('on',!on);b.setAttribute('aria-pressed',String(!on));laSave(r);return}
-    if(t.id==='lafill'){const sc=schRow.data,SP=schPlan(sc),days=laDays(r),w0=days[0],w1=days[days.length-1];let n=0;
+    if(t.id==='lafill'){const sc=schPrimary(),SP=schPlan(sc),days=laDays(r),w0=days[0],w1=days[days.length-1];let n=0;
       for(const st of sc.tasks){const q=SP.by.get(st.id);if(q.finish<w0||q.start>w1)continue;const on=days.filter(x=>x>=q.start&&x<=q.finish);if(!on.length)continue;
         let row=d.tasks.find(x=>x.sid===st.id)||d.tasks.find(x=>!(x.name||'').trim()&&!(x.days||[]).length);if(!row){row={id:uid('lt'),name:'',owner:'',days:[]};d.tasks.push(row)}
         row.sid=st.id;row.name=(st.ms?'◆ ':'')+st.name;row.owner=row.owner||st.who||'';row.days=on;n++}
@@ -3495,7 +3500,12 @@ function schTemplate(start){const phases=[],tasks=[],byName={};let prev=null;
       if(after&&lag)t.after.forEach(a=>a.lag=lag);tasks.push(t);byName[n]=t.id;prev=t.id})});
   return {start,phases,tasks,shared:false,createdBy:me,createdOn:nowIso()}}
 let schRow=null,schJob=null,schSaveT=null;
-async function schLoad(jid,force){if(schJob===jid&&!force)return schRow;const r=await sb.from('est_schedule').select('job_id,data,updated_at').eq('job_id',jid).maybeSingle();if(r.error)throw r.error;schRow=r.data||null;schJob=jid;return schRow}
+function schNorm(row){if(!row)return null;const d=row.data||{};if(!Array.isArray(d.schedules)){const one={...d,id:uid('sc'),name:'Lean schedule'};delete one.shared;delete one.snap;delete one.sharedAt;row.data={schedules:[one],primaryId:one.id,shared:!!d.shared,sharedAt:d.sharedAt,snap:d.snap}}
+  const D=row.data;if(D.primaryId&&!D.leanId)D.leanId=D.primaryId;delete D.primaryId;if(!D.schedules.some(x=>x.id===D.leanId))D.leanId=(D.schedules[0]||{}).id;if(D.clientId&&!D.schedules.some(x=>x.id===D.clientId))D.clientId='';return row}
+async function schLoad(jid,force){if(schJob===jid&&!force)return schRow;const r=await sb.from('est_schedule').select('job_id,data,updated_at').eq('job_id',jid).maybeSingle();if(r.error)throw r.error;schRow=schNorm(r.data||null);schJob=jid;return schRow}
+const schPrimary=()=>schRow&&schRow.data.schedules.find(x=>x.id===schRow.data.leanId)||null;   // the lean schedule the job runs from
+const schClient=()=>schRow&&(schRow.data.schedules.find(x=>x.id===schRow.data.clientId)||schPrimary())||null;   // the schedule the client sees
+const schCurSc=()=>schRow&&(schRow.data.schedules.find(x=>x.id===ui.schCur)||schPrimary())||null;
 const schColor=(sc,pid)=>{const p=(sc.phases||[]).find(x=>x.id===pid);return SCH_COLORS[(p?p.color:0)%SCH_COLORS.length]};
 function schSnap(sc){const P=schPlan(sc),td=sYmd(new Date());
   return {start:P.start,finish:P.finish,at:nowIso(),pct:schPct(sc),phases:(sc.phases||[]).map(p=>{const ts=sc.tasks.filter(t=>t.phase===p.id);if(!ts.length)return null;const rs=ts.map(t=>P.by.get(t.id));
@@ -3503,9 +3513,11 @@ function schSnap(sc){const P=schPlan(sc),td=sYmd(new Date());
     milestones:sc.tasks.filter(t=>t.ms).map(t=>({name:t.name,date:P.by.get(t.id).start,done:!!t.done}))}}
 const schPct=sc=>{const all=(sc.tasks||[]).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0);return all?Math.round(100*(sc.tasks||[]).filter(t=>t.done).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)/all):0};
 function schSave(){status('Unsaved changes…');clearTimeout(schSaveT);schSaveT=setTimeout(schSaveNow,600)}
-async function schSaveNow(){clearTimeout(schSaveT);if(!schRow)return;const d=schRow.data;d.updatedBy=me;d.updatedOn=nowIso();try{d.snap=schSnap(d)}catch{}
+async function schSaveNow(){clearTimeout(schSaveT);if(!schRow)return;const d=schRow.data,cs=schCurSc();d.updatedBy=me;d.updatedOn=nowIso();if(cs){cs.updatedBy=me;cs.updatedOn=d.updatedOn}try{const cl=schClient();d.snap=cl&&(cl.tasks||[]).length?{...schSnap(cl),name:cl.name}:null}catch{}
   const r=await sb.from('est_schedule').upsert({job_id:schRow.job_id,data:clone(d),updated_at:nowIso()}).select('job_id');status(r.error||!r.data||!r.data.length?'Could not save the schedule':'All changes saved');return !r.error}
-const schFinishOf=()=>{try{return schRow&&schRow.data&&(schRow.data.tasks||[]).length?schPlan(schRow.data).finish:null}catch{return null}};
+const schFinOf=sc=>{try{return sc&&(sc.tasks||[]).length?schPlan(sc).finish:null}catch{return null}};
+const schFinishOf=()=>schFinOf(schClient());   // the date promised to the client (meeting minutes, client portal)
+const schLeanFinish=()=>schFinOf(schPrimary());
 const sFmt=(s,o)=>sDate(s).toLocaleDateString([],o||{month:'short',day:'numeric'});
 function renderSchedule(){
   cur=null;jobView=null;coView=null;grid=null;
@@ -3519,14 +3531,16 @@ function schDraw(j){
     <div class="empty"><p>No schedule for this job yet.</p>${ed?`<div class="schstart"><div class="fld"><label for="schst">Start date</label><input type="date" id="schst" value="${esc(sToWork(td))}"></div><button class="btn pri" id="schgo">Start from TR's template</button><button class="btn" id="schblank">Start blank</button></div><p class="sub">The template has TR's usual phases and tasks with typical working days, already linked. Change anything after.</p>`:''}</div></section>`;
     const mk=async blank=>{const st=$('#schst').value||td;const data=blank?{start:st,phases:[{id:uid('sp'),name:'Phase 1',color:0}],tasks:[],shared:false,createdBy:me,createdOn:nowIso()}:schTemplate(st);
       if(blank)data.tasks.push({id:uid('st'),phase:data.phases[0].id,name:'First task',who:'',dur:5,after:[]});
-      schRow={job_id:j.id,data};const ok=await schSaveNow();if(!ok){schRow=null;return}schDraw(j)};
+      data.id=uid('sc');data.name='Lean schedule';delete data.shared;schRow={job_id:j.id,data:{schedules:[data],leanId:data.id,clientId:'',shared:false}};ui.schCur=data.id;const ok=await schSaveNow();if(!ok){schRow=null;return}schDraw(j)};
     $('#schgo')&&($('#schgo').onclick=()=>mk(false));$('#schblank')&&($('#schblank').onclick=()=>mk(true));return}
-  const sc=schRow.data;sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];
+  const D=schRow.data,sc=schCurSc();sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];ui.schCur=sc.id;const isPri=sc.id===D.leanId,isCl=sc.id===(D.clientId||''),pri=schPrimary(),cl=schClient(),priFin=schLeanFinish(),clFin=schFinishOf(),hasCl=!!D.clientId&&D.clientId!==D.leanId;
   const P=schPlan(sc),v=ui.schView||'list',byId=new Map(sc.tasks.map(t=>[t.id,t]));
   const late=sc.tasks.filter(t=>!t.done&&P.by.get(t.id).finish<td),coDays=sc.tasks.filter(t=>t.coId).reduce((s,t)=>s+(+t.dur||0),0);
   const stats=`<div class="schstats"><div><span>Start</span><b>${esc(sFmt(P.start,{month:'short',day:'numeric',year:'numeric'}))}</b>${ed?`<input type="date" id="schstart" value="${esc(sc.start)}" aria-label="Job start date">`:''}</div>
-    <div><span>Expected finish</span><b>${esc(sFmt(P.finish,{month:'short',day:'numeric',year:'numeric'}))}</b><small>${coDays?`incl. ${coDays} day${coDays===1?'':'s'} from change orders`:'from the schedule'}</small></div>
-    <div><span>Working days</span><b>${sCount(P.start,P.finish)}</b><small>${sCount(P.start,td<P.finish?td:P.finish)} gone · ${td<P.finish?sCount(td,P.finish)-(sWork(td)?1:0):0} to go</small></div>
+    <div><span>${isCl||(!hasCl&&isPri)?'Expected finish (client)':isPri?'Lean finish':'This schedule finishes'}</span><b>${esc(sFmt(P.finish,{month:'short',day:'numeric',year:'numeric'}))}</b><small>${coDays?`incl. ${coDays} CO day${coDays===1?'':'s'} · `:''}${isPri?'runs the job':isCl?'client schedule':`lean finish ${esc(sFmt(priFin||P.finish))}`}</small></div>
+    ${hasCl&&priFin&&clFin?(()=>{const buf=priFin<=clFin?sCount(priFin,clFin)-1:-(sCount(clFin,priFin)-1),orig=+(D.bufStart||buf)||buf,cls=buf<0?'schlate':buf<=Math.max(2,orig*.25)?'schwarn':'schok';
+      return `<div class="schbuf ${cls}"><span>Buffer</span><b>${buf<0?`${-buf} day${buf===-1?'':'s'} over`:`${buf} working day${buf===1?'':'s'}`}</b><small>lean ${esc(sFmt(priFin))} → client ${esc(sFmt(clFin))}${D.bufStart&&buf<D.bufStart?` · ${D.bufStart-buf} used`:''}</small></div>`})():''}
+    <div${hasCl?' class="schhide"':''}><span>Working days</span><b>${sCount(P.start,P.finish)}</b><small>${sCount(P.start,td<P.finish?td:P.finish)} gone · ${td<P.finish?sCount(td,P.finish)-(sWork(td)?1:0):0} to go</small></div>
     <div><span>Complete</span><b>${schPct(sc)}%</b><div class="prog"><i style="width:${schPct(sc)}%"></i></div></div>
     <div><span>Behind</span><b class="${late.length?'schlate':''}">${late.length?`${late.length} task${late.length===1?'':'s'}`:'None'}</b><small>${late.length?esc(late.slice(0,2).map(t=>t.name).join(', ')):'all on time'}</small></div></div>`;
   const cosNeed=jobCOs(j.id).filter(c=>!isInt(c)&&c.data.status==='Approved'&&(+c.data.days||0)>0&&!sc.tasks.some(t=>t.coId===c.id));
@@ -3534,10 +3548,12 @@ function schDraw(j){
   const views=`<div class="views" role="group">${[['list','List'],['cal','Calendar'],['gantt','Gantt']].map(([k,l])=>`<button type="button" data-sv="${k}" aria-pressed="${v===k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`;
   let body=v==='cal'?schCal(sc,P,td):v==='gantt'?schGantt(sc,P,td):schList(sc,P,td,ed);
   const sel=ui.schSel&&byId.get(ui.schSel);
-  view.innerHTML=`<section class="band">${homeTabs('sch')}<div class="lhead"><div><h1>Schedule</h1><p class="sub">${sc.shared?'Shared with the client (phases, milestones and the finish date).':'Not shared with the client yet.'}${sc.updatedOn?` Last updated ${esc(new Date(sc.updatedOn).toLocaleDateString())}${sc.updatedBy?' by '+esc(who(sc.updatedBy)):''}.`:''}</p></div>
-    <div class="topbtns">${views}${ed?(sc.shared?'<button class="btn sm" id="schunshare">Stop sharing</button>':'<button class="btn sm" id="schshare">Share with client</button>'):''}<button class="btn sm" id="schprint">Print</button>${ed?'<button class="btn pri sm" id="schadd">+ Add task</button>':''}</div></div>
+  view.innerHTML=`<section class="band">${homeTabs('sch')}<div class="lhead"><div><h1>Schedule</h1><p class="sub">${D.shared?`Shared with the client: “${esc(cl?cl.name:'')}” shows on their portal.`:'Not shared with the client yet.'}${sc.updatedOn?` Last updated ${esc(new Date(sc.updatedOn).toLocaleDateString())}${sc.updatedBy?' by '+esc(who(sc.updatedBy)):''}.`:''}</p></div>
+    <div class="topbtns">${views}${ed?(D.shared?'<button class="btn sm" id="schunshare">Stop sharing</button>':'<button class="btn sm" id="schshare">Share with client</button>'):''}<button class="btn sm" id="schprint">Print</button>${ed?'<button class="btn pri sm" id="schadd">+ Add task</button>':''}</div></div>
+    <div class="schtabs" role="tablist" aria-label="Schedules">${D.schedules.map(x=>`<button type="button" role="tab" class="schtab${x.id===sc.id?' on':''}" data-scsel="${esc(x.id)}" aria-selected="${x.id===sc.id}">${esc(x.name||'Schedule')}${x.id===D.leanId?' <span class="schpri">Runs the job</span>':''}${x.id===D.clientId?' <span class="schcl">Client</span>':''}<small>${(x.tasks||[]).length?esc(sFmt(schPlan(x).finish)):'empty'}</small></button>`).join('')}
+      ${ed?`<button type="button" class="linkb" id="scnew">+ New schedule</button>`:''}<span class="schtabacts">${ed?`<button type="button" class="linkb" id="scren">Rename</button>${isPri?'':' <button type="button" class="btn sm" id="scpri">Run the job from this one</button>'}${isCl?' <button type="button" class="btn sm" id="scclx">Stop using as the client schedule</button>':' <button type="button" class="btn sm" id="sccl">Make this the client schedule</button>'}`:''}</span></div>
     ${stats}${coBan}<div class="schwrap${sel?' withp':''}"><div class="schmain">${body}</div>${sel?schPanel(sc,P,sel,ed):''}</div>
-    <p class="sub schhint">Working days are Monday to Friday. ${ed?'Click a task to change it. Moving a task slides everything that follows it.':''}</p></section>`;
+    <p class="sub schhint">Working days are Monday to Friday. ${ed?'Click a task to change it. Moving a task slides everything that follows it.':''}${isAdmin||(ed&&!isPri&&!isCl)?' <button type="button" class="linkb schdelall" id="schdelall">Delete this schedule</button>':''}</p></section>`;
   // wiring
   view.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ui.schView=b.dataset.sv;schDraw(j)});
   view.querySelectorAll('[data-st]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('[data-stdone]'))return;ui.schSel=el.dataset.st;schDraw(j)}));
@@ -3545,10 +3561,41 @@ function schDraw(j){
   view.querySelectorAll('[data-scm]').forEach(b=>b.onclick=()=>{const m=b.dataset.scm;if(m==='t')ui.schMonth=null;else{const base=ui.schMonth||td.slice(0,7)+'-01',d=sDate(base);d.setMonth(d.getMonth()+(+m));ui.schMonth=sYmd(d)}schDraw(j)});
   view.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{ui.schZoom=b.dataset.sz;schDraw(j)});
   $('#schprint').onclick=()=>schPrint(j,sc,P);
+  view.querySelectorAll('[data-scsel]').forEach(b=>b.onclick=()=>{ui.schCur=b.dataset.scsel;ui.schSel=null;schDraw(j)});
+  $('#schdelall')&&($('#schdelall').onclick=()=>{const last=D.schedules.length===1,next=D.schedules.find(x=>x.id!==sc.id);
+    modal(`<h2>Delete “${esc(sc.name)}”?</h2><p>Its ${sc.tasks.length} tasks and phases are removed. This can't be undone.${last?` It's this job's only schedule${D.shared?', so it also comes off the client portal':''}; you can start a new one right after.`:isPri?` The job runs from it, so “${esc(next.name)}” takes over running the job.`:isCl?' It\'s the client schedule, so the client sees the lean schedule until you pick another.':''}</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="schdelok">Delete the schedule</button></div>`);
+    $('#schdelok').onclick=async()=>{clearTimeout(schSaveT);closeModal();
+      if(last){const r=await sb.from('est_schedule').delete().eq('job_id',j.id).select('job_id');if(r.error||!r.data||!r.data.length){status('Could not delete the schedule');return}schRow=null}
+      else{D.schedules=D.schedules.filter(x=>x.id!==sc.id);if(isPri)D.leanId=(D.schedules.find(x=>x.id!==D.clientId)||next).id;if(D.clientId===sc.id||D.clientId===D.leanId){D.clientId='';D.bufStart=null}ui.schCur=D.leanId;if(!(await schSaveNow()))return}
+      ui.schSel=null;status('Schedule deleted');schDraw(j)}});
   if(!ed)return;
+  $('#scren')&&($('#scren').onclick=()=>{modal(`<h2>Rename this schedule</h2><div class="fld"><label for="scrn">Name</label><input id="scrn" value="${esc(sc.name||'')}" placeholder="e.g. Kitchen, Master bath, Plan B"></div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scrnok">Save</button></div>`);
+    $('#scrnok').onclick=()=>{const v=$('#scrn').value.trim();if(v)sc.name=v;closeModal();schSave();schDraw(j)}});
+  $('#scpri')&&($('#scpri').onclick=()=>{modal(`<h2>Run the job from “${esc(sc.name)}”?</h2><p>This becomes the lean schedule: the look ahead's “Fill from the schedule”, Behind and the critical path work from it${hasCl||isCl?'':', and until you pick a client schedule, the client sees it too'}. Its finish is ${esc(sFmt(P.finish,{month:'long',day:'numeric',year:'numeric'}))}.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scpriok">Run the job from it</button></div>`);
+    $('#scpriok').onclick=async()=>{D.leanId=sc.id;if(D.clientId===sc.id)D.clientId='';D.bufStart=null;closeModal();await schSaveNow();schDraw(j)}});
+  $('#sccl')&&($('#sccl').onclick=()=>{modal(`<h2>Make “${esc(sc.name)}” the client schedule?</h2><p>The client's portal${D.shared?'':' (once you share it)'} and the expected finish in the meeting minutes use this schedule: <b>${esc(sFmt(P.finish,{month:'long',day:'numeric',year:'numeric'}))}</b>. The job still runs from “${esc(pri.name)}”${priFin?`, finishing ${esc(sFmt(priFin))}`:''}.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scclok">Make it the client schedule</button></div>`);
+    $('#scclok').onclick=async()=>{D.clientId=sc.id;if(D.leanId===sc.id){const o=D.schedules.find(x=>x.id!==sc.id);if(o)D.leanId=o.id}const lf=schLeanFinish(),cf=schFinishOf();D.bufStart=lf&&cf&&lf<=cf?sCount(lf,cf)-1:null;closeModal();await schSaveNow();schDraw(j)}});
+  $('#scclx')&&($('#scclx').onclick=async()=>{D.clientId='';D.bufStart=null;await schSaveNow();schDraw(j)});
+  $('#scnew')&&($('#scnew').onclick=()=>{modal(`<h2>New schedule</h2><div class="fld"><label for="scnn">Name</label><input id="scnn" placeholder="e.g. Kitchen, Master bath, Plan B"></div>
+    <div class="fld"><label>Start from</label><label class="chk"><input type="radio" name="scfrom" value="copy" checked> A copy of “${esc(sc.name)}”</label><label class="chk"><input type="radio" name="scfrom" value="client"> A client version of “${esc(pri.name)}” with slack</label>
+    <div class="scslack"><label>Add <input id="scpct" inputmode="numeric" value="15" size="3"> % to every task's days</label><label>and <input id="scbuf" inputmode="numeric" value="5" size="3"> working days of buffer at the end</label></div><label class="chk"><input type="radio" name="scfrom" value="tpl"> TR's template</label><label class="chk"><input type="radio" name="scfrom" value="blank"> Blank</label></div>
+    <div class="fld"><label for="scns">Start date</label><input type="date" id="scns" value="${esc(sc.start)}"></div><p class="sub">It starts as a second schedule. The primary one stays primary until you switch.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scnok">Create</button></div>`);
+    $('#scnok').onclick=async()=>{const nm=$('#scnn').value.trim()||`Schedule ${D.schedules.length+1}`,from=(view.ownerDocument.querySelector('input[name=scfrom]:checked')||{}).value||'copy',st=$('#scns').value||sc.start;let n;
+      const copyOf=src=>{const c=clone(src),map={},tm={};c.phases.forEach(p=>{const o=p.id;p.id=uid('sp');map[o]=p.id});c.tasks.forEach(t=>{const o=t.id;t.id=uid('st');tm[o]=t.id;t.phase=map[t.phase]||t.phase});c.tasks.forEach(t=>(t.after||[]).forEach(a=>a.id=tm[a.id]||a.id));return c};
+      if(from==='client'){n=copyOf(pri);n.start=st;const pc=Math.max(0,parseFloat($('#scpct').value)||0),bf=Math.max(0,parseInt($('#scbuf').value)||0);
+        n.tasks.forEach(t=>{if(!t.ms&&!t.done)t.dur=Math.max(1,Math.round((+t.dur||1)*(1+pc/100)))});
+        if(bf){const last=[...n.tasks].reverse().find(t=>t.ms)||n.tasks[n.tasks.length-1],befores=n.tasks.filter(t=>t!==last&&!n.tasks.some(x=>(x.after||[]).some(a=>a.id===t.id)));
+          const b={id:uid('st'),phase:last?last.phase:n.phases[0].id,name:'Schedule buffer',who:'',dur:bf,after:(last&&last.after&&last.after.length?last.after:befores.map(t=>({id:t.id,lag:0}))).map(a=>({...a}))};
+          if(last&&last.ms){last.after=[{id:b.id,lag:0}];n.tasks.splice(n.tasks.indexOf(last),0,b)}else n.tasks.push(b)}
+        n.slack={pct:pc,buffer:bf,from:pri.id}}
+      else if(from==='copy'){n=clone(sc);const map={};n.phases.forEach(p=>{const o=p.id;p.id=uid('sp');map[o]=p.id});const tm={};n.tasks.forEach(t=>{const o=t.id;t.id=uid('st');tm[o]=t.id;t.phase=map[t.phase]||t.phase});n.tasks.forEach(t=>(t.after||[]).forEach(a=>a.id=tm[a.id]||a.id));n.start=st}
+      else if(from==='tpl'){n=schTemplate(st);delete n.shared}else{n={start:st,phases:[{id:uid('sp'),name:'Phase 1',color:0}],tasks:[{id:'',phase:'',name:'First task',who:'',dur:5,after:[]}]};n.tasks[0].id=uid('st');n.tasks[0].phase=n.phases[0].id}
+      n.id=uid('sc');n.name=from==='client'&&!$('#scnn').value.trim()?'Client schedule':nm;n.createdBy=me;n.createdOn=nowIso();delete n.updatedOn;D.schedules.push(n);ui.schCur=n.id;ui.schSel=null;
+      if(from==='client'&&!D.clientId){D.clientId=n.id;const lf=schLeanFinish(),cf=schFinishOf();D.bufStart=lf&&cf&&lf<=cf?sCount(lf,cf)-1:null}
+      closeModal();await schSaveNow();schDraw(j)}});
   $('#schstart')&&($('#schstart').onchange=e=>{if(!e.target.value)return;sc.start=e.target.value;schSave();schDraw(j)});
-  $('#schshare')&&($('#schshare').onclick=async()=>{sc.shared=true;sc.sharedAt=nowIso();await schSaveNow();schDraw(j)});
-  $('#schunshare')&&($('#schunshare').onclick=async()=>{sc.shared=false;await schSaveNow();schDraw(j)});
+  $('#schshare')&&($('#schshare').onclick=async()=>{D.shared=true;D.sharedAt=nowIso();await schSaveNow();schDraw(j)});
+  $('#schunshare')&&($('#schunshare').onclick=async()=>{D.shared=false;await schSaveNow();schDraw(j)});
   $('#schadd').onclick=()=>{const ph=(sel&&sel.phase)||(sc.tasks.find(t=>!t.done)||{}).phase||(sc.phases[0]&&sc.phases[0].id);const last=[...sc.tasks].reverse().find(t=>t.phase===ph);
     const t={id:uid('st'),phase:ph,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};const i=last?sc.tasks.indexOf(last)+1:sc.tasks.length;sc.tasks.splice(i,0,t);ui.schSel=t.id;schSave();schDraw(j)};
   view.querySelectorAll('[data-phadd]').forEach(b=>b.onclick=()=>{const ph=b.dataset.phadd,last=[...sc.tasks].reverse().find(t=>t.phase===ph);const t={id:uid('st'),phase:ph,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};sc.tasks.splice(last?sc.tasks.indexOf(last)+1:sc.tasks.length,0,t);ui.schSel=t.id;schSave();schDraw(j)});
@@ -3634,7 +3681,7 @@ function schPanel(sc,P,t,ed){const r=P.by.get(t.id),byId=new Map(sc.tasks.map(x=
    ${chain.length?`<div class="k">When this moves, these move too</div><ol class="chain">${chain.slice(0,5).map(x=>`<li>${esc(x.name)} · ${esc(sFmt(P.by.get(x.id).start))}${P.by.get(x.id).finish!==P.by.get(x.id).start?'–'+esc(sFmt(P.by.get(x.id).finish)):''}</li>`).join('')}${chain.length>5?`<li>…and ${chain.length-5} more, through ${esc(sFmt(P.finish))}</li>`:''}</ol>`:''}
    ${ed?`<div class="spacts"><button class="btn sm" id="spup">Move up</button><button class="btn sm" id="spdn">Move down</button><button class="btn sm danger" id="spdel">Delete</button></div>`:''}
    <datalist id="schWho">${[...new Set(['TR crew','Town inspector','TR + client',...subs.map(s=>s.name)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></aside>`}
-function schPanelWire(j,sc,P,t){const redraw=()=>{schSave();schDraw(j)},td=sYmd(new Date());
+function schPanelWire(j,sc,P,t){const redraw=()=>{schSave();setTimeout(()=>schDraw(j))},td=sYmd(new Date());
   $('#spclose').onclick=()=>{ui.schSel=null;schDraw(j)};
   const v=id=>$(id);
   v('#spn')&&v('#spn').addEventListener('change',e=>{t.name=e.target.value.trim()||t.name;redraw()});
