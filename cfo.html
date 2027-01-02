@@ -1828,8 +1828,9 @@ function renderCO(id){
     o('cotot',money(a.total));o('cocost',money(a.base));o('cogc',money(a.gc));o('coohp',money(a.ohp));o('comkgc',money(a.gc));o('comkohp',money(a.ohp));o('coprior',money(k.revised-(approved?a.total:0)));o('conew',money(k.revised+(approved?0:a.total)))};
   tot();
   const sched=()=>{const el=$('#cosched');if(!el)return;const n=coDays(c);
-    el.innerHTML=n?`<p class="note"><b>Production schedule:</b> this change ${n>0?'adds':'takes off'} <b>${Math.abs(n)} working day${Math.abs(n)===1?'':'s'}</b>.</p>`:''};
-  sched();
+    const fi=ui.cofin&&ui.cofin.id===id?ui.cofin.f:null,dF=x=>esc(sFmt(x,{month:'long',day:'numeric',year:'numeric'}));
+    el.innerHTML=(n?`<p class="note"><b>Production schedule:</b> this change ${n>0?'adds':'takes off'} <b>${Math.abs(n)} working day${Math.abs(n)===1?'':'s'}</b>.${fi?(fi.placed?` It's in the schedule: the completion date is <b>${dF(fi.now)}</b>.`:n>0?` Completion date: <b>${dF(fi.now)}</b> now, <b>${dF(fi.next)}</b> with this change.`:` The completion date stays <b>${dF(fi.now)}</b>.`):''}</p>`:fi?`<p class="note"><b>Production schedule:</b> no added days. The completion date stays <b>${dF(fi.now)}</b>.</p>`:'')+(INT?'':`<p class="note sub">${esc(CO_DELAY_NOTE)}</p>`)};
+  sched();if(!INT)coFinish(c).then(f=>{ui.cofin={id,f};if(coView===id)sched()});
   const setDays=v=>{if(!ed)return;v=Math.max(-365,Math.min(365,Math.round(v)||0));d.days=v;const i=$('#cdays');if(i&&document.activeElement!==i)i.value=v;sched();save()};
   $('#cdaysadd')&&$('#cdaysadd').addEventListener('click',()=>{ui.codays=id;d.days=1;save();renderCO(id);const i=$('#cdays');i&&i.focus()});
   view.querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',()=>{setDays(coDays(c)+(+b.dataset.dd));$('#cdays').value=coDays(c)}));
@@ -1868,6 +1869,10 @@ function renderCO(id){
   $('#cotake')&&$('#cotake').addEventListener('click',async()=>{Object.assign(d,{status:'Draft'});delete d.sent;const r=await sb.from('est_change_orders').update({data:clone(d),updated_at:nowIso()}).eq('id',id).select('id');status(r.error?'Could not take it back':'Back to draft; the client no longer sees it');portalSync(c.job_id);renderCO(id)});
   $('#copdf')&&$('#copdf').addEventListener('click',()=>coPdf(id,'client'));$('#copdfi').addEventListener('click',()=>coPdf(id,'internal'));
 }
+const CO_DELAY_NOTE='Delays in the change order decision process may themselves delay the schedule, as this change order\'s acceptance could affect the critical path of the project.';
+// completion date now and with this change order (client schedule's date; a change order that's already placed is already in it)
+async function coFinish(c){try{await schLoad(c.job_id)}catch{return null}if(!schRow||schJob!==c.job_id)return null;const now=schFinishOf();if(!now)return null;const n=coDays(c);
+  const placed=(schPrimary()&&schPrimary().tasks||[]).some(t=>t.coId===c.id);return {now,placed,next:placed||n<=0?now:sShift(now,n)}}
 async function coPdf(id,type){const internal=type==='internal';
   const c=cos.get(id),say=t=>{const m=$('#comsg');if(m)m.textContent=t};if(!c)return;
   say('Building PDF…');try{await loadPdf()}catch{say('Could not load the PDF tool.');return}
@@ -1895,8 +1900,11 @@ async function coPdf(id,type){const internal=type==='internal';
   const tots=isInt(c)?[['Budget moved',money(coMoved(c))],['Net of all lines',money(coAmts(c).net)],['Client contract (unchanged)',money(k.revised)]]:[...brk,['This change order',money(a.total)],['Contract before this change',money(prior)],['Contract after this change',money(prior+a.total)]];
   if(y+tots.length*18+80>doc.internal.pageSize.getHeight()){doc.addPage();y=60}
   tots.forEach(([x,v],i)=>{const g=i===tots.length-1;if(internal&&!isInt(c)&&i===brk.length){doc.setDrawColor(200);doc.line(W-M-260,y-11,W-M,y-11);doc.setDrawColor(20);y+=6}doc.setFont('helvetica',g?'bold':'normal');doc.setFontSize(g?12:10);if(g){doc.line(W-M-260,y-11,W-M,y-11);y+=4}doc.text(x,W-M-260,y);doc.text(v,W-M,y,{align:'right'});y+=18});
-  if(coDays(c)){const n=coDays(c);y+=6;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(20);doc.text('Production schedule',M,y);doc.setFont('helvetica','normal');y+=14;
-    doc.text(`This change ${n>0?'adds':'takes off'} ${Math.abs(n)} working day${Math.abs(n)===1?'':'s'} to the production schedule.`,M,y);y+=10}
+  const fi=isInt(c)?null:await coFinish(c),dF=x=>sFmt(x,{month:'long',day:'numeric',year:'numeric'});
+  if(coDays(c)||fi){const n=coDays(c);y+=6;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(20);doc.text('Production schedule',M,y);doc.setFont('helvetica','normal');y+=14;
+    if(n){doc.text(`This change ${n>0?'adds':'takes off'} ${Math.abs(n)} working day${Math.abs(n)===1?'':'s'} to the production schedule.`,M,y);y+=14}
+    if(fi){if(fi.placed||n<=0){doc.text(`Completion date: ${dF(fi.now)}`,M,y)}else{doc.text(`Current completion date: ${dF(fi.now)}`,M,y);y+=14;doc.setFont('helvetica','bold');doc.text(`New completion date with this change: ${dF(fi.next)}`,M,y);doc.setFont('helvetica','normal')}y+=14}}
+  if(!isInt(c)){y+=4;doc.setFontSize(9);doc.setTextColor(70);doc.splitTextToSize(CO_DELAY_NOTE,W-2*M).forEach(l=>{doc.text(l,M,y);y+=12});doc.setTextColor(20)}
   if(!internal){y+=40;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60);
   [['Client approval',M],['TR Design Build',W/2+10]].forEach(([x,xx])=>{doc.line(xx,y,xx+220,y);doc.text(x+'   Date',xx,y+12)})}
   const fname=`${(j.data.name||'Job').replace(/[^\w\- ]+/g,'').trim()} ${coLabel(c)}${internal&&!isInt(c)?' (internal)':''}.pdf`;
@@ -3569,7 +3577,8 @@ function schDraw(j){
       if(blank)data.tasks.push({id:uid('st'),phase:data.phases[0].id,name:'First task',who:'',dur:5,after:[]});
       data.id=uid('sc');data.name='Lean schedule';delete data.shared;schRow={job_id:j.id,data:{schedules:[data],leanId:data.id,clientId:'',shared:false}};ui.schCur=data.id;const ok=await schSaveNow();if(!ok){schRow=null;return}schDraw(j)};
     $('#schgo')&&($('#schgo').onclick=()=>mk(false));$('#schblank')&&($('#schblank').onclick=()=>mk(true));return}
-  schSync();const D=schRow.data,sc=schCurSc();sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];ui.schCur=sc.id;const isPri=sc.id===D.leanId,isCl=sc.id===(D.clientId||''),pri=schPrimary(),cl=schClient(),priFin=schLeanFinish(),clFin=schFinishOf(),hasCl=!!D.clientId&&D.clientId!==D.leanId;
+  schSync();const D=schRow.data,sc=schCurSc();
+  if(ed&&D.clientId&&D.clientId!==D.leanId&&!D.shared&&!D.unshared){D.shared=true;D.sharedAt=nowIso();schSaveNow()}sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];ui.schCur=sc.id;const isPri=sc.id===D.leanId,isCl=sc.id===(D.clientId||''),pri=schPrimary(),cl=schClient(),priFin=schLeanFinish(),clFin=schFinishOf(),hasCl=!!D.clientId&&D.clientId!==D.leanId;
   const der=!!sc.follows,ed0=ed;ed=ed&&!der;   // ed = can change tasks here; ed0 = can edit this job at all
   const P=schPlan(sc),v=ui.schView||'list',byId=new Map(sc.tasks.map(t=>[t.id,t]));
   const late=sc.tasks.filter(t=>!t.done&&P.by.get(t.id).finish<td),coDays=sc.tasks.filter(t=>t.coId).reduce((s,t)=>s+(+t.dur||0),0);
@@ -3639,13 +3648,13 @@ function schDraw(j){
     $('#scrnok').onclick=()=>{const v=$('#scrn').value.trim();if(v)sc.name=v;closeModal();schSave();schDraw(j)}});
   $('#scpri')&&($('#scpri').onclick=()=>{modal(`<h2>Run the job from “${esc(sc.name)}”?</h2><p>This becomes the lean schedule: the look ahead's “Fill from the schedule”, Behind and the critical path work from it${hasCl||isCl?'':', and until you pick a client schedule, the client sees it too'}. Its finish is ${esc(sFmt(P.finish,{month:'long',day:'numeric',year:'numeric'}))}.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scpriok">Run the job from it</button></div>`);
     $('#scpriok').onclick=async()=>{D.leanId=sc.id;if(D.clientId===sc.id)D.clientId='';D.bufStart=null;closeModal();await schSaveNow(true);schDraw(j)}});
-  $('#sccl')&&($('#sccl').onclick=()=>{modal(`<h2>Make “${esc(sc.name)}” the client schedule?</h2><p>The client's portal${D.shared?'':' (once you share it)'} and the expected finish in the meeting minutes use this schedule: <b>${esc(sFmt(P.finish,{month:'long',day:'numeric',year:'numeric'}))}</b>. The job still runs from “${esc(pri.name)}”${priFin?`, finishing ${esc(sFmt(priFin))}`:''}.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scclok">Make it the client schedule</button></div>`);
-    $('#scclok').onclick=async()=>{D.clientId=sc.id;if(D.leanId===sc.id){const o=D.schedules.find(x=>x.id!==sc.id);if(o)D.leanId=o.id}closeModal();await schSaveNow(true);schDraw(j)}});
+  $('#sccl')&&($('#sccl').onclick=()=>{modal(`<h2>Make “${esc(sc.name)}” the client schedule?</h2><p>This puts it on the client's portal right away. The portal and the expected finish in the meeting minutes use this schedule: <b>${esc(sFmt(P.finish,{month:'long',day:'numeric',year:'numeric'}))}</b>. The job still runs from “${esc(pri.name)}”${priFin?`, finishing ${esc(sFmt(priFin))}`:''}.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="scclok">Make it the client schedule</button></div>`);
+    $('#scclok').onclick=async()=>{D.clientId=sc.id;D.shared=true;D.sharedAt=nowIso();delete D.unshared;if(D.leanId===sc.id){const o=D.schedules.find(x=>x.id!==sc.id);if(o)D.leanId=o.id}closeModal();await schSaveNow(true);schDraw(j)}});
   $('#scclx')&&($('#scclx').onclick=async()=>{D.clientId='';D.bufStart=null;await schSaveNow(true);schDraw(j)});
   $('#scnew')&&($('#scnew').onclick=()=>{const clOn=D.schedules.some(x=>x.follows&&x.id===D.clientId),defT=priFin?sShift(priFin,Math.max(5,Math.round(sCount(pri.start,priFin)*.15))):'';
     modal(`<h2>New schedule</h2><p class="sub" style="margin-top:-4px">Step 1: what kind of schedule?</p>
     <div class="scpick"><label class="sccard"><input type="radio" name="sckind" value="new"><b>A new schedule</b><span>Its own schedule, not linked to “${esc(pri.name)}”. For an area of the job or trying a different plan.</span></label>
-      <label class="sccard${clOn?' off':''}"><input type="radio" name="sckind" value="client" ${clOn?'disabled':''}><b>The client schedule</b><span>${clOn?'This job already has one.':`Built from “${esc(pri.name)}” and stretched to finish on the contract finish date. It updates itself when the lean schedule changes, and change orders move it automatically.`}</span></label></div>
+      <label class="sccard${clOn?' off':''}"><input type="radio" name="sckind" value="client" ${clOn?'disabled':''}><b>The client schedule</b><span>${clOn?'This job already has one.':`Made from “${esc(pri.name)}” and stretched to finish on the contract finish date. After that it stays as made: it changes only when a change order adds days or you record a delay the client knows about.`}</span></label></div>
     <div id="scstep2" hidden>
       <div data-for="new" hidden><p class="sub">Step 2: set it up</p><div class="fld"><label for="scnn">Name</label><input id="scnn" placeholder="e.g. Kitchen, Master bath, Plan B"></div>
         <div class="fld"><label>Start from</label><label class="chk"><input type="radio" name="scfrom" value="copy" checked> A copy of “${esc(sc.name)}” (a separate copy, not linked)</label><label class="chk"><input type="radio" name="scfrom" value="tpl"> TR's template</label><label class="chk"><input type="radio" name="scfrom" value="blank"> Blank</label></div>
@@ -3662,11 +3671,11 @@ function schDraw(j){
       else if(from==='copy'){n=clone(sc);if(n.follows){sc.tasks.forEach(t=>{if(t.buffer)delete n.tasks.find(x=>x.id===t.id).buffer});delete n.follows}const map={};n.phases.forEach(p=>{const o=p.id;p.id=uid('sp');map[o]=p.id});const tm={};n.tasks.forEach(t=>{const o=t.id;t.id=uid('st');tm[o]=t.id;t.phase=map[t.phase]||t.phase});n.tasks.forEach(t=>(t.after||[]).forEach(a=>a.id=tm[a.id]||a.id));n.start=st}
       else if(from==='tpl'){n=schTemplate(st);delete n.shared}else{n={start:st,phases:[{id:uid('sp'),name:'Phase 1',color:0}],tasks:[{id:'',phase:'',name:'First task',who:'',dur:5,after:[]}]};n.tasks[0].id=uid('st');n.tasks[0].phase=n.phases[0].id}
       n.id=uid('sc');n.name=from==='client'?'Client schedule':nm;n.createdBy=me;n.createdOn=nowIso();delete n.updatedOn;D.schedules.push(n);ui.schCur=n.id;ui.schSel=null;let pub=false;
-      if(from==='client'){schDerive(n,pri);if(!D.clientId||D.clientId===D.leanId){D.clientId=n.id;pub=true}}
+      if(from==='client'){schDerive(n,pri);if(!D.clientId||D.clientId===D.leanId){D.clientId=n.id;pub=true;D.shared=true;D.sharedAt=nowIso();delete D.unshared}}
       closeModal();await schSaveNow(pub);schDraw(j)}});
   $('#schstart')&&($('#schstart').onchange=e=>{if(!e.target.value)return;sc.start=e.target.value;schSave();schDraw(j)});
-  $('#schshare')&&($('#schshare').onclick=async()=>{D.shared=true;D.sharedAt=nowIso();await schSaveNow(!D.snap);schDraw(j)});
-  $('#schunshare')&&($('#schunshare').onclick=async()=>{D.shared=false;await schSaveNow();schDraw(j)});
+  $('#schshare')&&($('#schshare').onclick=async()=>{D.shared=true;D.sharedAt=nowIso();delete D.unshared;await schSaveNow(!D.snap);schDraw(j)});
+  $('#schunshare')&&($('#schunshare').onclick=async()=>{D.shared=false;D.unshared=true;await schSaveNow();schDraw(j)});
   $('#schadd')&&($('#schadd').onclick=()=>{const ph=(sel&&sel.phase)||(sc.tasks.find(t=>!t.done)||{}).phase||(sc.phases[0]&&sc.phases[0].id);const last=[...sc.tasks].reverse().find(t=>t.phase===ph);
     const t={id:uid('st'),phase:ph,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};const i=last?sc.tasks.indexOf(last)+1:sc.tasks.length;sc.tasks.splice(i,0,t);ui.schSel=t.id;schSave();schDraw(j)});
   view.querySelectorAll('[data-phadd]').forEach(b=>b.onclick=()=>{const ph=b.dataset.phadd,last=[...sc.tasks].reverse().find(t=>t.phase===ph);const t={id:uid('st'),phase:ph,name:'New task',who:'',dur:3,after:last?[{id:last.id,lag:0}]:[]};sc.tasks.splice(last?sc.tasks.indexOf(last)+1:sc.tasks.length,0,t);ui.schSel=t.id;schSave();schDraw(j)});
