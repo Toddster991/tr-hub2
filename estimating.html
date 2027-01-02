@@ -3549,12 +3549,15 @@ const schColor=(sc,pid)=>{const p=(sc.phases||[]).find(x=>x.id===pid);return SCH
 function schSnap(sc){const P=schPlan(sc),td=sYmd(new Date());
   return {start:P.start,finish:P.finish,at:nowIso(),pct:schPct(sc),phases:(sc.phases||[]).map(p=>{const ts=sc.tasks.filter(t=>t.phase===p.id);if(!ts.length)return null;const rs=ts.map(t=>P.by.get(t.id));
     return {name:p.name,color:SCH_COLORS[p.color%SCH_COLORS.length][0],start:rs.reduce((m,r)=>r.start<m?r.start:m,rs[0].start),finish:rs.reduce((m,r)=>r.finish>m?r.finish:m,rs[0].finish),pct:Math.round(100*ts.filter(t=>t.done).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)/Math.max(1,ts.reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)))}}).filter(Boolean),
-    milestones:sc.tasks.filter(t=>t.ms).map(t=>({name:t.name,date:P.by.get(t.id).start,done:!!t.done}))}}
+    milestones:sc.tasks.filter(t=>t.ms).map(t=>({name:t.name,date:P.by.get(t.id).start,done:!!t.done})),
+    // every task, for the client's portal (names, who, dates, days; no notes)
+    tasks:sc.tasks.map(t=>{const r=P.by.get(t.id),p=(sc.phases||[]).find(x=>x.id===t.phase);return {name:t.name,phase:p?p.name:'',who:t.who||'',start:r.start,finish:r.finish,days:t.ms?0:r.dur,ms:!!t.ms,done:!!t.done,co:!!t.coId,buffer:!!t.buffer}})}}
 const schPct=sc=>{const all=(sc.tasks||[]).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0);return all?Math.round(100*(sc.tasks||[]).filter(t=>t.done).reduce((s,t)=>s+(t.ms?0:+t.dur||1),0)/all):0};
 function schSave(){status('Unsaved changes…');clearTimeout(schSaveT);schSaveT=setTimeout(schSaveNow,600)}
 async function schSaveNow(pub){clearTimeout(schSaveT);if(!schRow)return;schSync();const d=schRow.data,cs=schCurSc();d.updatedBy=me;d.updatedOn=nowIso();if(cs){cs.updatedBy=me;cs.updatedOn=d.updatedOn}
   const held=d.clientId&&d.clientId!==d.leanId;   // with a client schedule, the client's date holds until someone updates it
-  try{if(!held||pub||!d.snap){const cl=schClient();d.snap=cl&&(cl.tasks||[]).length?{...schSnap(cl),name:cl.name}:null;if(held){const lf=schLeanFinish(),cf=d.snap&&d.snap.finish;d.bufStart=lf&&cf&&lf<=cf?sCount(lf,cf)-1:null}}
+  const pub0=pub,clF=schClient();if(held&&clF&&clF.follows&&clF.follows.target)pub=true;   // the client schedule itself only changes for COs and delays, so the snapshot can follow it
+  try{if(!held||pub||!d.snap){const cl=schClient();d.snap=cl&&(cl.tasks||[]).length?{...schSnap(cl),name:cl.name}:null;if(held&&(pub0||d.bufStart==null)){const lf=schLeanFinish(),cf=d.snap&&d.snap.finish;d.bufStart=lf&&cf&&lf<=cf?sCount(lf,cf)-1:null}}
     else if(d.snap){const cl=schClient();if(cl&&(cl.tasks||[]).length){const live=schSnap(cl);d.snap={...d.snap,pct:live.pct,phases:d.snap.phases&&live.phases.map(p=>{const o=(d.snap.phases||[]).find(x=>x.name===p.name);return o?{...o,pct:p.pct}:p}),milestones:live.milestones.map(m=>{const o=(d.snap.milestones||[]).find(x=>x.name===m.name);return o?{...o,done:m.done}:m})}}}}catch{}
   const r=await sb.from('est_schedule').upsert({job_id:schRow.job_id,data:clone(d),updated_at:nowIso()}).select('job_id');status(r.error||!r.data||!r.data.length?'Could not save the schedule':'All changes saved');return !r.error}
 const schFinOf=sc=>{try{return sc&&(sc.tasks||[]).length?schPlan(sc).finish:null}catch{return null}};
@@ -3577,7 +3580,9 @@ function schDraw(j){
       data.id=uid('sc');data.name='Lean schedule';delete data.shared;schRow={job_id:j.id,data:{schedules:[data],leanId:data.id,clientId:'',shared:false}};ui.schCur=data.id;const ok=await schSaveNow();if(!ok){schRow=null;return}schDraw(j)};
     $('#schgo')&&($('#schgo').onclick=()=>mk(false));$('#schblank')&&($('#schblank').onclick=()=>mk(true));return}
   schSync();const D=schRow.data,sc=schCurSc();
-  if(ed&&D.clientId&&D.clientId!==D.leanId&&!D.shared&&!D.unshared){D.shared=true;D.sharedAt=nowIso();schSaveNow()}sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];ui.schCur=sc.id;const isPri=sc.id===D.leanId,isCl=sc.id===(D.clientId||''),pri=schPrimary(),cl=schClient(),priFin=schLeanFinish(),clFin=schFinishOf(),hasCl=!!D.clientId&&D.clientId!==D.leanId;
+  if(ed&&D.clientId&&D.clientId!==D.leanId&&!D.shared&&!D.unshared){D.shared=true;D.sharedAt=nowIso();schSaveNow()}
+  else if(ed&&D.snap&&!Array.isArray(D.snap.tasks))schSaveNow();   // older snapshot without the task list: refresh it for the portal
+  sc.phases=sc.phases||[];sc.tasks=sc.tasks||[];ui.schCur=sc.id;const isPri=sc.id===D.leanId,isCl=sc.id===(D.clientId||''),pri=schPrimary(),cl=schClient(),priFin=schLeanFinish(),clFin=schFinishOf(),hasCl=!!D.clientId&&D.clientId!==D.leanId;
   const der=!!sc.follows,ed0=ed;ed=ed&&!der;   // ed = can change tasks here; ed0 = can edit this job at all
   const P=schPlan(sc),v=ui.schView||'list',byId=new Map(sc.tasks.map(t=>[t.id,t]));
   const late=sc.tasks.filter(t=>!t.done&&P.by.get(t.id).finish<td),coDays=sc.tasks.filter(t=>t.coId).reduce((s,t)=>s+(+t.dur||0),0);
